@@ -1,4 +1,4 @@
 package movies.entity.vo;
 
-public record TicketVO() {
+public class TicketVO {
 }
