@@ -1,0 +1,4 @@
+# Copy to db.properties (not committed) and fill in the password.
+db.url=jdbc:sqlserver://localhost:1433;databaseName=movie_ticketing;encrypt=true;trustServerCertificate=true
+db.user=sa
+db.password=
