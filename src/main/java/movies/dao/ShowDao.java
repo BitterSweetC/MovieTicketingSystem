@@ -1,4 +1,30 @@
 package movies.dao;
 
+import movies.entity.po.Show;
+
+import java.sql.Connection;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+// Reads shows (with their movie and screening area) and locks them while a booking is saved.
 public interface ShowDao {
+
+    Optional<Show> findById(String showId);
+
+    /** Reads a day's shows in one batch, including both parts of each double feature. */
+    List<Show> findByCityDate(String city, LocalDate date);
+
+    // Shows of one movie in a city on a date, earliest first; a blank city means every city.
+    List<Show> findByMovieCityDate(String movieId, String city, LocalDate date);
+
+    // Both shows of a double feature, earliest first.
+    List<Show> findPair(String pairId);
+
+    /**
+     * Locks the show rows (UPDLOCK, ROWLOCK) inside the caller's transaction, lower show_id first,
+     * so two bookings for the same show wait in line.
+     */
+    void lockShows(Connection conn, Collection<String> showIds);
 }

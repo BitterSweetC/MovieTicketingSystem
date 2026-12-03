@@ -1,4 +1,4 @@
 package movies.entity.vo;
 
-public record ServiceVO() {
+public class ServiceVO {
 }

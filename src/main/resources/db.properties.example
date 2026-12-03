@@ -1,4 +1,5 @@
-# Copy to db.properties (not committed) and fill in the password.
+# Copy this file to db.properties (same folder; it is not committed) and fill in the password.
+# The URL matches SQL Server running locally on port 1433 (Developer edition or Docker).
 db.url=jdbc:sqlserver://localhost:1433;databaseName=movie_ticketing;encrypt=true;trustServerCertificate=true
 db.user=sa
 db.password=
