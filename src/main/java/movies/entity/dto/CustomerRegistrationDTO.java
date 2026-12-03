@@ -1,4 +1,4 @@
 package movies.entity.dto;
 
-public record CustomerRegistrationDTO() {
+public class CustomerRegistrationDTO {
 }

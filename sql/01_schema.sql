@@ -2,7 +2,8 @@
  * 01_schema.sql
  * Creates the movie_ticketing database and all of its tables for the Movie Ticketing System.
  * Target: Microsoft SQL Server 2022. Safe to run again: it drops and recreates every table,
- * so all data is lost. Run 02_seed.sql afterwards for the demo data.
+ * so all data is lost. The data is in sql/data, one file per table, run in name order after
+ * this file. The program runs it only for a new or empty database (DatabaseLoader).
  *
  * Naming rules: lower case with underscores, singular table names, no reserved words,
  * columns never start with their table name (except the table's own *_id key), booleans
