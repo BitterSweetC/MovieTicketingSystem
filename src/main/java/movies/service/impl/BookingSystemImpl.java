@@ -1,6 +1,183 @@
 package movies.service.impl;
 
+import movies.entity.dto.AdmissionReservationDTO;
+import movies.entity.dto.FoodOrderDTO;
+import movies.entity.dto.MovieSearchDTO;
+import movies.entity.dto.ParkingReservationDTO;
+import movies.entity.dto.PaymentDTO;
+import movies.entity.dto.SeatReservationDTO;
+import movies.entity.enums.BookingStatus;
+import movies.entity.enums.SortBy;
+import movies.entity.vo.BookingVO;
+import movies.entity.vo.CustomerVO;
+import movies.entity.vo.FoodProviderVO;
+import movies.entity.vo.MenuItemVO;
+import movies.entity.vo.MovieVO;
+import movies.entity.vo.CinemaProgram;
+import movies.entity.vo.ParkingSpaceVO;
+import movies.entity.vo.SeatMapVO;
+import movies.entity.vo.ServiceVO;
+import movies.entity.vo.ShowtimeVO;
+import movies.entity.vo.TheaterShowtimesVO;
+import movies.entity.vo.TheaterMoviesVO;
+import movies.entity.vo.TicketVO;
+import movies.exception.BookingException;
 import movies.service.BookingSystem;
 
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Facade: forwards each call to the class of its feature owner (MovieCatalog, BookingManager,
+ * MemberServices), so the three of us never edit the same service class.
+ * Calls whose feature is not written yet throw a BookingException the screens can show.
+ */
 public class BookingSystemImpl implements BookingSystem {
+
+    private final MovieCatalog movieCatalog;
+
+    public BookingSystemImpl(MovieCatalog movieCatalog) {
+        this.movieCatalog = Objects.requireNonNull(movieCatalog, "movieCatalog");
+    }
+
+    private static BookingException notReady(String feature) {
+        return new BookingException(feature + " is not available yet.");
+    }
+
+    // ---- Account ----
+
+    @Override
+    public CustomerVO getCustomer(String customerId) {
+        throw notReady("Customer details");
+    }
+
+    // ---- Find a movie: MovieCatalog ----
+
+    @Override
+    public List<MovieVO> browseCurrentlyPlaying(String city, LocalDate viewingDate, SortBy sortBy) {
+        return movieCatalog.browseCurrentlyPlaying(city, viewingDate, sortBy);
+    }
+
+    @Override
+    public List<MovieVO> searchMovies(MovieSearchDTO search) {
+        return movieCatalog.searchMovies(search);
+    }
+
+    @Override
+    public MovieVO viewMovieDetails(String movieId) {
+        return movieCatalog.viewMovieDetails(movieId);
+    }
+
+    @Override
+    public List<TheaterShowtimesVO> findShows(String movieId, String city, LocalDate date) {
+        return movieCatalog.findShows(movieId, city, date);
+    }
+
+    @Override
+    public SeatMapVO getSeatMap(String showId) {
+        return movieCatalog.getSeatMap(showId);
+    }
+
+    @Override
+    public List<ParkingSpaceVO> getParkingMap(String showId) {
+        return movieCatalog.getParkingMap(showId);
+    }
+
+    @Override
+    public int getRemainingCapacity(String showId) {
+        return movieCatalog.getRemainingCapacity(showId);
+    }
+
+    @Override
+    public List<String> getCities() {
+        return movieCatalog.getCities();
+    }
+
+    @Override
+    public CinemaProgram getCinemaProgram(String city) { return movieCatalog.getCinemaProgram(city); }
+
+    @Override
+    public List<TheaterMoviesVO> getTheatersWithMovies(String city, LocalDate date) {
+        return movieCatalog.getTheatersWithMovies(city, date);
+    }
+
+    @Override
+    public List<String> getGenres() {
+        return movieCatalog.getGenres();
+    }
+
+    @Override
+    public ShowtimeVO getShowtime(String showId) {
+        return movieCatalog.getShowtime(showId);
+    }
+
+    // ---- Book and pay: BookingManager ----
+
+    @Override
+    public BookingVO reserveSeats(SeatReservationDTO request) {
+        throw notReady("Booking");
+    }
+
+    @Override
+    public BookingVO reserveParkingSpaces(ParkingReservationDTO request) {
+        throw notReady("Booking");
+    }
+
+    @Override
+    public BookingVO reserveAdmission(AdmissionReservationDTO request) {
+        throw notReady("Booking");
+    }
+
+    @Override
+    public List<TicketVO> checkout(PaymentDTO payment) {
+        throw notReady("Checkout");
+    }
+
+    @Override
+    public BookingStatus cancelBooking(String customerId, String bookingId) {
+        throw notReady("Cancelling");
+    }
+
+    @Override
+    public List<BookingVO> findBookingsByCustomerId(String customerId) {
+        throw notReady("My Bookings");
+    }
+
+    @Override
+    public TicketVO getTicketDetails(String ticketId) {
+        throw notReady("E-tickets");
+    }
+
+    // ---- Account and extras: MemberServices ----
+
+    @Override
+    public CustomerVO purchaseUpgrade(String customerId, PaymentDTO payment) {
+        throw notReady("Upgrading");
+    }
+
+    @Override
+    public List<ServiceVO> getAvailableServices(String customerId, String ticketId) {
+        throw notReady("Services");
+    }
+
+    @Override
+    public String requestService(String customerId, String serviceId, String ticketId) {
+        throw notReady("Services");
+    }
+
+    @Override
+    public List<FoodProviderVO> getFoodProviders(String theaterId) {
+        throw notReady("Food ordering");
+    }
+
+    @Override
+    public List<MenuItemVO> getFoodMenu(String theaterId, String providerId) {
+        throw notReady("Food ordering");
+    }
+
+    @Override
+    public String orderFood(FoodOrderDTO order) {
+        throw notReady("Food ordering");
+    }
 }

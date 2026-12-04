@@ -16,6 +16,8 @@ public interface ShowDao {
     /** Reads a day's shows in one batch, including both parts of each double feature. */
     List<Show> findByCityDate(String city, LocalDate date);
 
+    List<Show> findFromDate(String city, LocalDate from);
+
     // Shows of one movie in a city on a date, earliest first; a blank city means every city.
     List<Show> findByMovieCityDate(String movieId, String city, LocalDate date);
 

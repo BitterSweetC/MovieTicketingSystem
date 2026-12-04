@@ -64,12 +64,24 @@ public class ShowDaoImpl implements ShowDao {
         Object[] params = isBlank(city)
                 ? new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())}
                 : new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay()), city.trim()};
-        List<Row> rows = readRows(sql, params);
+        return attach(readRows(sql, params), movieDao.findPlaying(city, date), city);
+    }
+
+    @Override
+    public List<Show> findFromDate(String city, LocalDate from) {
+        String sql = "SELECT " + COLUMNS + " FROM dbo.movie_show s"
+                + " JOIN dbo.screening_area a ON a.area_id = s.area_id"
+                + " JOIN dbo.theater t ON t.theater_id = a.theater_id"
+                + " WHERE t.city = ? AND s.start_time >= ? ORDER BY s.start_time, s.show_id";
+        return attach(readRows(sql, city, toTimestamp(from.atStartOfDay())), movieDao.findAll(), city);
+    }
+
+    private List<Show> attach(List<Row> rows, List<Movie> titles, String city) {
         if (rows.isEmpty()) {
             return List.of();
         }
         Map<String, Movie> movies = new HashMap<>();
-        for (Movie movie : movieDao.findPlaying(city, date)) {
+        for (Movie movie : titles) {
             movies.put(movie.getMovieId(), movie);
         }
         Map<String, ScreeningArea> areas = new HashMap<>();
