@@ -1,137 +1,247 @@
 package movies.ui;
 
 import movies.entity.dto.AdmissionReservationDTO;
-import movies.entity.vo.BookingVO;
 import movies.entity.vo.ShowtimeVO;
 import movies.service.BookingSystem;
-import movies.ui.components.ShowHeader;
 import movies.ui.components.UiSupport;
 
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JSpinner;
-import javax.swing.SpinnerNumberModel;
+import javax.swing.JTextArea;
+import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
+import java.awt.Font;
+import java.awt.GridBagLayout;
 import java.math.BigDecimal;
 
-/**
- * General admission for an outdoor double feature: no seats, the customer says how many
- * people are coming. Admissions left is the smaller of the two shows' remaining capacity.
- */
+/** General admission for an outdoor double feature: capacity is shared by both shows. */
 public class AdmissionPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
     private static final int MAX_PER_BOOKING = 10;
+    private static final Color BACKGROUND = new Color(18, 19, 22);
+    private static final Color SURFACE = new Color(30, 32, 37);
+    private static final Color WHITE = new Color(247, 248, 250);
+    private static final Color MUTED = new Color(171, 176, 186);
+    private static final Color BLUE = new Color(58, 139, 216);
 
     private final transient BookingSystem bookingSystem;
     private final transient Navigator navigator;
-    private final JPanel header = new JPanel(new BorderLayout());
-    private final JPanel body = new JPanel();
-    private final JSpinner count = new JSpinner(new SpinnerNumberModel(1, 1, 1, 1));
-    private final JLabel total = new JLabel(" ");
-    private final JButton reserve = new JButton("Reserve tickets");
+    private final JLabel theater = label("Outdoor cinema", 16, BLUE, Font.BOLD);
+    private final JTextArea movie = new JTextArea();
+    private final JLabel schedule = label(" ", 15, MUTED, Font.PLAIN);
+    private final JLabel availability = label("Loading availability…", 14, MUTED, Font.PLAIN);
+    private final JLabel total = label("$0.00", 30, WHITE, Font.BOLD);
+    private final JLabel quantity = label("1", 18, WHITE, Font.BOLD);
+    private final JButton minus = stepButton("−");
+    private final JButton plus = stepButton("+");
+    private final JButton reserve = new JButton("Continue to checkout  →");
 
     private transient ShowtimeVO showtime;
     private int capacityRequest;
+    private int remaining;
+    private int count = 1;
 
     public AdmissionPanel(BookingSystem bookingSystem, Navigator navigator) {
         super(new BorderLayout());
         this.bookingSystem = bookingSystem;
         this.navigator = navigator;
+        setBackground(BACKGROUND);
 
         JPanel top = new JPanel(new BorderLayout());
-        JPanel nav = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton back = new JButton("Back to showtimes");
+        top.setBackground(BACKGROUND);
+        top.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)),
+                new EmptyBorder(19, 32, 19, 32)));
+        JButton back = new JButton("←  Back to showtimes");
+        back.setForeground(WHITE);
+        back.setFont(back.getFont().deriveFont(Font.BOLD, 14f));
+        back.setContentAreaFilled(false);
+        back.setFocusPainted(false);
+        back.setBorder(null);
+        back.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         back.addActionListener(e -> navigator.showLastShowtimes());
-        nav.add(back);
-        top.add(nav, BorderLayout.NORTH);
-        top.add(header, BorderLayout.CENTER);
+        top.add(back, BorderLayout.WEST);
+        top.add(label("OUTDOOR · GENERAL ADMISSION", 13, MUTED, Font.BOLD), BorderLayout.EAST);
         add(top, BorderLayout.NORTH);
 
-        body.setLayout(new GridLayout(0, 1));
-        JPanel holder = new JPanel(new BorderLayout());
-        holder.add(body, BorderLayout.NORTH);
-        add(holder, BorderLayout.CENTER);
+        JPanel center = new JPanel(new GridBagLayout());
+        center.setBackground(BACKGROUND);
+        center.setBorder(new EmptyBorder(30, 24, 30, 24));
+        JPanel content = new JPanel(new BorderLayout(42, 0));
+        content.setBackground(BACKGROUND);
+        content.setPreferredSize(new Dimension(970, 420));
 
-        count.addChangeListener(e -> updateTotal());
+        JPanel feature = new JPanel();
+        feature.setOpaque(false);
+        feature.setLayout(new BoxLayout(feature, BoxLayout.Y_AXIS));
+        feature.setPreferredSize(new Dimension(540, 420));
+        theater.setAlignmentX(LEFT_ALIGNMENT);
+        feature.add(theater);
+        feature.add(Box.createVerticalStrut(20));
+        movie.setOpaque(false);
+        movie.setEditable(false);
+        movie.setFocusable(false);
+        movie.setForeground(WHITE);
+        movie.setFont(movie.getFont().deriveFont(Font.BOLD, 32f));
+        movie.setLineWrap(true);
+        movie.setWrapStyleWord(true);
+        movie.setBorder(null);
+        movie.setAlignmentX(LEFT_ALIGNMENT);
+        movie.setPreferredSize(new Dimension(520, 115));
+        movie.setMaximumSize(new Dimension(520, 115));
+        feature.add(movie);
+        feature.add(Box.createVerticalStrut(14));
+        schedule.setAlignmentX(LEFT_ALIGNMENT);
+        feature.add(schedule);
+        feature.add(Box.createVerticalStrut(32));
+        JLabel admission = label("ONE TICKET · TWO MOVIES", 13, BLUE, Font.BOLD);
+        admission.setAlignmentX(LEFT_ALIGNMENT);
+        feature.add(admission);
+        feature.add(Box.createVerticalStrut(9));
+        JLabel explanation = label("General admission · Seats are not assigned", 15, WHITE, Font.PLAIN);
+        explanation.setAlignmentX(LEFT_ALIGNMENT);
+        feature.add(explanation);
+        feature.add(Box.createVerticalStrut(7));
+        JLabel arrival = label("Choose the number of guests. Seating is first come, first served.",
+                13, MUTED, Font.PLAIN);
+        arrival.setAlignmentX(LEFT_ALIGNMENT);
+        feature.add(arrival);
+        content.add(feature, BorderLayout.CENTER);
+
+        JPanel order = new JPanel();
+        order.setLayout(new BoxLayout(order, BoxLayout.Y_AXIS));
+        order.setBackground(SURFACE);
+        order.setBorder(new EmptyBorder(26, 25, 26, 25));
+        order.setPreferredSize(new Dimension(365, 420));
+        JLabel heading = label("Tickets", 23, WHITE, Font.BOLD);
+        heading.setAlignmentX(LEFT_ALIGNMENT);
+        order.add(heading);
+        order.add(Box.createVerticalStrut(8));
+        availability.setAlignmentX(LEFT_ALIGNMENT);
+        order.add(availability);
+        order.add(Box.createVerticalStrut(35));
+        JLabel guests = label("NUMBER OF PEOPLE", 12, MUTED, Font.BOLD);
+        guests.setAlignmentX(LEFT_ALIGNMENT);
+        order.add(guests);
+        order.add(Box.createVerticalStrut(12));
+        JPanel stepper = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        stepper.setOpaque(false);
+        quantity.setHorizontalAlignment(JLabel.CENTER);
+        quantity.setPreferredSize(new Dimension(36, 36));
+        minus.addActionListener(e -> changeCount(-1));
+        plus.addActionListener(e -> changeCount(1));
+        stepper.add(minus);
+        stepper.add(quantity);
+        stepper.add(plus);
+        stepper.setAlignmentX(LEFT_ALIGNMENT);
+        order.add(stepper);
+        order.add(Box.createVerticalStrut(30));
+        JLabel totalHeading = label("TOTAL FOR BOTH MOVIES", 12, MUTED, Font.BOLD);
+        totalHeading.setAlignmentX(LEFT_ALIGNMENT);
+        order.add(totalHeading);
+        order.add(Box.createVerticalStrut(8));
+        total.setAlignmentX(LEFT_ALIGNMENT);
+        order.add(total);
+        order.add(Box.createVerticalGlue());
+        reserve.setForeground(WHITE);
+        reserve.setBackground(BLUE);
+        reserve.setFont(reserve.getFont().deriveFont(Font.BOLD, 15f));
+        reserve.setFocusPainted(false);
+        reserve.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        reserve.setBorder(new EmptyBorder(13, 18, 13, 18));
+        reserve.setAlignmentX(LEFT_ALIGNMENT);
+        reserve.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
         reserve.addActionListener(e -> reserve());
+        order.add(reserve);
+        content.add(order, BorderLayout.EAST);
+        center.add(content);
+        add(center, BorderLayout.CENTER);
+        updateControls();
     }
 
     public void show(ShowtimeVO showtime) {
         this.showtime = showtime;
+        theater.setText(showtime.getTheaterName() + "  ·  " + showtime.getAreaName());
+        movie.setText(showtime.getMovieTitle()
+                + (showtime.isDoubleFeature() ? "\n+  " + showtime.getSecondMovieTitle() : ""));
+        schedule.setText(UiSupport.day(showtime.getStartTime().toLocalDate()) + "  ·  "
+                + UiSupport.time(showtime.getStartTime())
+                + (showtime.isDoubleFeature() ? " / " + UiSupport.time(showtime.getSecondStartTime()) : ""));
         refresh();
     }
 
     public void refresh() {
-        if (showtime == null) {
-            return;
-        }
-        header.removeAll();
-        header.add(ShowHeader.of(showtime), BorderLayout.CENTER);
-        body.removeAll();
-        reserve.setEnabled(false);
-        String showId = showtime.getShowId();
+        if (showtime == null) return;
+        remaining = 0;
+        count = 1;
+        availability.setText("Loading availability…");
+        availability.setForeground(MUTED);
+        updateControls();
         int request = ++capacityRequest;
-        body.add(new JLabel("Loading availability..."));
-        revalidate();
-        repaint();
-        MovieUiWork.run(this, () -> bookingSystem.getRemainingCapacity(showId), remaining -> {
-            if (request != capacityRequest) {
-                return;
-            }
-            showCapacity(remaining);
+        String showId = showtime.getShowId();
+        MovieUiWork.run(this, () -> bookingSystem.getRemainingCapacity(showId), available -> {
+            if (request != capacityRequest) return;
+            remaining = available == null ? 0 : Math.max(available, 0);
+            availability.setText(available == null ? "Could not load availability."
+                    : remaining == 0 ? "Sold out for this double feature."
+                    : remaining + " admission" + (remaining == 1 ? "" : "s") + " left");
+            availability.setForeground(remaining == 0 ? new Color(239, 143, 134) : MUTED);
+            updateControls();
         });
     }
 
-    private void showCapacity(Integer remaining) {
-        body.removeAll();
-        if (remaining == null) {
-            body.add(new JLabel("Could not load the remaining admissions."));
-        } else if (remaining == 0) {
-            body.add(new JLabel("Sold out: no admissions left for this double feature."));
-        } else {
-            body.add(new JLabel(remaining + " admission(s) left for both movies."));
-            body.add(new JLabel("General admission, no reserved seats. "
-                    + UiSupport.money(showtime.getPriceText()) + " per person covers both movies."));
-            count.setModel(new SpinnerNumberModel(1, 1, Math.min(remaining, MAX_PER_BOOKING), 1));
-            JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            row.add(new JLabel("Number of people:"));
-            row.add(count);
-            row.add(total);
-            row.add(reserve);
-            body.add(row);
-            updateTotal();
-        }
-        revalidate();
-        repaint();
+    private void changeCount(int change) {
+        count = Math.max(1, Math.min(Math.min(remaining, MAX_PER_BOOKING), count + change));
+        updateControls();
     }
 
-    private void updateTotal() {
-        if (showtime == null) {
-            return;
-        }
-        int n = (Integer) count.getValue();
-        total.setText("Total: " + UiSupport.money(new BigDecimal(showtime.getPriceText()).multiply(BigDecimal.valueOf(n))));
-        reserve.setEnabled(showtime.isSellable());
+    private void updateControls() {
+        quantity.setText(Integer.toString(count));
+        minus.setEnabled(remaining > 0 && count > 1);
+        plus.setEnabled(remaining > 0 && count < Math.min(remaining, MAX_PER_BOOKING));
+        total.setText(showtime == null ? "$0.00" : UiSupport.money(
+                new BigDecimal(showtime.getPriceText()).multiply(BigDecimal.valueOf(count))));
+        reserve.setEnabled(showtime != null && remaining > 0 && showtime.isSellable());
     }
 
     private void reserve() {
-        if (!reserve.isEnabled()) {
-            return;
-        }
+        if (!reserve.isEnabled()) return;
         AdmissionReservationDTO dto = new AdmissionReservationDTO();
         dto.setCustomerId(navigator.getCurrentCustomerId());
         dto.setShowId(showtime.getShowId());
-        dto.setAdmissionCount((Integer) count.getValue());
+        dto.setAdmissionCount(count);
         reserve.setEnabled(false);
         MovieUiWork.run(this, () -> bookingSystem.reserveAdmission(dto), booking -> {
-            if (booking != null) {
-                navigator.showCheckout(booking);
-            }
+            if (booking != null) navigator.showCheckout(booking);
             refresh();
         });
+    }
+
+    private static JLabel label(String value, int size, Color color, int style) {
+        JLabel label = new JLabel(value);
+        label.setFont(label.getFont().deriveFont(style, (float) size));
+        label.setForeground(color);
+        return label;
+    }
+
+    private static JButton stepButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(button.getFont().deriveFont(Font.BOLD, 19f));
+        button.setForeground(WHITE);
+        button.setBackground(new Color(51, 55, 63));
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createLineBorder(new Color(75, 80, 89), 1, true));
+        button.setPreferredSize(new Dimension(38, 38));
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return button;
     }
 }
