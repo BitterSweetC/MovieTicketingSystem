@@ -21,6 +21,7 @@ import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -76,7 +77,16 @@ public class MovieDetailsPanel extends JPanel {
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(47, 49, 54)),
                 new EmptyBorder(14, 28, 14, 28)));
-        JLabel brand = label("MOVIE TICKETING", 18, WHITE, Font.BOLD);
+        JButton brand = new JButton("MOVIE TICKETING");
+        brand.setForeground(WHITE);
+        brand.setFont(brand.getFont().deriveFont(Font.BOLD, 18f));
+        brand.setContentAreaFilled(false);
+        brand.setFocusPainted(false);
+        brand.setBorder(null);
+        brand.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        brand.setToolTipText("Back to movies");
+        brand.getAccessibleContext().setAccessibleName("Movie Ticketing - back to movies");
+        brand.addActionListener(e -> navigator.showBrowse());
         header.add(brand, BorderLayout.WEST);
         JButton back = new JButton("←  Back to movies");
         back.setForeground(WHITE);

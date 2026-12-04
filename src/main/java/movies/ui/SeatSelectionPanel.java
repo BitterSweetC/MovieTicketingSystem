@@ -49,6 +49,8 @@ public class SeatSelectionPanel extends JPanel {
     private static final Color WHITE = new Color(247, 248, 250);
     private static final Color MUTED = new Color(168, 174, 184);
     private static final Color BLUE = new Color(58, 139, 216);
+    private static final Color SOFT_WHITE = new Color(222, 225, 231);
+    private static final Color DIM = new Color(118, 124, 134);
 
     private final transient BookingSystem bookingSystem;
     private final transient Navigator navigator;
@@ -120,17 +122,25 @@ public class SeatSelectionPanel extends JPanel {
 
         JPanel key = new JPanel(new BorderLayout(0, 9));
         key.setOpaque(false);
-        key.add(label("SEAT TYPES & PRICES  ·  W / C use their seat type's price", 13, MUTED, Font.BOLD),
-                BorderLayout.NORTH);
+        JLabel keyHeading = label("Seat types and prices", 13, MUTED, Font.PLAIN);
+        keyHeading.setHorizontalAlignment(JLabel.CENTER);
+        key.add(keyHeading, BorderLayout.NORTH);
         tiers.setOpaque(false);
         key.add(tiers, BorderLayout.CENTER);
-        JPanel statuses = new JPanel(new FlowLayout(FlowLayout.LEFT, 18, 0));
+        JPanel statuses = new JPanel(new FlowLayout(FlowLayout.CENTER, 18, 0));
         statuses.setOpaque(false);
         statuses.add(keyItem("✓", SeatButton.selectedColor(), "Selected"));
         statuses.add(keyItem("×", SeatButton.takenColor(), "Taken"));
         statuses.add(keyItem("W", new Color(80, 85, 95), "Wheelchair space"));
         statuses.add(keyItem("C", new Color(80, 85, 95), "Companion seat"));
-        key.add(statuses, BorderLayout.SOUTH);
+        JLabel accessNote = label("Wheelchair and companion seats cost the same as their seat type.",
+                11, DIM, Font.PLAIN);
+        accessNote.setHorizontalAlignment(JLabel.CENTER);
+        JPanel keyFooter = new JPanel(new BorderLayout(0, 6));
+        keyFooter.setOpaque(false);
+        keyFooter.add(statuses, BorderLayout.CENTER);
+        keyFooter.add(accessNote, BorderLayout.SOUTH);
+        key.add(keyFooter, BorderLayout.SOUTH);
         right.add(key, BorderLayout.SOUTH);
         body.add(right, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);
@@ -311,31 +321,41 @@ public class SeatSelectionPanel extends JPanel {
         }
         for (SeatCategory category : SeatCategory.values()) {
             boolean offered = prices.containsKey(category);
-            JPanel card = new JPanel();
-            card.setBackground(offered ? new Color(38, 41, 47) : new Color(30, 32, 36));
-            card.setBorder(new EmptyBorder(11, 12, 10, 12));
-            card.setLayout(new BorderLayout(0, 4));
-            JPanel title = new JPanel(new FlowLayout(FlowLayout.LEFT, 7, 0));
+            // A thin line between seat types instead of a box around each one.
+            JPanel tier = new JPanel();
+            tier.setOpaque(false);
+            EmptyBorder padding = new EmptyBorder(4, 8, 4, 8);
+            tier.setBorder(tiers.getComponentCount() == 0 ? padding : BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 1, 0, 0, new Color(48, 51, 57)), padding));
+            tier.setLayout(new BoxLayout(tier, BoxLayout.Y_AXIS));
+            JPanel title = new JPanel(new FlowLayout(FlowLayout.CENTER, 7, 0));
             title.setOpaque(false);
-            title.add(swatch(offered ? SeatButton.categoryColor(category) : new Color(77, 81, 88), ""));
-            title.add(label(category.getDisplayName()
-                    + (offered ? "  " + UiSupport.money(prices.get(category)) : "  ·  Not offered"),
-                    15, offered ? WHITE : MUTED, Font.BOLD));
-            card.add(title, BorderLayout.NORTH);
-            card.add(label(offered ? "Rows " + String.join(", ", rows.get(category))
-                            : "Not in this auditorium", 12, MUTED, Font.PLAIN),
-                    BorderLayout.CENTER);
-            JTextArea facilities = new JTextArea(String.join(" · ", category.getFacilities()));
-            facilities.setOpaque(false);
-            facilities.setEditable(false);
-            facilities.setFocusable(false);
-            facilities.setLineWrap(true);
-            facilities.setWrapStyleWord(true);
-            facilities.setForeground(MUTED);
-            facilities.setFont(facilities.getFont().deriveFont(Font.PLAIN, 12f));
-            facilities.setRows(2);
-            card.add(facilities, BorderLayout.SOUTH);
-            tiers.add(card);
+            title.add(swatch(offered ? SeatButton.categoryColor(category) : new Color(70, 74, 81), ""));
+            title.add(label(category.getDisplayName(), 14, offered ? SOFT_WHITE : DIM, Font.BOLD));
+            title.add(label(offered ? UiSupport.money(prices.get(category)) : "Not offered",
+                    14, offered ? MUTED : DIM, Font.PLAIN));
+            title.setAlignmentX(Component.CENTER_ALIGNMENT);
+            title.setMaximumSize(new Dimension(Integer.MAX_VALUE, title.getPreferredSize().height));
+            tier.add(title);
+            tier.add(Box.createVerticalStrut(5));
+            JLabel rowText = label(offered ? "Rows " + String.join(", ", rows.get(category))
+                    : "Not in this auditorium", 12, offered ? MUTED : DIM, Font.PLAIN);
+            rowText.setAlignmentX(Component.CENTER_ALIGNMENT);
+            tier.add(rowText);
+            tier.add(Box.createVerticalStrut(4));
+            List<String> features = category.getFacilities();
+            int firstLineCount = Math.min(2, features.size());
+            JLabel facilities = label(String.join(" · ", features.subList(0, firstLineCount)),
+                    12, DIM, Font.PLAIN);
+            facilities.setAlignmentX(Component.CENTER_ALIGNMENT);
+            tier.add(facilities);
+            if (features.size() > firstLineCount) {
+                JLabel extra = label(String.join(" · ", features.subList(firstLineCount, features.size())),
+                        12, DIM, Font.PLAIN);
+                extra.setAlignmentX(Component.CENTER_ALIGNMENT);
+                tier.add(extra);
+            }
+            tiers.add(tier);
         }
     }
 
@@ -388,13 +408,22 @@ public class SeatSelectionPanel extends JPanel {
         return item;
     }
 
+    // A small rounded square in a seat colour, the same shape as the seats on the map.
     private static JLabel swatch(Color color, String symbol) {
-        JLabel label = new JLabel(symbol, JLabel.CENTER);
+        JLabel label = new JLabel(symbol, JLabel.CENTER) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setColor(color);
+                g.fillRoundRect(0, 0, getWidth(), getHeight(), 6, 6);
+                g.dispose();
+                super.paintComponent(graphics);
+            }
+        };
         label.setForeground(WHITE);
-        label.setOpaque(true);
-        label.setBackground(color);
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 11f));
-        label.setPreferredSize(new Dimension(18, 18));
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 10f));
+        label.setPreferredSize(new Dimension(16, 16));
         return label;
     }
 

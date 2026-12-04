@@ -280,7 +280,7 @@ public class BrowsePanel extends JPanel {
             genres.add("All genres");
             genres.addAll(data.genres());
             cities = data.cities();
-            selectedCity = cities.get(0);
+            selectedCity = cities.contains("Los Angeles") ? "Los Angeles" : cities.get(0);
             cityButton.setText(selectedCity + "  ▾");
             loadProgram();
         });
