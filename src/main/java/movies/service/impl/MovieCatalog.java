@@ -73,7 +73,7 @@ public class MovieCatalog {
         this.clock = clock;
     }
 
-    // ---------------------------------------------------------------- browse and search
+    // browse and search
 
     public List<String> getCities() {
         return theaterDao.findCities();
@@ -191,7 +191,7 @@ public class MovieCatalog {
                 .orElseThrow(() -> new BookingException("Movie not found."));
     }
 
-    // ---------------------------------------------------------------- showtimes
+    // showtimes
 
     /**
      * The theaters showing that movie in the city on that date, with their showtimes.
@@ -231,7 +231,7 @@ public class MovieCatalog {
         return toShowtimeVO(offerFor(show, new Lookup()), now());
     }
 
-    // ---------------------------------------------------------------- availability
+    // availability
 
     // The auditorium layout with each seat's category, facilities, price and status.
     public SeatMapVO getSeatMap(String showId) {
@@ -303,7 +303,7 @@ public class MovieCatalog {
         });
     }
 
-    // ---------------------------------------------------------------- helpers
+    // helpers
 
     // What one booking of a show covers: the show itself, or its double-feature pair.
     private static final class Offer {

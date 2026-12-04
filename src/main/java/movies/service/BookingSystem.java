@@ -31,11 +31,11 @@ import java.util.List;
  */
 public interface BookingSystem {
 
-    // ---- Account ----
+    // Account
 
     CustomerVO getCustomer(String customerId);
 
-    // ---- Find a movie ----
+    // Find a movie
 
     // Movies with at least one sellable show in that city that day, no duplicates.
     List<MovieVO> browseCurrentlyPlaying(String city, LocalDate viewingDate, SortBy sortBy);
@@ -58,7 +58,7 @@ public interface BookingSystem {
     // Outdoor admissions left across both shows of the pair.
     int getRemainingCapacity(String showId);
 
-    // ---- Book and pay ----
+    // Book and pay
 
     BookingVO reserveSeats(SeatReservationDTO request);
 
@@ -75,7 +75,7 @@ public interface BookingSystem {
 
     TicketVO getTicketDetails(String ticketId);
 
-    // ---- Account and extras ----
+    // Account and extras
 
     CustomerVO purchaseUpgrade(String customerId, PaymentDTO payment);
 
@@ -90,7 +90,7 @@ public interface BookingSystem {
 
     String orderFood(FoodOrderDTO order);
 
-    // ---- Added for the browse and selection screens ----
+    // Added for the browse and selection screens
 
     // Every city with a theater, for the browse screen.
     List<String> getCities();
