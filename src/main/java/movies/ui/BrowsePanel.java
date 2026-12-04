@@ -148,10 +148,10 @@ public class BrowsePanel extends JPanel {
             }
         }));
         theaterButton.addActionListener(e -> showMenu(theaterButton,
-                program == null ? List.of() : program.theaters(), selectedTheater,
-                CinemaProgram.Venue::name, venue -> {
+                program == null ? List.of() : program.getTheaters(), selectedTheater,
+                CinemaProgram.Venue::getName, venue -> {
                     selectedTheater = venue;
-                    theaterButton.setText(venue.name() + "  ▾");
+                    theaterButton.setText(venue.getName() + "  ▾");
                     render();
                 }));
         genreButton.addActionListener(e -> showMenu(genreButton, genres, selectedGenre,
@@ -262,7 +262,19 @@ public class BrowsePanel extends JPanel {
         item.setBorder(new EmptyBorder(7, 14, 7, 18));
     }
 
-    private record Filters(List<String> cities, List<String> genres) {}
+    // The city and genre lists, loaded together off the Swing thread.
+    private static final class Filters {
+        private final List<String> cities;
+        private final List<String> genres;
+
+        Filters(List<String> cities, List<String> genres) {
+            this.cities = cities;
+            this.genres = genres;
+        }
+
+        List<String> getCities() { return cities; }
+        List<String> getGenres() { return genres; }
+    }
 
     public void refresh() {
         opening = false;
@@ -272,14 +284,14 @@ public class BrowsePanel extends JPanel {
         }
         message("Loading cinemas…");
         MovieUiWork.run(this, () -> new Filters(service.getCities(), service.getGenres()), data -> {
-            if (data == null || data.cities().isEmpty()) {
+            if (data == null || data.getCities().isEmpty()) {
                 message(data == null ? "Could not load cinemas." : "No cinemas available.");
                 return;
             }
             genres = new java.util.ArrayList<>();
             genres.add("All genres");
-            genres.addAll(data.genres());
-            cities = data.cities();
+            genres.addAll(data.getGenres());
+            cities = data.getCities();
             selectedCity = cities.contains("Los Angeles") ? "Los Angeles" : cities.get(0);
             cityButton.setText(selectedCity + "  ▾");
             loadProgram();
@@ -289,7 +301,7 @@ public class BrowsePanel extends JPanel {
     private void loadProgram() {
         int request = ++generation;
         String selected = selectedCity;
-        String previous = selectedTheater == null ? null : selectedTheater.id();
+        String previous = selectedTheater == null ? null : selectedTheater.getId();
         program = null;
         selectedTheater = null;
         theaterButton.setText("Theater  ▾");
@@ -301,10 +313,10 @@ public class BrowsePanel extends JPanel {
                 return;
             }
             program = data;
-            selectedTheater = data.theaters().stream().filter(v -> v.id().equals(previous))
-                    .findFirst().orElseGet(() -> data.theaters().isEmpty() ? null : data.theaters().get(0));
+            selectedTheater = data.getTheaters().stream().filter(v -> v.getId().equals(previous))
+                    .findFirst().orElseGet(() -> data.getTheaters().isEmpty() ? null : data.getTheaters().get(0));
             if (selectedTheater != null) {
-                theaterButton.setText(selectedTheater.name() + "  ▾");
+                theaterButton.setText(selectedTheater.getName() + "  ▾");
             }
             render();
         });
@@ -318,9 +330,9 @@ public class BrowsePanel extends JPanel {
             return;
         }
         shelves.removeAll();
-        addShelf("Movies in Theaters", venue.movies().stream()
-                .filter(m -> !m.getReleaseDate().isAfter(program.today())).toList(), venue, false);
-        addShelf("Coming Soon to Theaters", program.upcoming(), venue, true);
+        addShelf("Movies in Theaters", venue.getMovies().stream()
+                .filter(m -> !m.getReleaseDate().isAfter(program.getToday())).toList(), venue, false);
+        addShelf("Coming Soon to Theaters", program.getUpcoming(), venue, true);
         shelves.revalidate();
         shelves.repaint();
     }
@@ -430,11 +442,11 @@ public class BrowsePanel extends JPanel {
             if (opening) return;
             opening = true;
             String selected = selectedCity;
-            List<LocalDate> dates = venue.dates().getOrDefault(movie.getMovieId(), List.of());
+            List<LocalDate> dates = venue.getDates().getOrDefault(movie.getMovieId(), List.of());
             MovieUiWork.run(this, () -> service.viewMovieDetails(movie.getMovieId()), result -> {
                 opening = false;
                 if (result != null && venue == selectedTheater)
-                    navigator.showMovieDetails(result, selected, dates, venue.id());
+                    navigator.showMovieDetails(result, selected, dates, venue.getId());
             });
         });
         return button;

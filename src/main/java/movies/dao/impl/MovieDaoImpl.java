@@ -24,9 +24,43 @@ import static movies.dao.impl.JdbcSupport.toTimestamp;
 
 public class MovieDaoImpl implements MovieDao {
 
-    private record MovieRow(String id, String title, String description, String language, String ageRating,
-                            LocalDate releaseDate, LocalDate endDate, int durationMinutes, int viewCount,
-                            String posterFile) {
+    // One movie row before its genres are loaded.
+    private static final class MovieRow {
+        private final String id;
+        private final String title;
+        private final String description;
+        private final String language;
+        private final String ageRating;
+        private final LocalDate releaseDate;
+        private final LocalDate endDate;
+        private final int durationMinutes;
+        private final int viewCount;
+        private final String posterFile;
+
+        MovieRow(String id, String title, String description, String language, String ageRating,
+                 LocalDate releaseDate, LocalDate endDate, int durationMinutes, int viewCount, String posterFile) {
+            this.id = id;
+            this.title = title;
+            this.description = description;
+            this.language = language;
+            this.ageRating = ageRating;
+            this.releaseDate = releaseDate;
+            this.endDate = endDate;
+            this.durationMinutes = durationMinutes;
+            this.viewCount = viewCount;
+            this.posterFile = posterFile;
+        }
+
+        String getId() { return id; }
+        String getTitle() { return title; }
+        String getDescription() { return description; }
+        String getLanguage() { return language; }
+        String getAgeRating() { return ageRating; }
+        LocalDate getReleaseDate() { return releaseDate; }
+        LocalDate getEndDate() { return endDate; }
+        int getDurationMinutes() { return durationMinutes; }
+        int getViewCount() { return viewCount; }
+        String getPosterFile() { return posterFile; }
     }
 
     private static final String COLUMNS = "m.movie_id, m.title, m.description, m.audio_language, m.age_rating, "
@@ -113,9 +147,9 @@ public class MovieDaoImpl implements MovieDao {
             Map<String, List<String>> genres = loadGenres(conn, new ArrayList<>(rows.keySet()));
             List<Movie> movies = new ArrayList<>();
             for (MovieRow row : rows.values()) {
-                movies.add(new Movie(row.id(), row.title(), row.description(),
-                        genres.getOrDefault(row.id(), List.of()), row.language(), row.ageRating(),
-                        row.releaseDate(), row.endDate(), row.durationMinutes(), row.viewCount(), row.posterFile()));
+                movies.add(new Movie(row.getId(), row.getTitle(), row.getDescription(),
+                        genres.getOrDefault(row.getId(), List.of()), row.getLanguage(), row.getAgeRating(),
+                        row.getReleaseDate(), row.getEndDate(), row.getDurationMinutes(), row.getViewCount(), row.getPosterFile()));
             }
             return movies;
         } catch (SQLException e) {

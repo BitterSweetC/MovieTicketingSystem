@@ -45,14 +45,14 @@ public class BookingSystemImpl implements BookingSystem {
         return new BookingException(feature + " is not available yet.");
     }
 
-    // ---- Account ----
+    // Account
 
     @Override
     public CustomerVO getCustomer(String customerId) {
         throw notReady("Customer details");
     }
 
-    // ---- Find a movie: MovieCatalog ----
+    // Find a movie: MovieCatalog
 
     @Override
     public List<MovieVO> browseCurrentlyPlaying(String city, LocalDate viewingDate, SortBy sortBy) {
@@ -112,7 +112,7 @@ public class BookingSystemImpl implements BookingSystem {
         return movieCatalog.getShowtime(showId);
     }
 
-    // ---- Book and pay: BookingManager ----
+    // Book and pay: BookingManager
 
     @Override
     public BookingVO reserveSeats(SeatReservationDTO request) {
@@ -149,7 +149,7 @@ public class BookingSystemImpl implements BookingSystem {
         throw notReady("E-tickets");
     }
 
-    // ---- Account and extras: MemberServices ----
+    // Account and extras: MemberServices
 
     @Override
     public CustomerVO purchaseUpgrade(String customerId, PaymentDTO payment) {
