@@ -1,168 +1,421 @@
 package movies.ui;
 
 import movies.entity.vo.MovieVO;
+import movies.entity.vo.ShowtimeVO;
+import movies.entity.vo.TheaterShowtimesVO;
+import movies.service.BookingSystem;
 import movies.ui.components.UiSupport;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.border.EmptyBorder;
+import java.awt.AlphaComposite;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.RenderingHints;
 import java.net.URL;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
-/** Movie information and booking actions, grouped at the top of the page. */
+/** A film's information and the selected theater's available dates and showtimes. */
 public class MovieDetailsPanel extends JPanel {
-    private static final Color BACKGROUND = new Color(245, 246, 248);
-    private static final Color TEXT = new Color(30, 37, 48);
-    private static final Color MUTED = new Color(96, 105, 118);
-    private final Navigator navigator;
+    private static final Color BACKGROUND = new Color(19, 20, 23);
+    private static final Color SURFACE = new Color(32, 34, 39);
+    private static final Color WHITE = new Color(248, 249, 251);
+    private static final Color MUTED = new Color(178, 183, 193);
+    private static final Color BLUE = new Color(60, 143, 219);
+    private static final Color ORANGE = new Color(216, 99, 35);
+    private static final DateTimeFormatter DATE_CHIP = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
 
-    public MovieDetailsPanel(Navigator navigator) {
-        super(new BorderLayout(0, 20));
+    private final BookingSystem bookingSystem;
+    private final Navigator navigator;
+    private final JPanel page = new JPanel(new BorderLayout(0, 28));
+    private final JPanel dateRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 9, 0));
+    private final JPanel results = new JPanel();
+    private final List<JButton> timeButtons = new ArrayList<>();
+    private MovieVO movie;
+    private String city;
+    private String theaterId;
+    private List<LocalDate> dates = List.of();
+    private LocalDate selectedDate;
+    private ShowtimeVO selectedShowtime;
+    private JButton continueButton;
+    private int showtimeRequest;
+
+    public MovieDetailsPanel(BookingSystem bookingSystem, Navigator navigator) {
+        super(new BorderLayout());
+        this.bookingSystem = bookingSystem;
         this.navigator = navigator;
         setBackground(BACKGROUND);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(new Color(16, 17, 20));
+        header.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(47, 49, 54)),
+                new EmptyBorder(14, 28, 14, 28)));
+        JLabel brand = label("MOVIE TICKETING", 18, WHITE, Font.BOLD);
+        header.add(brand, BorderLayout.WEST);
+        JButton back = new JButton("←  Back to movies");
+        back.setForeground(WHITE);
+        back.setFont(back.getFont().deriveFont(Font.PLAIN, 14f));
+        back.setContentAreaFilled(false);
+        back.setFocusPainted(false);
+        back.setBorder(new EmptyBorder(8, 8, 8, 0));
+        back.addActionListener(e -> navigator.showBrowse());
+        header.add(back, BorderLayout.EAST);
+        add(header, BorderLayout.NORTH);
+
+        page.setBackground(BACKGROUND);
+        page.setBorder(new EmptyBorder(22, 28, 34, 28));
+        JScrollPane scroll = new JScrollPane(page);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(BACKGROUND);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        BrowsePanel.darkScrollBar(scroll.getVerticalScrollBar(), JScrollBar.VERTICAL);
+        scroll.getVerticalScrollBar().setUnitIncrement(24);
+        add(scroll, BorderLayout.CENTER);
+        dateRow.setBackground(BACKGROUND);
+        results.setLayout(new BoxLayout(results, BoxLayout.Y_AXIS));
+        results.setBackground(BACKGROUND);
     }
 
-    public void show(MovieVO movie, String city, LocalDate date, String theaterId) {
-        removeAll();
-        JPanel navigation = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        navigation.setOpaque(false);
-        JButton back = new JButton("Back to movies");
-        back.addActionListener(e -> navigator.showBrowse());
-        navigation.add(back);
-        add(navigation, BorderLayout.NORTH);
-
-        JPanel info = new JPanel(new BorderLayout(24, 0));
-        info.setBackground(Color.WHITE);
-        info.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
-        JPanel cover = new JPanel(new BorderLayout());
-        cover.setOpaque(false);
-        cover.add(poster(movie), BorderLayout.NORTH);
-        info.add(cover, BorderLayout.WEST);
-
-        JPanel facts = new JPanel(new GridBagLayout());
-        facts.setOpaque(false);
-        GridBagConstraints row = new GridBagConstraints();
-        row.gridx = 0;
-        row.gridy = 0;
-        row.weightx = 1;
-        row.fill = GridBagConstraints.HORIZONTAL;
-        row.anchor = GridBagConstraints.NORTHWEST;
-        row.insets = new Insets(0, 0, 10, 0);
-        JTextArea title = text(movie.getTitle(), 1);
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 26f));
-        facts.add(title, row);
-        row.gridy++;
-        JLabel genres = new JLabel(String.join(", ", movie.getGenres()));
-        genres.setForeground(MUTED);
-        genres.setFont(genres.getFont().deriveFont(Font.PLAIN, 13f));
-        facts.add(genres, row);
-        row.gridy++;
-        JLabel metadata = new JLabel(movie.getAgeRating() + " · " + movie.getDurationMinutes()
-                + " min · " + movie.getLanguage());
-        metadata.setForeground(MUTED);
-        metadata.setFont(metadata.getFont().deriveFont(Font.PLAIN, 13f));
-        facts.add(metadata, row);
-        row.gridy++;
-        JLabel release = new JLabel("Released " + UiSupport.DATE.format(movie.getReleaseDate()));
-        release.setForeground(MUTED);
-        release.setFont(release.getFont().deriveFont(Font.PLAIN, 13f));
-        facts.add(release, row);
-        row.gridy++;
-        row.insets = new Insets(16, 0, 8, 0);
-        JLabel heading = new JLabel("About the movie");
-        heading.setFont(heading.getFont().deriveFont(Font.BOLD, 16f));
-        facts.add(heading, row);
-        row.gridy++;
-        row.insets = new Insets(0, 0, 0, 0);
-        JTextArea synopsis = text(movie.getDescription(), 7);
-        JScrollPane synopsisScroll = new JScrollPane(synopsis);
-        synopsisScroll.setBorder(BorderFactory.createEmptyBorder());
-        synopsisScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        facts.add(synopsisScroll, row);
-        JPanel factsHolder = new JPanel(new BorderLayout());
-        factsHolder.setOpaque(false);
-        factsHolder.add(facts, BorderLayout.NORTH);
-        info.add(factsHolder, BorderLayout.CENTER);
-
-        JPanel purchase = new JPanel(new GridBagLayout());
-        purchase.setBackground(Color.WHITE);
-        purchase.setBorder(BorderFactory.createEmptyBorder(24, 20, 24, 20));
-        GridBagConstraints item = new GridBagConstraints();
-        item.gridx = 0;
-        item.gridy = 0;
-        item.anchor = GridBagConstraints.WEST;
-        item.fill = GridBagConstraints.HORIZONTAL;
-        item.weightx = 1;
-        item.insets = new Insets(0, 0, 12, 0);
-        JLabel tickets = new JLabel("Book tickets");
-        tickets.setFont(tickets.getFont().deriveFont(Font.BOLD, 20f));
-        purchase.add(tickets, item);
-        item.gridy++;
-        purchase.add(new JLabel(city), item);
-        item.gridy++;
-        purchase.add(new JLabel(UiSupport.day(date)), item);
-        item.gridy++;
-        item.insets = new Insets(8, 0, 0, 0);
-        JButton buy = new JButton("Choose a showtime");
-        buy.setFont(buy.getFont().deriveFont(Font.BOLD, 14f));
-        buy.setMargin(new Insets(12, 16, 12, 16));
-        buy.addActionListener(e -> navigator.showShowtimes(movie, city, date, theaterId));
-        purchase.add(buy, item);
-
-        JPanel content = new JPanel(new GridBagLayout());
-        content.setBackground(BACKGROUND);
-        GridBagConstraints column = new GridBagConstraints();
-        column.gridx = 0;
-        column.gridy = 0;
-        column.weightx = 1;
-        column.fill = GridBagConstraints.HORIZONTAL;
-        column.anchor = GridBagConstraints.NORTHWEST;
-        content.add(info, column);
-        column.gridx = 1;
-        column.weightx = 0;
-        column.insets = new Insets(0, 20, 0, 0);
-        content.add(purchase, column);
-        JPanel page = new JPanel(new BorderLayout());
-        page.setBackground(BACKGROUND);
-        page.add(content, BorderLayout.NORTH);
-        JScrollPane scroll = new JScrollPane(page);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-        add(scroll, BorderLayout.CENTER);
+    public void show(MovieVO movie, String city, List<LocalDate> dates, String theaterId) {
+        ++showtimeRequest; // An earlier movie's asynchronous result must not replace this page.
+        this.movie = movie;
+        this.city = city;
+        this.theaterId = theaterId;
+        this.dates = List.copyOf(dates);
+        selectedDate = dates.isEmpty() ? null : dates.get(0);
+        selectedShowtime = null;
+        page.removeAll();
+        page.add(hero(movie), BorderLayout.NORTH);
+        page.add(showtimesSection(), BorderLayout.CENTER);
+        refreshShowtimes();
         revalidate();
         repaint();
     }
 
-    private JTextArea text(String value, int rows) {
-        JTextArea area = new JTextArea(value, rows, 22);
-        area.setFont(UIManager.getFont("Label.font").deriveFont(Font.PLAIN, 14f));
-        area.setForeground(TEXT);
-        area.setBackground(Color.WHITE);
+    MovieVO currentMovie() {
+        return movie;
+    }
+
+    public void refreshShowtimes() {
+        if (movie == null) return;
+        selectedShowtime = null;
+        timeButtons.clear();
+        results.removeAll();
+        if (selectedDate == null) {
+            results.add(emptyMessage("Showtimes at this theater have not been announced yet."));
+            results.revalidate();
+            results.repaint();
+            return;
+        }
+        results.add(emptyMessage("Loading showtimes…"));
+        results.revalidate();
+        results.repaint();
+        String movieId = movie.getMovieId();
+        LocalDate date = selectedDate;
+        String selectedCity = city;
+        String selectedTheater = theaterId;
+        int request = ++showtimeRequest;
+        MovieUiWork.run(this, () -> bookingSystem.findShows(movieId, selectedCity, date), theaters -> {
+            if (request != showtimeRequest) return;
+            results.removeAll();
+            if (theaters == null) {
+                results.add(emptyMessage("Could not load showtimes. Select this date to try again."));
+            } else {
+                theaters.stream().filter(t -> t.getTheaterId().equals(selectedTheater))
+                        .findFirst().ifPresent(t -> results.add(theaterCard(t)));
+                if (results.getComponentCount() == 0) {
+                    results.add(emptyMessage("No remaining showtimes at this theater on " + UiSupport.day(date) + "."));
+                }
+            }
+            results.revalidate();
+            results.repaint();
+        });
+    }
+
+    private JPanel hero(MovieVO movie) {
+        Image backdrop = posterImage(movie);
+        JPanel hero = new JPanel(new BorderLayout(30, 0)) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                g.setPaint(new GradientPaint(0, 0, new Color(28, 29, 34), getWidth(), 0, new Color(36, 31, 38)));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                if (backdrop != null) {
+                    int imageWidth = backdrop.getWidth(this);
+                    int imageHeight = backdrop.getHeight(this);
+                    if (imageWidth > 0 && imageHeight > 0) {
+                        int cropHeight = Math.min(imageHeight, Math.max(1, imageWidth * getHeight() / 500));
+                        int cropTop = (imageHeight - cropHeight) / 2;
+                        g.setComposite(AlphaComposite.SrcOver.derive(0.22f));
+                        g.drawImage(backdrop, getWidth() - 800, 0, getWidth() - 400, getHeight(),
+                                0, cropTop, imageWidth, cropTop + cropHeight, this);
+                        g.setComposite(AlphaComposite.SrcOver);
+                        g.setPaint(new GradientPaint(getWidth() / 3f, 0, new Color(28, 29, 34),
+                                getWidth(), 0, new Color(28, 29, 34, 40)));
+                        g.fillRect(getWidth() / 3, 0, getWidth(), getHeight());
+                    }
+                }
+                g.dispose();
+            }
+        };
+        hero.setOpaque(false);
+        hero.setBorder(new EmptyBorder(26, 26, 26, 26));
+        hero.add(poster(movie, 210, 310), BorderLayout.WEST);
+
+        JPanel facts = new JPanel();
+        facts.setLayout(new BoxLayout(facts, BoxLayout.Y_AXIS));
+        facts.setOpaque(false);
+        facts.add(wrapped(movie.getTitle(), 31, Font.BOLD, 2));
+        facts.add(Box.createVerticalStrut(12));
+        facts.add(label(movie.getAgeRating() + "  ·  " + movie.getDurationMinutes() + " min  ·  "
+                + movie.getLanguage(), 15, WHITE, Font.PLAIN));
+        facts.add(Box.createVerticalStrut(12));
+        facts.add(label(String.join("  ·  ", movie.getGenres()), 14, MUTED, Font.PLAIN));
+        facts.add(Box.createVerticalStrut(10));
+        String release = movie.getReleaseDate().isAfter(LocalDate.now()) ? "Opens " : "Released ";
+        facts.add(label(release + UiSupport.DATE.format(movie.getReleaseDate()), 13, MUTED, Font.PLAIN));
+        facts.add(Box.createVerticalStrut(26));
+        facts.add(label("About the movie", 17, WHITE, Font.BOLD));
+        facts.add(Box.createVerticalStrut(9));
+        facts.add(wrapped(movie.getDescription(), 15, Font.PLAIN, 4));
+        hero.add(facts, BorderLayout.CENTER);
+        return hero;
+    }
+
+    private JPanel showtimesSection() {
+        JPanel section = new JPanel(new BorderLayout(0, 18));
+        section.setOpaque(false);
+        JPanel heading = new JPanel(new BorderLayout(0, 5));
+        heading.setOpaque(false);
+        heading.add(label("Showtimes in " + city, 23, WHITE, Font.BOLD), BorderLayout.NORTH);
+        heading.add(label("Select a date and a showtime at your theater.", 13, MUTED, Font.PLAIN), BorderLayout.SOUTH);
+        section.add(heading, BorderLayout.NORTH);
+
+        if (!dates.isEmpty()) {
+            buildDateButtons();
+            JScrollPane dateStrip = new JScrollPane(dateRow, ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
+                    ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            dateStrip.setBorder(null);
+            dateStrip.setBackground(BACKGROUND);
+            dateStrip.getViewport().setBackground(BACKGROUND);
+            BrowsePanel.darkScrollBar(dateStrip.getHorizontalScrollBar(), JScrollBar.HORIZONTAL);
+            dateStrip.getHorizontalScrollBar().setUnitIncrement(90);
+            dateStrip.setPreferredSize(new Dimension(1, 83));
+            JPanel listing = new JPanel(new BorderLayout(0, 18));
+            listing.setOpaque(false);
+            listing.add(dateStrip, BorderLayout.NORTH);
+            listing.add(results, BorderLayout.CENTER);
+            section.add(listing, BorderLayout.CENTER);
+        } else {
+            section.add(results, BorderLayout.CENTER);
+        }
+        return section;
+    }
+
+    private void buildDateButtons() {
+        dateRow.removeAll();
+        for (LocalDate day : dates) {
+            String name = day.equals(LocalDate.now()) ? "TODAY" : day.getDayOfWeek().name().substring(0, 3);
+            JButton button = pill("<html><center>" + name + "<br>" + DATE_CHIP.format(day) + "</center></html>",
+                    day.equals(selectedDate) ? BLUE : SURFACE);
+            button.setPreferredSize(new Dimension(88, 62));
+            button.getAccessibleContext().setAccessibleName(UiSupport.day(day));
+            button.addActionListener(e -> {
+                selectedDate = day;
+                buildDateButtons();
+                refreshShowtimes();
+            });
+            dateRow.add(button);
+        }
+        dateRow.revalidate();
+        dateRow.repaint();
+    }
+
+    private JPanel theaterCard(TheaterShowtimesVO theater) {
+        JPanel card = surface();
+        JLabel name = label(theater.getTheaterName(), 20, WHITE, Font.BOLD);
+        name.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(name);
+        card.add(Box.createVerticalStrut(5));
+        JLabel address = label(theater.getVenueLabel() + "  ·  " + theater.getAddress(), 13, MUTED, Font.PLAIN);
+        address.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(address);
+
+        Map<String, List<ShowtimeVO>> byArea = new LinkedHashMap<>();
+        theater.getShowtimes().stream().sorted(Comparator.comparing(ShowtimeVO::getStartTime)).forEach(show -> {
+            String area = show.getAreaName() + (show.getFormatLabel().isBlank() ? "" : "  ·  " + show.getFormatLabel());
+            byArea.computeIfAbsent(area, ignored -> new ArrayList<>()).add(show);
+        });
+        for (Map.Entry<String, List<ShowtimeVO>> entry : byArea.entrySet()) {
+            card.add(Box.createVerticalStrut(18));
+            JPanel group = new JPanel(new BorderLayout(0, 12));
+            group.setAlignmentX(Component.LEFT_ALIGNMENT);
+            group.setOpaque(false);
+            group.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(64, 66, 73)));
+            JLabel area = label(entry.getKey(), 15, WHITE, Font.BOLD);
+            area.setBorder(new EmptyBorder(14, 0, 0, 0));
+            group.add(area, BorderLayout.NORTH);
+            JPanel times = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+            times.setOpaque(false);
+            for (ShowtimeVO show : entry.getValue()) {
+                JButton time = pill(TIME.format(show.getStartTime()) + "  ·  " + UiSupport.money(show.getPriceText()),
+                        new Color(50, 52, 58));
+                time.setEnabled(show.isSellable());
+                time.setToolTipText(show.getNote() == null || show.getNote().isBlank()
+                        ? "Select showtime" : show.getNote());
+                time.addActionListener(e -> selectShowtime(show, time));
+                timeButtons.add(time);
+                times.add(time);
+            }
+            group.add(times, BorderLayout.CENTER);
+            if (entry.getValue().stream().anyMatch(ShowtimeVO::isDoubleFeature)) {
+                ShowtimeVO pair = entry.getValue().stream().filter(ShowtimeVO::isDoubleFeature).findFirst().orElseThrow();
+                group.add(label("Double feature with " + pair.getSecondMovieTitle() + " · one ticket covers both films",
+                        13, MUTED, Font.PLAIN), BorderLayout.SOUTH);
+            }
+            card.add(group);
+        }
+        card.add(Box.createVerticalStrut(18));
+        continueButton = pill("Select a time above", BLUE);
+        continueButton.setEnabled(false);
+        continueButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        continueButton.addActionListener(e -> {
+            if (selectedShowtime != null) navigator.showSelectionFromMovieDetails(selectedShowtime);
+        });
+        card.add(continueButton);
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
+        return card;
+    }
+
+    private void selectShowtime(ShowtimeVO show, JButton selectedButton) {
+        selectedShowtime = show;
+        for (JButton button : timeButtons) button.setBackground(button == selectedButton ? ORANGE : new Color(50, 52, 58));
+        String action = switch (show.getVenueType()) {
+            case "DRIVE_IN" -> "Choose parking  →";
+            case "OUTDOOR" -> "Get tickets  →";
+            default -> "Choose seats  →";
+        };
+        continueButton.setText(action);
+        continueButton.setEnabled(true);
+    }
+
+    private static JPanel surface() {
+        JPanel panel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setColor(SURFACE);
+                g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+                g.dispose();
+            }
+        };
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setOpaque(false);
+        panel.setBorder(new EmptyBorder(20, 24, 22, 24));
+        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return panel;
+    }
+
+    private static JPanel emptyMessage(String text) {
+        JPanel panel = surface();
+        panel.add(label(text, 14, MUTED, Font.PLAIN));
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, panel.getPreferredSize().height));
+        return panel;
+    }
+
+    private static JButton pill(String text, Color fill) {
+        JButton button = new JButton(text) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setColor(isEnabled() ? getBackground() : new Color(57, 58, 62));
+                g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 11, 11);
+                g.dispose();
+                super.paintComponent(graphics);
+            }
+        };
+        button.setBackground(fill);
+        button.setForeground(WHITE);
+        button.setFont(button.getFont().deriveFont(Font.BOLD, 14f));
+        button.setContentAreaFilled(false);
+        button.setFocusPainted(false);
+        button.setBorder(new EmptyBorder(11, 16, 11, 16));
+        return button;
+    }
+
+    private static JLabel label(String text, int size, Color color, int style) {
+        JLabel label = new JLabel(text);
+        label.setForeground(color);
+        label.setFont(label.getFont().deriveFont(style, (float) size));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return label;
+    }
+
+    private static JTextArea wrapped(String text, int size, int style, int rows) {
+        JTextArea area = new JTextArea(text == null ? "" : text, rows, 44);
+        area.setOpaque(false);
+        area.setForeground(WHITE);
+        area.setFont(area.getFont().deriveFont(style, (float) size));
         area.setLineWrap(true);
         area.setWrapStyleWord(true);
         area.setEditable(false);
+        area.setFocusable(false);
+        area.setBorder(null);
+        area.setMaximumSize(new Dimension(Integer.MAX_VALUE, rows * area.getFontMetrics(area.getFont()).getHeight() + 6));
+        area.setAlignmentX(Component.LEFT_ALIGNMENT);
         return area;
     }
 
-    private JLabel poster(MovieVO movie) {
+    private static Image posterImage(MovieVO movie) {
+        String file = movie.getPosterFile();
+        if (file == null || file.isBlank() || !file.equals(java.nio.file.Path.of(file).getFileName().toString())) {
+            return null;
+        }
+        URL url = MovieDetailsPanel.class.getResource("/posters/" + file);
+        return url == null ? null : new javax.swing.ImageIcon(url).getImage();
+    }
+
+    static JLabel poster(MovieVO movie, int width, int height) {
         JLabel poster = new JLabel("No poster available", JLabel.CENTER);
         poster.setOpaque(true);
-        poster.setBackground(new Color(233, 236, 241));
+        poster.setBackground(new Color(47, 49, 55));
         poster.setForeground(MUTED);
-        poster.setPreferredSize(new Dimension(180, 270));
-        String file = movie.getPosterFile();
-        if (file != null && !file.isBlank() && file.equals(java.nio.file.Path.of(file).getFileName().toString())) {
-            URL resource = getClass().getResource("/posters/" + file);
-            if (resource != null) {
-                ImageIcon source = new ImageIcon(resource);
-                if (source.getIconWidth() > 0 && source.getIconHeight() > 0) {
-                    double scale = Math.min(180.0 / source.getIconWidth(), 270.0 / source.getIconHeight());
-                    poster.setIcon(new ImageIcon(source.getImage().getScaledInstance(
-                            Math.max(1, (int) (source.getIconWidth() * scale)),
-                            Math.max(1, (int) (source.getIconHeight() * scale)), Image.SCALE_SMOOTH)));
-                    poster.setText("");
-                }
-            }
+        poster.setPreferredSize(new Dimension(width, height));
+        Image image = posterImage(movie);
+        if (image != null && image.getWidth(null) > 0 && image.getHeight(null) > 0) {
+            double scale = Math.min((double) width / image.getWidth(null), (double) height / image.getHeight(null));
+            poster.setIcon(new javax.swing.ImageIcon(image.getScaledInstance(
+                    Math.max(1, (int) (image.getWidth(null) * scale)),
+                    Math.max(1, (int) (image.getHeight(null) * scale)), Image.SCALE_SMOOTH)));
+            poster.setText("");
         }
         return poster;
     }

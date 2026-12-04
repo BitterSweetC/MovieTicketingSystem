@@ -17,7 +17,7 @@ public interface Navigator {
 
     void showBrowse();
 
-    void showMovieDetails(MovieVO movie, String city, LocalDate date, String theaterId);
+    void showMovieDetails(MovieVO movie, String city, java.util.List<LocalDate> dates, String theaterId);
 
     // Movie details and its showtimes in that city on that date.
     void showShowtimes(MovieVO movie, String city, LocalDate date, String theaterId);
@@ -29,6 +29,8 @@ public interface Navigator {
 
     // Seat, parking or admission screen, picked from the theater type.
     void showSelection(ShowtimeVO showtime);
+
+    void showSelectionFromMovieDetails(ShowtimeVO showtime);
 
     // Opens checkout for a new RESERVED booking (CheckoutDialog).
     void showCheckout(BookingVO booking);
