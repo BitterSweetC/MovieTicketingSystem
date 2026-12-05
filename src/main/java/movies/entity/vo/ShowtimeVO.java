@@ -17,10 +17,12 @@ public class ShowtimeVO {
     private String areaName;
     private String formatLabel;
     private String movieTitle;
+    private String posterFile;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String secondShowId;
     private String secondMovieTitle;
+    private String secondPosterFile;
     private LocalDateTime secondStartTime;
     private LocalDateTime secondEndTime;
     private String priceText;
@@ -47,6 +49,9 @@ public class ShowtimeVO {
     public String getMovieTitle() { return movieTitle; }
     public void setMovieTitle(String movieTitle) { this.movieTitle = movieTitle; }
 
+    public String getPosterFile() { return posterFile; }
+    public void setPosterFile(String posterFile) { this.posterFile = posterFile; }
+
     public LocalDateTime getStartTime() { return startTime; }
     public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
 
@@ -58,6 +63,9 @@ public class ShowtimeVO {
 
     public String getSecondMovieTitle() { return secondMovieTitle; }
     public void setSecondMovieTitle(String secondMovieTitle) { this.secondMovieTitle = secondMovieTitle; }
+
+    public String getSecondPosterFile() { return secondPosterFile; }
+    public void setSecondPosterFile(String secondPosterFile) { this.secondPosterFile = secondPosterFile; }
 
     public LocalDateTime getSecondStartTime() { return secondStartTime; }
     public void setSecondStartTime(LocalDateTime secondStartTime) { this.secondStartTime = secondStartTime; }

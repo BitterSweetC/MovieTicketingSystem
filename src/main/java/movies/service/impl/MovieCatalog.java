@@ -390,11 +390,13 @@ public class MovieCatalog {
         vo.setAreaName(area.getName());
         vo.setFormatLabel(format);
         vo.setMovieTitle(first.getMovie().getTitle());
+        vo.setPosterFile(first.getMovie().getPosterFile());
         vo.setStartTime(first.getStartTime());
         vo.setEndTime(first.getEndTime());
         if (second != null) {
             vo.setSecondShowId(second.getShowId());
             vo.setSecondMovieTitle(second.getMovie().getTitle());
+            vo.setSecondPosterFile(second.getMovie().getPosterFile());
             vo.setSecondStartTime(second.getStartTime());
             vo.setSecondEndTime(second.getEndTime());
         }

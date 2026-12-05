@@ -8,3 +8,8 @@ The app creates and seeds `movie_ticketing` on first launch if the database is m
 Later launches keep bookings, accounts, and movie view counts. To **erase all data and restore
 the sample data**, explicitly run `sql/01_schema.sql` and the numbered files in `sql/data/`,
 or call `DatabaseLoader.reload()` from a deliberate reset action.
+
+On startup, `sql/02_repeat_showtimes.sql` adds earlier indoor showtimes where an auditorium has
+room for a second screening. This also updates an existing database without deleting bookings;
+running it again does not duplicate shows. The original outdoor and drive-in double features
+keep their paired schedules.

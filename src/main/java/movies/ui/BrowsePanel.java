@@ -116,16 +116,17 @@ public class BrowsePanel extends JPanel {
         selectors.add(navOption("THEATER", theaterButton));
         selectors.add(navOption("GENRE", genreButton));
         selectors.add(navOption("SORT", sortButton));
-        JButton clear = new JButton("Clear");
-        clear.setForeground(new Color(181, 187, 197));
-        clear.setFont(clear.getFont().deriveFont(Font.PLAIN, 13f));
-        clear.setContentAreaFilled(false);
-        clear.setBorder(new EmptyBorder(12, 8, 8, 0));
-        clear.setFocusPainted(false);
+        JButton reset = new JButton("Reset");
+        reset.setForeground(new Color(181, 187, 197));
+        reset.setFont(reset.getFont().deriveFont(Font.PLAIN, 13f));
+        reset.setContentAreaFilled(false);
+        reset.setBorder(new EmptyBorder(12, 8, 8, 0));
+        reset.setFocusPainted(false);
+        reset.setToolTipText("Reset city, theater, genre, sort, and search");
         JPanel navRow = new JPanel(new BorderLayout());
         navRow.setOpaque(false);
         navRow.add(selectors, BorderLayout.WEST);
-        navRow.add(clear, BorderLayout.EAST);
+        navRow.add(reset, BorderLayout.EAST);
         header.add(navRow, BorderLayout.SOUTH);
         add(header, BorderLayout.NORTH);
         shelves.setLayout(new BoxLayout(shelves, BoxLayout.Y_AXIS));
@@ -168,14 +169,36 @@ public class BrowsePanel extends JPanel {
                 }));
         query.addActionListener(e -> render());
         search.addActionListener(e -> render());
-        clear.addActionListener(e -> {
-            query.setText("");
-            selectedGenre = "All genres";
-            selectedSort = "Most popular";
-            genreButton.setText(selectedGenre + "  ▾");
-            sortButton.setText(selectedSort + "  ▾");
+        reset.addActionListener(e -> resetFilters());
+    }
+
+    private void resetFilters() {
+        query.setText("");
+        selectedGenre = "All genres";
+        selectedSort = "Most popular";
+        genreButton.setText(selectedGenre + "  ▾");
+        sortButton.setText(selectedSort + "  ▾");
+
+        if (cities.isEmpty()) {
+            selectedCity = null;
+            selectedTheater = null;
+            cityButton.setText("City  ▾");
+            theaterButton.setText("Theater  ▾");
+            refresh();
+            return;
+        }
+        String defaultCity = cities.contains("Los Angeles") ? "Los Angeles" : cities.get(0);
+        boolean cityChanged = !defaultCity.equals(selectedCity);
+        selectedCity = defaultCity;
+        cityButton.setText(defaultCity + "  ▾");
+        selectedTheater = null;
+        if (cityChanged || program == null) {
+            loadProgram();
+        } else {
+            selectedTheater = program.getTheaters().stream().findFirst().orElse(null);
+            theaterButton.setText(selectedTheater == null ? "Theater  ▾" : selectedTheater.getName() + "  ▾");
             render();
-        });
+        }
     }
 
     private static JButton menuButton(String text) {

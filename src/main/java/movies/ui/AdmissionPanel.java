@@ -3,6 +3,7 @@ package movies.ui;
 import movies.entity.dto.AdmissionReservationDTO;
 import movies.entity.vo.ShowtimeVO;
 import movies.service.BookingSystem;
+import movies.ui.components.PosterBackdrop;
 import movies.ui.components.UiSupport;
 
 import javax.swing.BorderFactory;
@@ -19,6 +20,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Graphics;
 import java.awt.GridBagLayout;
 import java.math.BigDecimal;
 
@@ -28,6 +30,7 @@ public class AdmissionPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final int MAX_PER_BOOKING = 10;
     private static final Color BACKGROUND = new Color(18, 19, 22);
+    private final PosterBackdrop backdrop = new PosterBackdrop(BACKGROUND);
     private static final Color SURFACE = new Color(30, 32, 37);
     private static final Color WHITE = new Color(247, 248, 250);
     private static final Color MUTED = new Color(171, 176, 186);
@@ -57,7 +60,7 @@ public class AdmissionPanel extends JPanel {
         setBackground(BACKGROUND);
 
         JPanel top = new JPanel(new BorderLayout());
-        top.setBackground(BACKGROUND);
+        top.setOpaque(false);
         top.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)),
                 new EmptyBorder(19, 32, 19, 32)));
@@ -74,10 +77,10 @@ public class AdmissionPanel extends JPanel {
         add(top, BorderLayout.NORTH);
 
         JPanel center = new JPanel(new GridBagLayout());
-        center.setBackground(BACKGROUND);
+        center.setOpaque(false);
         center.setBorder(new EmptyBorder(30, 24, 30, 24));
         JPanel content = new JPanel(new BorderLayout(42, 0));
-        content.setBackground(BACKGROUND);
+        content.setOpaque(false);
         content.setPreferredSize(new Dimension(970, 420));
 
         JPanel feature = new JPanel();
@@ -169,7 +172,14 @@ public class AdmissionPanel extends JPanel {
     }
 
     public void show(ShowtimeVO showtime) {
+        show(showtime, showtime.getPosterFile());
+    }
+
+    // posterFile is the poster of the one movie the customer picked, shown behind the page.
+    public void show(ShowtimeVO showtime, String posterFile) {
         this.showtime = showtime;
+        backdrop.setPosterFile(posterFile);
+        repaint();
         theater.setText(showtime.getTheaterName() + "  ·  " + showtime.getAreaName());
         movie.setText(showtime.getMovieTitle()
                 + (showtime.isDoubleFeature() ? "\n+  " + showtime.getSecondMovieTitle() : ""));
@@ -177,6 +187,11 @@ public class AdmissionPanel extends JPanel {
                 + UiSupport.time(showtime.getStartTime())
                 + (showtime.isDoubleFeature() ? " / " + UiSupport.time(showtime.getSecondStartTime()) : ""));
         refresh();
+    }
+
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        backdrop.paint(graphics, getWidth(), getHeight());
     }
 
     public void refresh() {

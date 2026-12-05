@@ -17,7 +17,7 @@ import java.awt.RenderingHints;
 /** A numbered seat; color shows its tier, with symbols for accessibility and occupancy. */
 public class SeatButton extends JToggleButton {
     private static final long serialVersionUID = 1L;
-    public static final Dimension SIZE = new Dimension(33, 31);
+    public static final Dimension SIZE = new Dimension(28, 27);
     private static final Color BASIC = new Color(60, 141, 216);
     private static final Color ENHANCED = new Color(43, 154, 148);
     private static final Color LUXURY = new Color(157, 112, 195);
