@@ -19,6 +19,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
+import javax.swing.Timer;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
@@ -29,6 +30,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Frame;
+import java.time.Duration;
+import java.time.LocalDateTime;
 
 /**
  * The last booking step: the order summary, a countdown of the 10-minute hold (B03), the payment
@@ -42,14 +45,17 @@ public final class CheckoutDialog extends JDialog {
     private static final Color WHITE = new Color(247, 248, 250);
     private static final Color MUTED = new Color(171, 176, 186);
     private static final Color BLUE = new Color(58, 139, 216);
+    private static final Color RED = new Color(239, 143, 134);
 
     private final transient BookingSystem bookingSystem;
     private final transient BookingVO booking;
 
     private final JPanel content = new JPanel(new BorderLayout());
+    private final JLabel countdown = label(" ", 15, WHITE, Font.BOLD);
     private final JRadioButton card = choice("Bank card (simulated)", true);
     private final JRadioButton cash = choice("Cash at the box office (simulated)", false);
     private final JButton pay = new JButton();
+    private final Timer timer;
 
     private boolean paid;
     private boolean busy;
@@ -66,6 +72,10 @@ public final class CheckoutDialog extends JDialog {
         content.add(summary(), BorderLayout.CENTER);
         content.add(actions(), BorderLayout.SOUTH);
 
+        timer = new Timer(1000, e -> updateCountdown());
+        timer.start();
+        updateCountdown();
+
         setSize(new Dimension(620, 640));
         setLocationRelativeTo(owner);
     }
@@ -73,6 +83,12 @@ public final class CheckoutDialog extends JDialog {
     // True once the booking has been paid in this dialog.
     public boolean isPaid() {
         return paid;
+    }
+
+    @Override
+    public void dispose() {
+        timer.stop();
+        super.dispose();
     }
 
     // ----- the order before paying -----
@@ -83,6 +99,7 @@ public final class CheckoutDialog extends JDialog {
         top.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)), new EmptyBorder(16, 24, 16, 24)));
         top.add(label("STEP 4 OF 4 · PAYMENT", 13, MUTED, Font.BOLD), BorderLayout.WEST);
+        top.add(countdown, BorderLayout.EAST);
         return top;
     }
 
@@ -146,6 +163,24 @@ public final class CheckoutDialog extends JDialog {
         return bar;
     }
 
+    // Shows the time left on the hold; when it runs out, paying is no longer possible.
+    private void updateCountdown() {
+        if (paid) {
+            return;
+        }
+        long seconds = Duration.between(LocalDateTime.now(), booking.getExpiresAt()).getSeconds();
+        if (seconds <= 0) {
+            timer.stop();
+            countdown.setText("Hold ran out");
+            countdown.setForeground(RED);
+            pay.setEnabled(false);
+            return;
+        }
+        countdown.setText("Held for " + seconds / 60 + ":" + String.format("%02d", seconds % 60));
+        countdown.setForeground(seconds < 60 ? RED : WHITE);
+        pay.setEnabled(!busy);
+    }
+
     // ----- actions -----
 
     private void pay() {
@@ -162,6 +197,7 @@ public final class CheckoutDialog extends JDialog {
             setBusy(false);
             if (tickets == null) {
                 pay.setText("Pay " + UiSupport.money(booking.getTotalPriceText()));
+                updateCountdown();
                 return;
             }
             paid = true;
