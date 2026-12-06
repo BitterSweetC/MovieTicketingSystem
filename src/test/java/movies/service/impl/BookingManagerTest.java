@@ -345,6 +345,24 @@ class BookingManagerTest {
         assertEquals(BookingStatus.RESERVED, remember(then.reserveSeats(seatRequest(PREFERRED, show, seats))).getStatus());
     }
 
+    // ----- e-ticket -----
+
+    @Test
+    void anETicketShowsTheMovieTheaterSeatAndCode() {
+        Show show = indoorShow();
+        List<Seat> seats = freeSeats(show, 1);
+        BookingVO booking = reserveSeats(BASIC, show, seats);
+        TicketVO ticket = manager.checkout(payment(BASIC, booking, "CARD")).get(0);
+
+        TicketVO details = manager.getTicketDetails(ticket.getTicketId());
+        assertEquals(show.getMovie().getTitle(), details.getMovieTitle());
+        assertEquals(seats.get(0).getLabel(), details.getLocationLabel());
+        assertEquals(seats.get(0).getCategory(), details.getSeatCategory());
+        assertEquals(booking.getConfirmationCode(), details.getConfirmationCode());
+        assertEquals(booking.getTheaterName(), details.getTheaterName());
+        assertThrows(BookingException.class, () -> manager.getTicketDetails("TK-missing"));
+    }
+
     // ----- helpers -----
 
     private BookingVO reserveSeats(String customerId, Show show, List<Seat> seats) {

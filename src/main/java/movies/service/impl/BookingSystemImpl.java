@@ -148,7 +148,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public TicketVO getTicketDetails(String ticketId) {
-        throw notReady("E-tickets");
+        return bookingManager.getTicketDetails(ticketId);
     }
 
     // Account and extras: MemberServices

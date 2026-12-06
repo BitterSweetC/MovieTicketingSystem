@@ -336,6 +336,20 @@ public class BookingManager {
         return result;
     }
 
+    // One e-ticket with its booking's movie, theater, time and confirmation code (B07).
+    public TicketVO getTicketDetails(String ticketId) {
+        if (isBlank(ticketId)) {
+            throw new BookingException("Ticket not found.");
+        }
+        Booking booking = bookingDao.findByTicketId(ticketId.trim())
+                .orElseThrow(() -> new BookingException("Ticket not found."));
+        Ticket ticket = booking.findTicket(ticketId.trim());
+        if (ticket == null) {
+            throw new BookingException("Ticket not found.");
+        }
+        return TicketVO.from(ticket, booking, theaterOf(booking.getFirstShow()));
+    }
+
     // ----- rules shared by the use cases -----
 
     /**
