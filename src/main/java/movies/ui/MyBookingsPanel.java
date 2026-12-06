@@ -51,6 +51,7 @@ public final class MyBookingsPanel extends JPanel {
     private final JList<BookingVO> bookingList = new JList<>(bookings);
     private final JLabel message = label(" ", 14, MUTED, Font.PLAIN);
     private final JPanel details = new JPanel();
+    private final JButton payNow = new JButton("Pay now");
     private int loadRequest;
 
     public MyBookingsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -77,6 +78,9 @@ public final class MyBookingsPanel extends JPanel {
         details.setLayout(new BoxLayout(details, BoxLayout.Y_AXIS));
         details.setBackground(Theme.BACKGROUND);
         details.setBorder(new EmptyBorder(22, 26, 22, 26));
+
+        style(payNow, Theme.ACCENT);
+        payNow.addActionListener(e -> payNow());
 
         JPanel center = new JPanel(new BorderLayout());
         center.setBackground(Theme.BACKGROUND);
@@ -156,6 +160,7 @@ public final class MyBookingsPanel extends JPanel {
         details.removeAll();
         if (booking == null) {
             details.add(label("Choose a booking on the left.", 15, MUTED, Font.PLAIN));
+            updateButtons();
             details.revalidate();
             details.repaint();
             return;
@@ -189,9 +194,35 @@ public final class MyBookingsPanel extends JPanel {
         details.add(lines);
         details.add(Box.createVerticalStrut(14));
 
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        buttons.setOpaque(false);
+        buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
+        buttons.add(payNow);
+        buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, buttons.getPreferredSize().height));
+        details.add(buttons);
+        details.add(Box.createVerticalStrut(16));
+
         details.add(Box.createVerticalGlue());
+        updateButtons();
         details.revalidate();
         details.repaint();
+    }
+
+    private void updateButtons() {
+        BookingVO booking = bookingList.getSelectedValue();
+        payNow.setVisible(booking != null && booking.isPayable());
+    }
+
+    // ----- actions -----
+
+    // Opens checkout for a booking that is still on hold, then reloads the list.
+    private void payNow() {
+        BookingVO booking = bookingList.getSelectedValue();
+        if (booking == null || !booking.isPayable()) {
+            return;
+        }
+        navigator.showCheckout(booking);
+        refresh();
     }
 
     // ----- text -----
