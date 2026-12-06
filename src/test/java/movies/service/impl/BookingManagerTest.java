@@ -186,6 +186,18 @@ class BookingManagerTest {
     }
 
     @Test
+    void aDeclinedPaymentKeepsTheHoldSoTheCustomerCanTryAgain() {
+        Show show = indoorShow();
+        BookingVO booking = reserveSeats(BASIC, show, freeSeats(show, 1));
+
+        BookingException e = assertThrows(BookingException.class,
+                () -> manager.checkout(payment(BASIC, booking, "DECLINE")));
+        assertTrue(e.getMessage().contains("declined"), e.getMessage());
+        assertEquals(BookingStatus.RESERVED, myBooking(BASIC, booking).getStatus());
+        assertEquals(1, manager.checkout(payment(BASIC, booking, "CASH")).size());
+    }
+
+    @Test
     void nobodySignedInCannotBook() {
         Show show = indoorShow();
         BookingException e = assertThrows(BookingException.class, () -> reserveSeats(null, show, freeSeats(show, 1)));
