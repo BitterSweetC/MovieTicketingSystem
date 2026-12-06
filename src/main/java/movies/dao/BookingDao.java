@@ -4,6 +4,7 @@ import movies.entity.po.booking.Booking;
 
 import java.sql.Connection;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -54,4 +55,7 @@ public interface BookingDao {
      * booking wait in line and can never both succeed.
      */
     Optional<Booking> lockById(Connection conn, String bookingId);
+
+    // A customer's bookings, newest first.
+    List<Booking> findByCustomer(String customerId);
 }

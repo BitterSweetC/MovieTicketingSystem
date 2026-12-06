@@ -214,6 +214,22 @@ public class BookingDaoImpl implements BookingDao {
         return Optional.of(load(conn, rows.get(0), new HashMap<>()));
     }
 
+    @Override
+    public List<Booking> findByCustomer(String customerId) {
+        String sql = "SELECT " + COLUMNS + " FROM dbo.booking b WHERE b.customer_id = ?"
+                + " ORDER BY b.created_at DESC, b.booking_id";
+        try (Connection conn = connections.getConnection()) {
+            Map<String, Show> showCache = new HashMap<>();
+            List<Booking> bookings = new ArrayList<>();
+            for (Row row : readRows(conn, sql, customerId)) {
+                bookings.add(load(conn, row, showCache));
+            }
+            return bookings;
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not read the bookings of customer " + customerId, e);
+        }
+    }
+
     // ----- turning rows into a Booking -----
 
     // One row of the booking table, kept until its result set is closed.
