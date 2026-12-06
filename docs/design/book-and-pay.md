@@ -218,3 +218,11 @@ so the customer can still pay from My Bookings until it ends. After paying it sh
 - theater, area, day and time(s)
 - seat (with its category), parking space or general admission
 - the confirmation code and the ticket number
+
+## Bonus features in this part
+
+- **B02.** Cancel an unpaid booking. Its places go back on sale at once.
+- **B03.** 10-minute hold with a countdown. Sales close when the (first) show starts.
+- **B07.** E-ticket with an 8-character confirmation code. Codes use letters and digits without
+  look-alikes such as 0/O and 1/I.
+- **B08.** Pressing Pay twice pays once and returns the same tickets.
