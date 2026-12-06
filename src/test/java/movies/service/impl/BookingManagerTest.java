@@ -11,12 +11,15 @@ import movies.dao.impl.TheaterDaoImpl;
 import movies.db.ConnectionFactory;
 import movies.db.TransactionManager;
 import movies.entity.Money;
+import movies.entity.dto.ParkingReservationDTO;
 import movies.entity.dto.PaymentDTO;
 import movies.entity.dto.SeatReservationDTO;
 import movies.entity.enums.AccessibilityType;
 import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
+import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.IndoorAuditorium;
+import movies.entity.po.area.ParkingSpace;
 import movies.entity.po.area.Seat;
 import movies.entity.po.theater.IndoorTheater;
 import movies.entity.vo.BookingVO;
@@ -48,6 +51,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -204,6 +209,36 @@ class BookingManagerTest {
         assertEquals("Please sign in first.", e.getMessage());
     }
 
+    // ----- double features -----
+
+    @Test
+    void aDriveInBookingHoldsTheSpacesForBothMoviesAndChargesOnce() {
+        Show show = firstOfPair("DRIVE_IN");
+        DriveInScreeningArea lot = (DriveInScreeningArea) show.getScreeningArea();
+        List<Show> pair = showDao.findPair(show.getPairId());
+        List<ParkingSpace> spaces = new ArrayList<>();
+        Set<String> taken = takenSpaces(pair);
+        for (ParkingSpace space : lot.getParkingSpaces()) {
+            if (!taken.contains(space.getSpaceId()) && spaces.size() < 2) {
+                spaces.add(space);
+            }
+        }
+        ParkingReservationDTO request = new ParkingReservationDTO();
+        request.setCustomerId(BASIC);
+        request.setShowId(pair.get(1).getShowId());
+        request.setSpaceIds(List.of(spaces.get(0).getSpaceId(), spaces.get(1).getSpaceId()));
+        BookingVO booking = remember(manager.reserveParkingSpaces(request));
+
+        assertTrue(booking.isDoubleFeature());
+        assertEquals(show.getBasePrice().times(2).toString(), booking.getTotalPriceText());
+        Set<String> nowTaken = takenSpaces(List.of(pair.get(1)));
+        assertTrue(nowTaken.contains(spaces.get(0).getSpaceId()), "held in the second show too");
+        List<TicketVO> tickets = manager.checkout(payment(BASIC, booking, "CARD"));
+        assertEquals(2, tickets.size());
+        assertNotNull(tickets.get(0).getSecondMovieTitle());
+        assertNull(tickets.get(0).getSeatCategory());
+    }
+
     // ----- sales windows -----
 
     @Test
@@ -285,6 +320,14 @@ class BookingManagerTest {
                 + " AND s.start_time > DATEADD(HOUR, 3, ?) ORDER BY s.start_time, s.show_id");
     }
 
+    // The first show of a double feature at that kind of theater, starting in more than three hours.
+    private static Show firstOfPair(String venueType) {
+        return showWhere("t.venue_type = '" + venueType + "' AND s.pair_id <> '' AND s.sales_open_at IS NULL"
+                + " AND s.start_time > DATEADD(HOUR, 3, ?)"
+                + " AND NOT EXISTS (SELECT 1 FROM dbo.movie_show o WHERE o.pair_id = s.pair_id"
+                + " AND o.start_time < s.start_time) ORDER BY s.start_time, s.show_id");
+    }
+
     // The first show matching the condition; the ? in it is "now".
     private static Show showWhere(String condition) {
         String sql = "SELECT TOP 1 s.show_id FROM dbo.movie_show s"
@@ -322,6 +365,18 @@ class BookingManagerTest {
     private static Set<String> takenSeats(Show show) {
         try (Connection conn = connections.getConnection()) {
             return bookingDao.findTakenSeatIds(conn, show.getShowId());
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Set<String> takenSpaces(List<Show> shows) {
+        try (Connection conn = connections.getConnection()) {
+            Set<String> taken = new java.util.HashSet<>();
+            for (Show show : shows) {
+                taken.addAll(bookingDao.findTakenSpaceIds(conn, show.getShowId()));
+            }
+            return taken;
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }
