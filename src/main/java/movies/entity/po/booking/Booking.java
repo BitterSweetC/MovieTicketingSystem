@@ -192,4 +192,14 @@ public abstract class Booking {
     public boolean equals(Object o) {
         return o instanceof Booking other && bookingId.equals(other.bookingId);
     }
+
+    @Override
+    public int hashCode() {
+        return bookingId.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return bookingId + " " + confirmationCode + " " + status;
+    }
 }
