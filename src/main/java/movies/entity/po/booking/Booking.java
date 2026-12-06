@@ -62,10 +62,30 @@ public abstract class Booking {
     // The price of the whole booking. Paid once, even for a double feature.
     public abstract Money calculateTotal();
 
+    // ----- other questions about the booking -----
+
+    public boolean belongsTo(String customerId) {
+        return this.customerId.equals(customerId);
+    }
+
+    public boolean isDoubleFeature() {
+        return shows.size() == 2;
+    }
+
+    // The show that starts first. Sales and cancellation stop when it starts.
+    public Show getFirstShow() {
+        return shows.get(0);
+    }
+
     public String getBookingId() { return bookingId; }
     public String getConfirmationCode() { return confirmationCode; }
     public String getCustomerId() { return customerId; }
     public List<Show> getShows() { return shows; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getExpiresAt() { return expiresAt; }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Booking other && bookingId.equals(other.bookingId);
+    }
 }
