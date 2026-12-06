@@ -32,6 +32,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Frame;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
@@ -70,7 +72,13 @@ public final class CheckoutDialog extends JDialog {
         this.booking = booking;
         content.setBackground(Theme.BACKGROUND);
         setContentPane(content);
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                leave();
+            }
+        });
 
         content.add(topBar(), BorderLayout.NORTH);
         content.add(summary(), BorderLayout.CENTER);
@@ -239,6 +247,24 @@ public final class CheckoutDialog extends JDialog {
                     JOptionPane.showMessageDialog(this, message);
                     dispose();
                 });
+    }
+
+    // Closing the window keeps the hold; the customer can still pay in My Bookings until it runs out.
+    private void leave() {
+        if (busy) {
+            return;
+        }
+        boolean stillHeld = !paid && LocalDateTime.now().isBefore(booking.getExpiresAt());
+        if (stillHeld) {
+            int answer = JOptionPane.showConfirmDialog(this, "Leave checkout? Your " + what()
+                    + " stay on hold until " + UiSupport.time(booking.getExpiresAt())
+                    + ".\nYou can still pay for them in My Bookings until then.",
+                    "Leave checkout", JOptionPane.YES_NO_OPTION);
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        dispose();
     }
 
     // ----- small helpers -----
