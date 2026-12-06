@@ -197,3 +197,24 @@ My Bookings still shows it.
 | ParkingBooking's spaces and prices | booking_parking |
 | AdmissionBooking's head count | booking.admission_count |
 | Ticket | ticket (seat_id or space_id, or neither for general admission) |
+
+## Screens
+
+**CheckoutDialog.** The last step after choosing seats, spaces or a number of people. It shows:
+- the order summary, one line per seat or space with its price, then the total
+- a countdown of the hold; at zero, paying is turned off
+- three ways to pay: card, cash, or a declined card for the demo
+
+The booking can be cancelled from here, which releases its places. Closing the window keeps the hold,
+so the customer can still pay from My Bookings until it ends. After paying it shows the e-tickets.
+
+**MyBookingsPanel.** Every booking of the customer, newest first, with its status:
+- on hold until a time, paid, cancelled, refunded or expired
+- a booking on hold can be paid or cancelled here
+- a paid booking shows its e-tickets, and a Preferred member can cancel it before the show
+
+**TicketCard.** One e-ticket (B07):
+- the movie, or both movies of a double feature
+- theater, area, day and time(s)
+- seat (with its category), parking space or general admission
+- the confirmation code and the ticket number
