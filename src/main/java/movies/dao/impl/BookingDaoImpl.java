@@ -3,6 +3,7 @@ package movies.dao.impl;
 import movies.dao.BookingDao;
 import movies.dao.ShowDao;
 import movies.db.ConnectionFactory;
+import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
 import movies.entity.po.Ticket;
 import movies.entity.po.area.ParkingSpace;
@@ -13,6 +14,7 @@ import movies.entity.po.booking.ParkingBooking;
 import movies.entity.po.booking.SeatBooking;
 import movies.exception.DataAccessException;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -26,6 +28,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static movies.dao.impl.JdbcSupport.getDateTime;
 import static movies.dao.impl.JdbcSupport.toTimestamp;
 
 /**
@@ -183,6 +186,52 @@ public class BookingDaoImpl implements BookingDao {
     public int expireOverdue(Connection conn, LocalDateTime now) {
         return update(conn, "UPDATE dbo.booking SET current_status = 'EXPIRED'"
                 + " WHERE current_status = 'RESERVED' AND expires_at <= ?", toTimestamp(now));
+    }
+
+    // ----- turning rows into a Booking -----
+
+    // One row of the booking table, kept until its result set is closed.
+    private static final class Row {
+        private String bookingId;
+        private String confirmationCode;
+        private String customerId;
+        private BookingStatus status;
+        private int admissionCount;
+        private BigDecimal totalPrice;
+        private LocalDateTime createdAt;
+        private LocalDateTime expiresAt;
+        private LocalDateTime paidAt;
+        private LocalDateTime cancelledAt;
+        private String paymentReference;
+        private String refundReference;
+    }
+
+    private List<Row> readRows(Connection conn, String sql, String param) {
+        List<Row> rows = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, param);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Row row = new Row();
+                    row.bookingId = rs.getString("booking_id");
+                    row.confirmationCode = rs.getString("confirmation_code");
+                    row.customerId = rs.getString("customer_id");
+                    row.status = BookingStatus.valueOf(rs.getString("current_status"));
+                    row.admissionCount = rs.getInt("admission_count");
+                    row.totalPrice = rs.getBigDecimal("total_price");
+                    row.createdAt = getDateTime(rs, "created_at");
+                    row.expiresAt = getDateTime(rs, "expires_at");
+                    row.paidAt = getDateTime(rs, "paid_at");
+                    row.cancelledAt = getDateTime(rs, "cancelled_at");
+                    row.paymentReference = rs.getString("payment_reference");
+                    row.refundReference = rs.getString("refund_reference");
+                    rows.add(row);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not read bookings", e);
+        }
+        return rows;
     }
 
     // ----- small JDBC helpers -----
