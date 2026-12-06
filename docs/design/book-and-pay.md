@@ -226,3 +226,60 @@ so the customer can still pay from My Bookings until it ends. After paying it sh
 - **B07.** E-ticket with an 8-character confirmation code. Codes use letters and digits without
   look-alikes such as 0/O and 1/I.
 - **B08.** Pressing Pay twice pays once and returns the same tickets.
+
+## For the UML
+
+```
+<<abstract>> Booking
+  - bookingId: String
+  - confirmationCode: String
+  - customerId: String
+  - shows: List<Show> {1 or 2, earliest first}
+  - status: BookingStatus
+  - createdAt, expiresAt: DateTime
+  - paidAt, cancelledAt: DateTime?
+  - paymentReference, refundReference: String
+  - tickets: List<Ticket>  (composition 0..*)
+  + holdUntil(now, cutoff): DateTime {static}
+  + isActive(now): boolean
+  + isHoldOver(now): boolean
+  + confirmPayment(reference, now): void
+  + expire(now): boolean
+  + cancelUnpaid(now): void
+  + cancelPaid(now, refundReference): void
+  + issueTickets(issuedAt): List<Ticket>
+  + getQuantity(): int {abstract}
+  + calculateTotal(): Money {abstract}
+  + getLocationLabels(): List<String> {abstract}
+  # createTicket(index, ticketId, issuedAt): Ticket {abstract}
+
+SeatBooking extends Booking         - seatPrices: Map<Seat, Money>
+ParkingBooking extends Booking      - spacePrices: Map<ParkingSpace, Money>
+AdmissionBooking extends Booking    - admissionCount: int, - pricePerPerson: Money
+
+Ticket
+  - ticketId: String, - seat: Seat?, - parkingSpace: ParkingSpace?, - issuedAt: DateTime
+  + getLocationLabel(): String
+
+<<interface>> PaymentService
+  + pay(amount: Money, paymentMethod: String): String
+  + refund(paymentReference: String, amount: Money): String
+MockPaymentServiceImpl implements PaymentService
+
+BookingManager
+  + reserveSeats(SeatReservationDTO): BookingVO
+  + reserveParkingSpaces(ParkingReservationDTO): BookingVO
+  + reserveAdmission(AdmissionReservationDTO): BookingVO
+  + checkout(PaymentDTO): List<TicketVO>
+  + cancelBooking(customerId, bookingId): BookingStatus
+  + findBookingsByCustomerId(customerId): List<BookingVO>
+  + getTicketDetails(ticketId): TicketVO
+```
+
+Relationships:
+- Booking 1 -> 1..2 Show (association).
+- Booking 1 -> 0..* Ticket (composition).
+- SeatBooking -> Seat and ParkingBooking -> ParkingSpace (association, with the price each was sold at).
+- Ticket -> Seat 0..1 and Ticket -> ParkingSpace 0..1.
+- BookingManager uses BookingDao, ShowDao, TheaterDao, TransactionManager and PaymentService.
+- BookingSystemImpl uses BookingManager.
