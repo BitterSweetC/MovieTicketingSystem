@@ -35,6 +35,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static movies.dao.impl.JdbcSupport.getDateTime;
@@ -51,6 +52,10 @@ public class BookingDaoImpl implements BookingDao {
     // A booking holds its seats, spaces or admissions while it is active. The ? is "now".
     private static final String ACTIVE = "(b.current_status = 'CONFIRMED'"
             + " OR (b.current_status = 'RESERVED' AND b.expires_at > ?))";
+
+    private static final String COLUMNS = "b.booking_id, b.confirmation_code, b.customer_id, b.current_status,"
+            + " b.admission_count, b.total_price, b.created_at, b.expires_at, b.paid_at, b.cancelled_at,"
+            + " b.payment_reference, b.refund_reference";
 
     private final ConnectionFactory connections;
     private final ShowDao showDao;
@@ -195,6 +200,18 @@ public class BookingDaoImpl implements BookingDao {
     public int expireOverdue(Connection conn, LocalDateTime now) {
         return update(conn, "UPDATE dbo.booking SET current_status = 'EXPIRED'"
                 + " WHERE current_status = 'RESERVED' AND expires_at <= ?", toTimestamp(now));
+    }
+
+    // ----- reading -----
+
+    @Override
+    public Optional<Booking> lockById(Connection conn, String bookingId) {
+        String sql = "SELECT " + COLUMNS + " FROM dbo.booking b WITH (UPDLOCK, ROWLOCK) WHERE b.booking_id = ?";
+        List<Row> rows = readRows(conn, sql, bookingId);
+        if (rows.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(load(conn, rows.get(0), new HashMap<>()));
     }
 
     // ----- turning rows into a Booking -----

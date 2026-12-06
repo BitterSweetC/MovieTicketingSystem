@@ -4,6 +4,7 @@ import movies.entity.po.booking.Booking;
 
 import java.sql.Connection;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -45,4 +46,12 @@ public interface BookingDao {
 
     // Marks every unpaid booking whose hold has run out as EXPIRED. Returns how many were changed.
     int expireOverdue(Connection conn, LocalDateTime now);
+
+    // ----- reading -----
+
+    /**
+     * Reads a booking and locks its row until the transaction ends, so paying and cancelling the same
+     * booking wait in line and can never both succeed.
+     */
+    Optional<Booking> lockById(Connection conn, String bookingId);
 }
