@@ -22,11 +22,13 @@ import java.security.SecureRandom;
 import java.sql.Connection;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -42,10 +44,14 @@ import java.util.UUID;
  */
 public class BookingManager {
 
+    // Members may book an early-booking show this long before everyone else (B09).
+    static final int EARLY_BOOKING_HOURS = 24;
+
     // Letters and digits for confirmation codes, without look-alikes such as 0/O and 1/I.
     private static final String CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int CODE_LENGTH = 8;
     private static final int CODE_TRIES = 20;
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE MMM d, h:mm a", Locale.ENGLISH);
 
     private final ShowDao showDao;
     private final TheaterDao theaterDao;
@@ -125,6 +131,18 @@ public class BookingManager {
         }
         if (!now.isBefore(firstShow.getStartTime())) {
             throw new BookingException("Sales for this show have closed: it has already started.");
+        }
+        LocalDateTime membersFrom = firstShow.getSalesOpenAt();
+        if (membersFrom != null) {
+            if (now.isBefore(membersFrom)) {
+                throw new BookingException("Sales for this show open on " + WHEN.format(membersFrom)
+                        + " for Preferred members.");
+            }
+            LocalDateTime everyoneFrom = membersFrom.plusHours(EARLY_BOOKING_HOURS);
+            if (now.isBefore(everyoneFrom) && level != 1) {
+                throw new BookingException("Early booking: until " + WHEN.format(everyoneFrom)
+                        + " this show can only be booked by Preferred members.");
+            }
         }
     }
 

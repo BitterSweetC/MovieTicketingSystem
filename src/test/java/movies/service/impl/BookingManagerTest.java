@@ -33,6 +33,7 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -179,6 +180,23 @@ class BookingManagerTest {
         BookingException e = assertThrows(BookingException.class,
                 () -> reserveSeats(BASIC, started, firstSeats(started, 1)));
         assertTrue(e.getMessage().contains("closed"), e.getMessage());
+    }
+
+    @Test
+    void anEarlyBookingShowIsForMembersDuringItsFirstDayOnSale() {
+        Show show = showWhere("t.venue_type = 'INDOOR' AND s.pair_id = '' AND s.sales_open_at > ?"
+                + " ORDER BY s.start_time");
+        List<Seat> seats = freeSeats(show, 1);
+        BookingException tooEarly = assertThrows(BookingException.class, () -> reserveSeats(PREFERRED, show, seats));
+        assertTrue(tooEarly.getMessage().contains("open"), tooEarly.getMessage());
+
+        LocalDateTime inMembersHour = show.getSalesOpenAt().plusHours(1);
+        BookingManager then = managerAt(Clock.fixed(inMembersHour.atZone(ZoneId.systemDefault()).toInstant(),
+                ZoneId.systemDefault()));
+        BookingException basic = assertThrows(BookingException.class, () -> remember(then.reserveSeats(
+                seatRequest(BASIC, show, seats))));
+        assertTrue(basic.getMessage().contains("Preferred"), basic.getMessage());
+        assertEquals(BookingStatus.RESERVED, remember(then.reserveSeats(seatRequest(PREFERRED, show, seats))).getStatus());
     }
 
     // ----- helpers -----
