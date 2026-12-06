@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -144,6 +145,19 @@ public class BookingManager {
                         + " this show can only be booked by Preferred members.");
             }
         }
+    }
+
+    // Both shows of a drive-in or outdoor double feature, earliest first, or an error if they don't pair.
+    private List<Show> doubleFeature(Show show) {
+        if (!show.isDoubleFeature()) {
+            throw new BookingException("This show has no second movie, so the double feature cannot be sold.");
+        }
+        List<Show> pair = new ArrayList<>(showDao.findPair(show.getPairId()));
+        pair.sort(Comparator.comparing(Show::getStartTime));
+        if (pair.size() != 2 || !pair.contains(show) || !pair.get(0).isValidPartner(pair.get(1))) {
+            throw new BookingException("The schedule of this double feature is incomplete, so it cannot be sold.");
+        }
+        return pair;
     }
 
     // A confirmation code that no other booking has yet.
