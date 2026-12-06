@@ -37,6 +37,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -128,6 +134,36 @@ class BookingManagerTest {
     }
 
     @Test
+    void twoCustomersRacingForTheSameSeatNeverBothGetIt() throws Exception {
+        Show show = indoorShow();
+        for (int round = 0; round < 3; round++) {
+            List<Seat> seat = freeSeats(show, 1);
+            CountDownLatch start = new CountDownLatch(1);
+            ExecutorService pool = Executors.newFixedThreadPool(2);
+            try {
+                Future<BookingVO> first = pool.submit(racer(start, BASIC, show, seat));
+                Future<BookingVO> second = pool.submit(racer(start, PREFERRED, show, seat));
+                start.countDown();
+                int won = 0;
+                int lost = 0;
+                for (Future<BookingVO> result : List.of(first, second)) {
+                    try {
+                        madeHere.add(result.get().getBookingId());
+                        won++;
+                    } catch (ExecutionException e) {
+                        assertTrue(e.getCause() instanceof BookingException, String.valueOf(e.getCause()));
+                        lost++;
+                    }
+                }
+                assertEquals(1, won, "exactly one customer gets the seat");
+                assertEquals(1, lost);
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+    }
+
+    @Test
     void nobodySignedInCannotBook() {
         Show show = indoorShow();
         BookingException e = assertThrows(BookingException.class, () -> reserveSeats(null, show, freeSeats(show, 1)));
@@ -166,6 +202,13 @@ class BookingManagerTest {
         }
         request.setSeatIds(ids);
         return request;
+    }
+
+    private static Callable<BookingVO> racer(CountDownLatch start, String customerId, Show show, List<Seat> seat) {
+        return () -> {
+            start.await();
+            return manager.reserveSeats(seatRequest(customerId, show, seat));
+        };
     }
 
     // An indoor single show that starts in more than three hours and is open to everyone.
