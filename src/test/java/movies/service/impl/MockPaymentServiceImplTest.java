@@ -34,4 +34,10 @@ class MockPaymentServiceImplTest {
         assertThrows(PaymentException.class, () -> payments.pay(Money.of("-1.00"), "CARD"));
         assertThrows(PaymentException.class, () -> payments.pay(null, "CARD"));
     }
+
+    @Test
+    void aRefundNeedsTheEarlierPayment() {
+        assertTrue(payments.refund("PAY-0123456789AB", Money.of("34.00")).matches("RF-[0-9A-F]{12}"));
+        assertThrows(PaymentException.class, () -> payments.refund("", Money.of("34.00")));
+    }
 }

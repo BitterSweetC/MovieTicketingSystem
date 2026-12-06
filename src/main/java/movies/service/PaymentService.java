@@ -14,4 +14,10 @@ public interface PaymentService {
      * the payment reference. Throws movies.exception.PaymentException if the payment is declined.
      */
     String pay(Money amount, String paymentMethod);
+
+    /**
+     * Gives back an amount of an earlier payment and returns the refund reference.
+     * Throws movies.exception.PaymentException if the refund fails.
+     */
+    String refund(String paymentReference, Money amount);
 }

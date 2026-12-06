@@ -29,6 +29,15 @@ public class MockPaymentServiceImpl implements PaymentService {
         return "PAY-" + randomCode();
     }
 
+    @Override
+    public String refund(String paymentReference, Money amount) {
+        checkAmount(amount);
+        if (paymentReference == null || paymentReference.isBlank()) {
+            throw new PaymentException("There is no payment to refund.");
+        }
+        return "RF-" + randomCode();
+    }
+
     // Refuses a missing or negative amount. Zero is allowed (a free show).
     private static void checkAmount(Money amount) {
         if (amount == null || amount.isNegative()) {
