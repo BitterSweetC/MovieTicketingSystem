@@ -128,7 +128,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public BookingVO reserveAdmission(AdmissionReservationDTO request) {
-        throw notReady("Booking");
+        return bookingManager.reserveAdmission(request);
     }
 
     @Override

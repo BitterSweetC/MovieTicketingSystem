@@ -5,18 +5,22 @@ import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
 import movies.db.TransactionManager;
 import movies.entity.Money;
+import movies.entity.dto.AdmissionReservationDTO;
 import movies.entity.dto.ParkingReservationDTO;
 import movies.entity.dto.SeatReservationDTO;
 import movies.entity.po.Show;
 import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.IndoorAuditorium;
+import movies.entity.po.area.OutdoorScreeningArea;
 import movies.entity.po.area.ParkingSpace;
 import movies.entity.po.area.Seat;
+import movies.entity.po.booking.AdmissionBooking;
 import movies.entity.po.booking.Booking;
 import movies.entity.po.booking.ParkingBooking;
 import movies.entity.po.booking.SeatBooking;
 import movies.entity.po.theater.DriveInTheater;
 import movies.entity.po.theater.IndoorTheater;
+import movies.entity.po.theater.OutdoorTheater;
 import movies.entity.po.theater.Theater;
 import movies.entity.vo.BookingVO;
 import movies.exception.BookingException;
@@ -165,6 +169,43 @@ public class BookingManager {
             }
             ParkingBooking created = new ParkingBooking(newBookingId(), newConfirmationCode(conn), customerId, pair,
                     prices, now, Booking.holdUntil(now, pair.get(0).getStartTime()));
+            bookingDao.insert(conn, created);
+            return created;
+        });
+        return BookingVO.from(booking, theater, now);
+    }
+
+    // Outdoor: holds a number of general admissions for both movies of the double feature.
+    public BookingVO reserveAdmission(AdmissionReservationDTO request) {
+        if (request == null || request.getAdmissionCount() <= 0) {
+            throw new BookingException("Please choose how many people are coming.");
+        }
+        String customerId = requireCustomer(request.getCustomerId());
+        int people = request.getAdmissionCount();
+        Show show = findShow(request.getShowId());
+        Theater theater = theaterOf(show);
+        if (!(theater instanceof OutdoorTheater) || !(show.getScreeningArea() instanceof OutdoorScreeningArea field)) {
+            throw new BookingException("General admission is only sold at an outdoor theater.");
+        }
+        List<Show> pair = doubleFeature(show);
+
+        LocalDateTime now = now();
+        Booking booking = transactions.inTransaction(conn -> {
+            checkCustomerMayBuy(conn, customerId, pair.get(0), now);
+            showDao.lockShows(conn, showIds(pair));
+            // Places left = the smaller of the two shows' remaining capacity.
+            int left = field.getAdmissionCapacity();
+            for (Show part : pair) {
+                left = Math.min(left, field.getAdmissionCapacity() - bookingDao.countAdmissions(conn, part.getShowId()));
+            }
+            if (left <= 0) {
+                throw new BookingException("Sorry, this double feature is sold out.");
+            }
+            if (people > left) {
+                throw new BookingException("Only " + left + (left == 1 ? " place is" : " places are") + " left.");
+            }
+            AdmissionBooking created = new AdmissionBooking(newBookingId(), newConfirmationCode(conn), customerId,
+                    pair, people, pair.get(0).getBasePrice(), now, Booking.holdUntil(now, pair.get(0).getStartTime()));
             bookingDao.insert(conn, created);
             return created;
         });
