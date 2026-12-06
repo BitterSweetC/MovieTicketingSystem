@@ -5,6 +5,7 @@ import movies.entity.po.Show;
 import movies.entity.po.area.Seat;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,5 +27,15 @@ public class SeatBooking extends Booking {
             throw new IllegalArgumentException("A seat booking needs at least one seat");
         }
         this.seatPrices = new LinkedHashMap<>(seatPrices);
+    }
+
+    // The booked seats, in the order they were picked.
+    public List<Seat> getSeats() {
+        return new ArrayList<>(seatPrices.keySet());
+    }
+
+    // The price that seat was sold at.
+    public Money getPriceOf(Seat seat) {
+        return seatPrices.get(seat);
     }
 }
