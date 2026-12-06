@@ -38,4 +38,7 @@ public interface BookingDao {
 
     // Saves the booking's status, payment, cancellation and refund details.
     void updateStatus(Connection conn, Booking booking);
+
+    // Saves the e-tickets of a booking that was just paid.
+    void insertTickets(Connection conn, Booking booking);
 }

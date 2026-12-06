@@ -4,6 +4,7 @@ import movies.dao.BookingDao;
 import movies.dao.ShowDao;
 import movies.db.ConnectionFactory;
 import movies.entity.po.Show;
+import movies.entity.po.Ticket;
 import movies.entity.po.area.ParkingSpace;
 import movies.entity.po.area.Seat;
 import movies.entity.po.booking.AdmissionBooking;
@@ -164,6 +165,18 @@ public class BookingDaoImpl implements BookingDao {
                         + " payment_reference = ?, refund_reference = ? WHERE booking_id = ?",
                 booking.getStatus().name(), toTimestamp(booking.getPaidAt()), toTimestamp(booking.getCancelledAt()),
                 booking.getPaymentReference(), booking.getRefundReference(), booking.getBookingId());
+    }
+
+    @Override
+    public void insertTickets(Connection conn, Booking booking) {
+        String sql = "INSERT INTO dbo.ticket (ticket_id, booking_id, seat_id, space_id, issued_at)"
+                + " VALUES (?, ?, ?, ?, ?)";
+        for (Ticket ticket : booking.getTickets()) {
+            String seatId = ticket.getSeat() == null ? null : ticket.getSeat().getSeatId();
+            String spaceId = ticket.getParkingSpace() == null ? null : ticket.getParkingSpace().getSpaceId();
+            update(conn, sql, ticket.getTicketId(), booking.getBookingId(), seatId, spaceId,
+                    toTimestamp(ticket.getIssuedAt()));
+        }
     }
 
     // ----- small JDBC helpers -----
