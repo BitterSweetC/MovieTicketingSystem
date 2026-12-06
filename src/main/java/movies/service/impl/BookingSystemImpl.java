@@ -123,7 +123,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public BookingVO reserveParkingSpaces(ParkingReservationDTO request) {
-        throw notReady("Booking");
+        return bookingManager.reserveParkingSpaces(request);
     }
 
     @Override

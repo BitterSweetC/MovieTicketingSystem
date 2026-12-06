@@ -5,12 +5,17 @@ import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
 import movies.db.TransactionManager;
 import movies.entity.Money;
+import movies.entity.dto.ParkingReservationDTO;
 import movies.entity.dto.SeatReservationDTO;
 import movies.entity.po.Show;
+import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.IndoorAuditorium;
+import movies.entity.po.area.ParkingSpace;
 import movies.entity.po.area.Seat;
 import movies.entity.po.booking.Booking;
+import movies.entity.po.booking.ParkingBooking;
 import movies.entity.po.booking.SeatBooking;
+import movies.entity.po.theater.DriveInTheater;
 import movies.entity.po.theater.IndoorTheater;
 import movies.entity.po.theater.Theater;
 import movies.entity.vo.BookingVO;
@@ -26,6 +31,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -118,6 +124,53 @@ public class BookingManager {
         return BookingVO.from(booking, theater, now);
     }
 
+    // Drive-in: holds the chosen parking spaces for both movies of the double feature.
+    public BookingVO reserveParkingSpaces(ParkingReservationDTO request) {
+        if (request == null) {
+            throw new BookingException("Please choose your parking spaces.");
+        }
+        String customerId = requireCustomer(request.getCustomerId());
+        List<String> spaceIds = distinct(request.getSpaceIds());
+        if (spaceIds.isEmpty()) {
+            throw new BookingException("Please choose at least one parking space.");
+        }
+        Show show = findShow(request.getShowId());
+        Theater theater = theaterOf(show);
+        if (!(theater instanceof DriveInTheater) || !(show.getScreeningArea() instanceof DriveInScreeningArea lot)) {
+            throw new BookingException("Parking spaces can only be chosen at a drive-in theater.");
+        }
+        List<Show> pair = doubleFeature(show);
+        Money pricePerSpace = pair.get(0).getBasePrice();
+        Map<ParkingSpace, Money> prices = new LinkedHashMap<>();
+        for (String spaceId : spaceIds) {
+            ParkingSpace space = lot.findParkingSpace(spaceId)
+                    .orElseThrow(() -> new BookingException("That parking space is not at this drive-in."));
+            prices.put(space, pricePerSpace);
+        }
+
+        LocalDateTime now = now();
+        Booking booking = transactions.inTransaction(conn -> {
+            checkCustomerMayBuy(conn, customerId, pair.get(0), now);
+            showDao.lockShows(conn, showIds(pair));
+            // A space is free for the double feature only if it is free in both shows.
+            Set<String> taken = new HashSet<>();
+            for (Show part : pair) {
+                taken.addAll(bookingDao.findTakenSpaceIds(conn, part.getShowId()));
+            }
+            for (ParkingSpace space : prices.keySet()) {
+                if (taken.contains(space.getSpaceId())) {
+                    throw new BookingException("Sorry, parking space " + space.getLabel()
+                            + " was just taken by someone else. Please choose another space.");
+                }
+            }
+            ParkingBooking created = new ParkingBooking(newBookingId(), newConfirmationCode(conn), customerId, pair,
+                    prices, now, Booking.holdUntil(now, pair.get(0).getStartTime()));
+            bookingDao.insert(conn, created);
+            return created;
+        });
+        return BookingVO.from(booking, theater, now);
+    }
+
     // ----- rules shared by the use cases -----
 
     /**
@@ -189,6 +242,14 @@ public class BookingManager {
         String areaId = show.getScreeningArea().getAreaId();
         return theaterDao.findByAreaId(areaId)
                 .orElseThrow(() -> new DataAccessException("No theater owns area " + areaId));
+    }
+
+    private static List<String> showIds(List<Show> shows) {
+        List<String> ids = new ArrayList<>();
+        for (Show show : shows) {
+            ids.add(show.getShowId());
+        }
+        return ids;
     }
 
     // The signed-in customer's id, or an error if nobody is signed in.
