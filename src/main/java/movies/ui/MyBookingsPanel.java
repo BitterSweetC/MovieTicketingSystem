@@ -6,6 +6,8 @@ import movies.ui.components.Theme;
 import movies.ui.components.UiSupport;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -36,6 +38,7 @@ public final class MyBookingsPanel extends JPanel {
     private static final Color SELECTED = new Color(44, 62, 86);
     private static final Color WHITE = new Color(247, 248, 250);
     private static final Color MUTED = new Color(171, 176, 186);
+    private static final Color BLUE = new Color(58, 139, 216);
     private static final Color QUIET = new Color(51, 55, 63);
     private static final Color RED = new Color(239, 143, 134);
     private static final Color GREEN = new Color(96, 196, 132);
@@ -47,6 +50,7 @@ public final class MyBookingsPanel extends JPanel {
     private final DefaultListModel<BookingVO> bookings = new DefaultListModel<>();
     private final JList<BookingVO> bookingList = new JList<>(bookings);
     private final JLabel message = label(" ", 14, MUTED, Font.PLAIN);
+    private final JPanel details = new JPanel();
     private int loadRequest;
 
     public MyBookingsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -59,16 +63,31 @@ public final class MyBookingsPanel extends JPanel {
         bookingList.setBackground(Theme.BACKGROUND);
         bookingList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         bookingList.setCellRenderer(new BookingRenderer());
+        bookingList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                showDetails(bookingList.getSelectedValue());
+            }
+        });
         JScrollPane listScroll = new JScrollPane(bookingList);
         listScroll.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(49, 51, 57)));
         listScroll.setPreferredSize(new Dimension(430, 600));
         listScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         listScroll.getViewport().setBackground(Theme.BACKGROUND);
 
+        details.setLayout(new BoxLayout(details, BoxLayout.Y_AXIS));
+        details.setBackground(Theme.BACKGROUND);
+        details.setBorder(new EmptyBorder(22, 26, 22, 26));
+
         JPanel center = new JPanel(new BorderLayout());
         center.setBackground(Theme.BACKGROUND);
-        center.add(listScroll, BorderLayout.CENTER);
+        center.add(listScroll, BorderLayout.WEST);
+        JScrollPane detailScroll = new JScrollPane(details);
+        detailScroll.setBorder(null);
+        detailScroll.getViewport().setBackground(Theme.BACKGROUND);
+        detailScroll.getVerticalScrollBar().setUnitIncrement(16);
+        center.add(detailScroll, BorderLayout.CENTER);
         add(center, BorderLayout.CENTER);
+        showDetails(null);
     }
 
     // ----- for MainFrame and Person 3 -----
@@ -77,6 +96,7 @@ public final class MyBookingsPanel extends JPanel {
     public void refresh() {
         String customerId = navigator.getCurrentCustomerId();
         bookings.clear();
+        showDetails(null);
         if (customerId == null) {
             message.setText("Please sign in to see your bookings.");
             return;
@@ -131,6 +151,49 @@ public final class MyBookingsPanel extends JPanel {
         return top;
     }
 
+    // Fills the right side with the chosen booking: what, when, status, prices, actions and tickets.
+    private void showDetails(BookingVO booking) {
+        details.removeAll();
+        if (booking == null) {
+            details.add(label("Choose a booking on the left.", 15, MUTED, Font.PLAIN));
+            details.revalidate();
+            details.repaint();
+            return;
+        }
+        details.add(label(booking.getTheaterName() + "  ·  " + booking.getAreaName(), 14, BLUE, Font.BOLD));
+        details.add(label(booking.getTheaterAddress(), 12, MUTED, Font.PLAIN));
+        details.add(Box.createVerticalStrut(10));
+        details.add(label(booking.getMovieTitle(), 22, WHITE, Font.BOLD));
+        if (booking.isDoubleFeature()) {
+            details.add(label("+ " + booking.getSecondMovieTitle(), 18, WHITE, Font.BOLD));
+        }
+        details.add(Box.createVerticalStrut(4));
+        details.add(label(when(booking), 14, MUTED, Font.PLAIN));
+        details.add(Box.createVerticalStrut(12));
+        JLabel status = label(statusText(booking), 15, statusColor(booking), Font.BOLD);
+        details.add(status);
+        details.add(label("Confirmation code " + booking.getConfirmationCode(), 13, MUTED, Font.PLAIN));
+        details.add(Box.createVerticalStrut(14));
+
+        JPanel lines = new JPanel();
+        lines.setLayout(new BoxLayout(lines, BoxLayout.Y_AXIS));
+        lines.setBackground(Theme.SURFACE);
+        lines.setBorder(new EmptyBorder(12, 14, 12, 14));
+        lines.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lines.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40 + 22 * (booking.getPriceLines().size() + 1)));
+        for (String line : booking.getPriceLines()) {
+            lines.add(label(line, 14, WHITE, Font.PLAIN));
+        }
+        lines.add(Box.createVerticalStrut(6));
+        lines.add(label("Total  " + UiSupport.money(booking.getTotalPriceText()), 17, WHITE, Font.BOLD));
+        details.add(lines);
+        details.add(Box.createVerticalStrut(14));
+
+        details.add(Box.createVerticalGlue());
+        details.revalidate();
+        details.repaint();
+    }
+
     // ----- text -----
 
     private static String statusText(BookingVO booking) {
@@ -160,6 +223,16 @@ public final class MyBookingsPanel extends JPanel {
             default:
                 return MUTED;
         }
+    }
+
+    private static String when(BookingVO booking) {
+        String text = UiSupport.day(booking.getStartTime().toLocalDate()) + "  ·  "
+                + UiSupport.time(booking.getStartTime()) + "-" + UiSupport.time(booking.getEndTime());
+        if (booking.isDoubleFeature()) {
+            text = text + ", then " + UiSupport.time(booking.getSecondStartTime())
+                    + "-" + UiSupport.time(booking.getSecondEndTime());
+        }
+        return text;
     }
 
     private static String escape(String text) {
