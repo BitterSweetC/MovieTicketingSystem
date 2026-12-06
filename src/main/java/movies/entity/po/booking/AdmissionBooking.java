@@ -2,6 +2,7 @@ package movies.entity.po.booking;
 
 import movies.entity.Money;
 import movies.entity.po.Show;
+import movies.entity.po.Ticket;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -43,6 +44,12 @@ public class AdmissionBooking extends Booking {
     public List<String> getLocationLabels() {
         String people = admissionCount == 1 ? "1 person" : admissionCount + " people";
         return List.of(people);
+    }
+
+    // Every ticket is a general admission: no seat and no space.
+    @Override
+    protected Ticket createTicket(int index, String ticketId, LocalDateTime issuedAt) {
+        return new Ticket(ticketId, null, null, issuedAt);
     }
 
     public int getAdmissionCount() {

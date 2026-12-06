@@ -2,6 +2,7 @@ package movies.entity.po.booking;
 
 import movies.entity.Money;
 import movies.entity.po.Show;
+import movies.entity.po.Ticket;
 import movies.entity.po.area.Seat;
 
 import java.time.LocalDateTime;
@@ -51,6 +52,12 @@ public class SeatBooking extends Booking {
             labels.add(seat.getLabel());
         }
         return labels;
+    }
+
+    // Ticket number i is for the i-th seat.
+    @Override
+    protected Ticket createTicket(int index, String ticketId, LocalDateTime issuedAt) {
+        return new Ticket(ticketId, getSeats().get(index), null, issuedAt);
     }
 
     // The booked seats, in the order they were picked.

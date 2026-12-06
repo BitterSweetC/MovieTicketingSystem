@@ -3,10 +3,13 @@ package movies.entity.po.booking;
 import movies.entity.Money;
 import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
+import movies.entity.po.Ticket;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * One purchase: one show, or a double feature (two shows paid once). This class keeps the rules every
@@ -32,6 +35,7 @@ public abstract class Booking {
     private LocalDateTime cancelledAt;
     private String paymentReference = "";
     private String refundReference = "";
+    private final List<Ticket> tickets = new ArrayList<>();
 
     // A new booking starts RESERVED. shows has 1 show, or 2 for a double feature (earliest first).
     protected Booking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
@@ -70,6 +74,9 @@ public abstract class Booking {
 
     // The labels of what was booked, for example ["A5", "A6"], ["P12"] or ["4 people"].
     public abstract List<String> getLocationLabels();
+
+    // The ticket number "index" (0, 1, 2, ...) of this booking: what that ticket points to.
+    protected abstract Ticket createTicket(int index, String ticketId, LocalDateTime issuedAt);
 
     // ----- state rules -----
 
@@ -130,6 +137,19 @@ public abstract class Booking {
         this.refundReference = refundReference;
     }
 
+    // Makes the e-tickets of a paid booking, one per seat, space or person. Only done once.
+    public List<Ticket> issueTickets(LocalDateTime issuedAt) {
+        if (status != BookingStatus.CONFIRMED) {
+            throw new IllegalStateException("Tickets are issued only after payment");
+        }
+        if (tickets.isEmpty()) {
+            for (int i = 0; i < getQuantity(); i++) {
+                tickets.add(createTicket(i, "TK-" + UUID.randomUUID(), issuedAt));
+            }
+        }
+        return getTickets();
+    }
+
     // ----- other questions about the booking -----
 
     public boolean belongsTo(String customerId) {
@@ -156,6 +176,7 @@ public abstract class Booking {
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public String getPaymentReference() { return paymentReference; }
     public String getRefundReference() { return refundReference; }
+    public List<Ticket> getTickets() { return List.copyOf(tickets); }
 
     @Override
     public boolean equals(Object o) {

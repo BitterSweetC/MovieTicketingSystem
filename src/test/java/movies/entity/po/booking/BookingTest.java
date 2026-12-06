@@ -23,6 +23,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -136,6 +137,29 @@ class BookingTest {
         assertEquals(BookingStatus.CANCELLED, booking.getStatus());
         assertEquals("RF-1", booking.getRefundReference());
         assertFalse(booking.isActive(NOW.plusMinutes(4)));
+    }
+
+    // ----- tickets -----
+
+    @Test
+    void ticketsAreIssuedOnlyAfterPayment() {
+        SeatBooking booking = seatBooking();
+        assertThrows(IllegalStateException.class, () -> booking.issueTickets(NOW));
+    }
+
+    @Test
+    void parkingAndAdmissionTicketsPointToASpaceOrToNothing() {
+        ParkingBooking parking = parkingBooking();
+        parking.confirmPayment("PAY-2", NOW.plusMinutes(1));
+        List<Ticket> spaces = parking.issueTickets(NOW.plusMinutes(1));
+        assertEquals("P1", spaces.get(0).getLocationLabel());
+        assertNull(spaces.get(0).getSeat());
+
+        AdmissionBooking admission = admissionBooking(2);
+        admission.confirmPayment("PAY-3", NOW.plusMinutes(1));
+        List<Ticket> people = admission.issueTickets(NOW.plusMinutes(1));
+        assertEquals(2, people.size());
+        assertEquals("General admission", people.get(1).getLocationLabel());
     }
 
     // ----- refused bookings -----
