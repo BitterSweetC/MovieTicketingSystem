@@ -11,6 +11,7 @@ import movies.dao.impl.TheaterDaoImpl;
 import movies.db.ConnectionFactory;
 import movies.db.TransactionManager;
 import movies.entity.Money;
+import movies.entity.dto.PaymentDTO;
 import movies.entity.dto.SeatReservationDTO;
 import movies.entity.enums.AccessibilityType;
 import movies.entity.enums.BookingStatus;
@@ -19,6 +20,7 @@ import movies.entity.po.area.IndoorAuditorium;
 import movies.entity.po.area.Seat;
 import movies.entity.po.theater.IndoorTheater;
 import movies.entity.vo.BookingVO;
+import movies.entity.vo.TicketVO;
 import movies.exception.BookingException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
@@ -164,6 +166,25 @@ class BookingManagerTest {
         }
     }
 
+    // ----- paying -----
+
+    @Test
+    void payingConfirmsTheBookingAndPayingAgainReturnsTheSameTickets() {
+        Show show = indoorShow();
+        List<Seat> seats = freeSeats(show, 2);
+        BookingVO booking = reserveSeats(BASIC, show, seats);
+
+        List<TicketVO> tickets = manager.checkout(payment(BASIC, booking, "CARD"));
+        assertEquals(2, tickets.size());
+        assertEquals(seats.get(0).getLabel(), tickets.get(0).getLocationLabel());
+        assertEquals(booking.getConfirmationCode(), tickets.get(0).getConfirmationCode());
+
+        List<TicketVO> again = manager.checkout(payment(BASIC, booking, "CARD"));
+        assertEquals(tickets.get(0).getTicketId(), again.get(0).getTicketId());
+        assertEquals(2, ticketRows(booking.getBookingId()));
+        assertEquals(BookingStatus.CONFIRMED, myBooking(BASIC, booking).getStatus());
+    }
+
     @Test
     void nobodySignedInCannotBook() {
         Show show = indoorShow();
@@ -222,11 +243,28 @@ class BookingManagerTest {
         return request;
     }
 
+    private static PaymentDTO payment(String customerId, BookingVO booking, String method) {
+        PaymentDTO payment = new PaymentDTO();
+        payment.setCustomerId(customerId);
+        payment.setBookingId(booking.getBookingId());
+        payment.setPaymentMethod(method);
+        return payment;
+    }
+
     private static Callable<BookingVO> racer(CountDownLatch start, String customerId, Show show, List<Seat> seat) {
         return () -> {
             start.await();
             return manager.reserveSeats(seatRequest(customerId, show, seat));
         };
+    }
+
+    private static BookingVO myBooking(String customerId, BookingVO booking) {
+        for (BookingVO mine : manager.findBookingsByCustomerId(customerId)) {
+            if (mine.getBookingId().equals(booking.getBookingId())) {
+                return mine;
+            }
+        }
+        throw new AssertionError("Booking " + booking.getBookingId() + " is not in My Bookings");
     }
 
     // An indoor single show that starts in more than three hours and is open to everyone.
@@ -272,6 +310,19 @@ class BookingManagerTest {
     private static Set<String> takenSeats(Show show) {
         try (Connection conn = connections.getConnection()) {
             return bookingDao.findTakenSeatIds(conn, show.getShowId());
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static int ticketRows(String bookingId) {
+        try (Connection conn = connections.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM dbo.ticket WHERE booking_id = ?")) {
+            ps.setString(1, bookingId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }

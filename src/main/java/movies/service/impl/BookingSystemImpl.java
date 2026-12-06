@@ -133,7 +133,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public List<TicketVO> checkout(PaymentDTO payment) {
-        throw notReady("Checkout");
+        return bookingManager.checkout(payment);
     }
 
     @Override

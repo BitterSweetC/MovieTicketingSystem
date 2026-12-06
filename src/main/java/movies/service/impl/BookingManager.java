@@ -7,8 +7,11 @@ import movies.db.TransactionManager;
 import movies.entity.Money;
 import movies.entity.dto.AdmissionReservationDTO;
 import movies.entity.dto.ParkingReservationDTO;
+import movies.entity.dto.PaymentDTO;
 import movies.entity.dto.SeatReservationDTO;
+import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
+import movies.entity.po.Ticket;
 import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.IndoorAuditorium;
 import movies.entity.po.area.OutdoorScreeningArea;
@@ -23,8 +26,10 @@ import movies.entity.po.theater.IndoorTheater;
 import movies.entity.po.theater.OutdoorTheater;
 import movies.entity.po.theater.Theater;
 import movies.entity.vo.BookingVO;
+import movies.entity.vo.TicketVO;
 import movies.exception.BookingException;
 import movies.exception.DataAccessException;
+import movies.exception.PaymentException;
 import movies.service.PaymentService;
 
 import java.security.SecureRandom;
@@ -63,6 +68,8 @@ public class BookingManager {
     private static final String CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int CODE_LENGTH = 8;
     private static final int CODE_TRIES = 20;
+
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE MMM d, h:mm a", Locale.ENGLISH);
 
     private final ShowDao showDao;
@@ -213,6 +220,51 @@ public class BookingManager {
         return BookingVO.from(booking, theater, now);
     }
 
+    // ----- pay -----
+
+    /**
+     * Pays a booking that is still on hold, confirms it and issues its e-tickets. Paying a booking
+     * that is already paid returns the same tickets and charges nothing (B08).
+     */
+    public List<TicketVO> checkout(PaymentDTO payment) {
+        if (payment == null || isBlank(payment.getBookingId())) {
+            throw new BookingException("Booking not found.");
+        }
+        String customerId = requireCustomer(payment.getCustomerId());
+        LocalDateTime now = now();
+        Booking booking = transactions.inTransaction(conn -> {
+            Booking found = lockOwnBooking(conn, payment.getBookingId(), customerId);
+            if (found.getStatus() == BookingStatus.CONFIRMED) {
+                return found;
+            }
+            if (found.getStatus() == BookingStatus.CANCELLED) {
+                throw new BookingException("This booking was cancelled, so it can't be paid.");
+            }
+            if (found.getStatus() == BookingStatus.EXPIRED || found.isHoldOver(now)) {
+                throw new BookingException("Your hold ran out at " + TIME.format(found.getExpiresAt())
+                        + ", so nothing was charged. Please book again.");
+            }
+            String reference;
+            try {
+                reference = payments.pay(found.calculateTotal(), payment.getPaymentMethod());
+            } catch (PaymentException e) {
+                throw new BookingException(e.getMessage() + " Nothing was charged. You can try again until "
+                        + TIME.format(found.getExpiresAt()) + ".", e);
+            }
+            found.confirmPayment(reference, now);
+            found.issueTickets(now);
+            bookingDao.updateStatus(conn, found);
+            bookingDao.insertTickets(conn, found);
+            return found;
+        });
+        Theater theater = theaterOf(booking.getFirstShow());
+        List<TicketVO> tickets = new ArrayList<>();
+        for (Ticket ticket : booking.getTickets()) {
+            tickets.add(TicketVO.from(ticket, booking, theater));
+        }
+        return tickets;
+    }
+
     // ----- My Bookings and e-tickets -----
 
     // The customer's bookings, newest first. Holds that ran out are marked EXPIRED first.
@@ -274,6 +326,16 @@ public class BookingManager {
             throw new BookingException("The schedule of this double feature is incomplete, so it cannot be sold.");
         }
         return pair;
+    }
+
+    // Reads and locks a booking, and checks that it belongs to the customer.
+    private Booking lockOwnBooking(Connection conn, String bookingId, String customerId) {
+        Booking booking = bookingDao.lockById(conn, bookingId.trim())
+                .orElseThrow(() -> new BookingException("Booking not found."));
+        if (!booking.belongsTo(customerId)) {
+            throw new BookingException("This booking belongs to another customer.");
+        }
+        return booking;
     }
 
     // A confirmation code that no other booking has yet.
