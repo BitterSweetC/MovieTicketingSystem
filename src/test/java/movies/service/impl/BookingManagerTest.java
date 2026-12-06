@@ -206,6 +206,18 @@ class BookingManagerTest {
     }
 
     @Test
+    void aHoldThatRanOutCannotBePaid() {
+        Show show = indoorShow();
+        BookingVO booking = reserveSeats(BASIC, show, freeSeats(show, 1));
+        BookingManager elevenMinutesLater = managerAt(Clock.offset(Clock.systemDefaultZone(), Duration.ofMinutes(11)));
+
+        BookingException e = assertThrows(BookingException.class,
+                () -> elevenMinutesLater.checkout(payment(BASIC, booking, "CARD")));
+        assertTrue(e.getMessage().contains("hold ran out"), e.getMessage());
+        assertEquals(BookingStatus.EXPIRED, elevenMinutesLater.cancelBooking(BASIC, booking.getBookingId()));
+    }
+
+    @Test
     void nobodySignedInCannotBook() {
         Show show = indoorShow();
         BookingException e = assertThrows(BookingException.class, () -> reserveSeats(null, show, freeSeats(show, 1)));
