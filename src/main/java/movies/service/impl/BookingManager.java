@@ -294,7 +294,24 @@ public class BookingManager {
                 bookingDao.updateStatus(conn, booking);
                 return BookingStatus.CANCELLED;
             }
-            throw new BookingException("A paid booking can't be cancelled.");
+            // Paid: free cancellation is a Preferred member benefit.
+            if (!now.isBefore(booking.getFirstShow().getStartTime())) {
+                throw new BookingException("The show has already started, so this booking can't be cancelled.");
+            }
+            if (bookingDao.findMemberLevel(conn, customer) != 1) {
+                throw new BookingException("Only Preferred members can cancel a paid booking (with a full refund). "
+                        + "Upgrade to Preferred to get free cancellation.");
+            }
+            String refund;
+            try {
+                refund = payments.refund(booking.getPaymentReference(), booking.calculateTotal());
+            } catch (PaymentException e) {
+                throw new BookingException("The refund failed: " + e.getMessage()
+                        + " Your booking was not changed.", e);
+            }
+            booking.cancelPaid(now, refund);
+            bookingDao.updateStatus(conn, booking);
+            return BookingStatus.CANCELLED;
         });
     }
 

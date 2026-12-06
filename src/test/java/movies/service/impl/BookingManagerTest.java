@@ -246,6 +246,31 @@ class BookingManagerTest {
         assertEquals(BookingStatus.CANCELLED, manager.cancelBooking(BASIC, booking.getBookingId()));
     }
 
+    @Test
+    void aBasicCustomerCannotCancelAPaidBooking() {
+        Show show = indoorShow();
+        BookingVO booking = reserveSeats(BASIC, show, freeSeats(show, 1));
+        manager.checkout(payment(BASIC, booking, "CARD"));
+        BookingException e = assertThrows(BookingException.class,
+                () -> manager.cancelBooking(BASIC, booking.getBookingId()));
+        assertTrue(e.getMessage().contains("Preferred"), e.getMessage());
+        assertEquals(BookingStatus.CONFIRMED, myBooking(BASIC, booking).getStatus());
+    }
+
+    @Test
+    void aPreferredMemberCancelsAPaidBookingWithAFullRefund() {
+        Show show = indoorShow();
+        List<Seat> seats = freeSeats(show, 1);
+        BookingVO booking = reserveSeats(PREFERRED, show, seats);
+        manager.checkout(payment(PREFERRED, booking, "CARD"));
+
+        assertEquals(BookingStatus.CANCELLED, manager.cancelBooking(PREFERRED, booking.getBookingId()));
+        BookingVO after = myBooking(PREFERRED, booking);
+        assertTrue(after.isRefunded());
+        assertFalse(after.isCancellable());
+        assertFalse(takenSeats(show).contains(seats.get(0).getSeatId()));
+    }
+
     // ----- double features -----
 
     @Test
