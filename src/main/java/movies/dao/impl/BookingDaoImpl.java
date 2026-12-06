@@ -19,6 +19,7 @@ import movies.entity.po.booking.SeatBooking;
 import movies.exception.DataAccessException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -240,6 +241,46 @@ public class BookingDaoImpl implements BookingDao {
             throw new DataAccessException("Could not read bookings", e);
         }
         return rows;
+    }
+
+    // Builds the right kind of Booking from its row, its shows, its seats or spaces, and its tickets.
+    private Booking load(Connection conn, Row row, Map<String, Show> showCache) {
+        List<Show> shows = new ArrayList<>();
+        for (String showId : strings(conn, "SELECT show_id FROM dbo.booking_show WHERE booking_id = ?",
+                "show_id", row.bookingId)) {
+            Show show = showCache.get(showId);
+            if (show == null) {
+                show = showDao.findById(showId)
+                        .orElseThrow(() -> new DataAccessException("Show " + showId + " of booking "
+                                + row.bookingId + " not found"));
+                showCache.put(showId, show);
+            }
+            shows.add(show);
+        }
+        if (shows.isEmpty()) {
+            throw new DataAccessException("Booking " + row.bookingId + " has no show");
+        }
+        shows.sort(Comparator.comparing(Show::getStartTime));
+
+        Booking booking;
+        ScreeningArea area = shows.get(0).getScreeningArea();
+        if (area instanceof IndoorAuditorium room) {
+            booking = new SeatBooking(row.bookingId, row.confirmationCode, row.customerId, shows.get(0),
+                    seatPrices(conn, row.bookingId, room), row.createdAt, row.expiresAt);
+        } else if (area instanceof DriveInScreeningArea lot) {
+            booking = new ParkingBooking(row.bookingId, row.confirmationCode, row.customerId, shows,
+                    spacePrices(conn, row.bookingId, lot), row.createdAt, row.expiresAt);
+        } else {
+            if (row.admissionCount <= 0) {
+                throw new DataAccessException("Outdoor booking " + row.bookingId + " has no admissions");
+            }
+            BigDecimal perPerson = row.totalPrice.divide(BigDecimal.valueOf(row.admissionCount), 2, RoundingMode.HALF_UP);
+            booking = new AdmissionBooking(row.bookingId, row.confirmationCode, row.customerId, shows,
+                    row.admissionCount, Money.of(perPerson), row.createdAt, row.expiresAt);
+        }
+        booking.restoreSavedState(row.status, row.paidAt, row.cancelledAt, row.paymentReference,
+                row.refundReference, tickets(conn, row.bookingId, area));
+        return booking;
     }
 
     // The booked seats with their prices, in screen order (front row first).
