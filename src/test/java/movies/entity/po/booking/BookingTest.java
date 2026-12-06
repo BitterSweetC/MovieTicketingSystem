@@ -91,6 +91,23 @@ class BookingTest {
         assertTrue(booking.isHoldOver(NOW.plusMinutes(10)));
     }
 
+    @Test
+    void payingConfirmsTheBookingAndKeepsItsPlaces() {
+        SeatBooking booking = seatBooking();
+        booking.confirmPayment("PAY-1", NOW.plusMinutes(2));
+        assertEquals(BookingStatus.CONFIRMED, booking.getStatus());
+        assertEquals("PAY-1", booking.getPaymentReference());
+        assertEquals(NOW.plusMinutes(2), booking.getPaidAt());
+        assertTrue(booking.isActive(NOW.plusDays(1)));
+    }
+
+    @Test
+    void payingAfterTheHoldRanOutIsRefused() {
+        SeatBooking booking = seatBooking();
+        assertThrows(IllegalStateException.class, () -> booking.confirmPayment("PAY-1", NOW.plusMinutes(10)));
+        assertEquals(BookingStatus.RESERVED, booking.getStatus());
+    }
+
     // ----- refused bookings -----
 
     @Test

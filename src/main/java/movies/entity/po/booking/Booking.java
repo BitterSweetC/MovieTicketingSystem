@@ -28,6 +28,8 @@ public abstract class Booking {
     private final LocalDateTime createdAt;
     private final LocalDateTime expiresAt;
     private BookingStatus status = BookingStatus.RESERVED;
+    private LocalDateTime paidAt;
+    private String paymentReference = "";
 
     // A new booking starts RESERVED. shows has 1 show, or 2 for a double feature (earliest first).
     protected Booking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
@@ -82,6 +84,19 @@ public abstract class Booking {
         return status == BookingStatus.RESERVED && !now.isBefore(expiresAt);
     }
 
+    // RESERVED -> CONFIRMED. Refused if the hold has run out or the booking is not RESERVED.
+    public void confirmPayment(String reference, LocalDateTime now) {
+        if (status != BookingStatus.RESERVED || isHoldOver(now)) {
+            throw new IllegalStateException("Only a booking that is still on hold can be paid");
+        }
+        if (reference == null || reference.isBlank()) {
+            throw new IllegalArgumentException("A payment needs a reference");
+        }
+        status = BookingStatus.CONFIRMED;
+        paidAt = now;
+        paymentReference = reference;
+    }
+
     // ----- other questions about the booking -----
 
     public boolean belongsTo(String customerId) {
@@ -104,6 +119,8 @@ public abstract class Booking {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getExpiresAt() { return expiresAt; }
     public BookingStatus getStatus() { return status; }
+    public LocalDateTime getPaidAt() { return paidAt; }
+    public String getPaymentReference() { return paymentReference; }
 
     @Override
     public boolean equals(Object o) {
