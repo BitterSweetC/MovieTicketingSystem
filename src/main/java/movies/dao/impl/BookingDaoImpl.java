@@ -78,6 +78,21 @@ public class BookingDaoImpl implements BookingDao {
         }
     }
 
+    // ----- checks used while booking -----
+
+    @Override
+    public int findMemberLevel(Connection conn, String customerId) {
+        String sql = "SELECT member_level FROM dbo.customer WHERE customer_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, customerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("member_level") : -1;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not read customer " + customerId, e);
+        }
+    }
+
     // ----- small JDBC helpers -----
 
     // "Now" from the program's clock, to the second like the datetime2(0) columns.

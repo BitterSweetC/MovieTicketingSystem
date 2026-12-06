@@ -4,11 +4,13 @@ import java.sql.Connection;
 import java.util.Set;
 
 /**
- * Bookings. The three read queries below were added first because the seat map,
- * parking list and admission screen need them. An active booking is
- * CONFIRMED, or RESERVED with expires_at still in the future.
+ * Bookings and their tickets. An active booking is CONFIRMED, or RESERVED with expires_at still in
+ * the future. Methods that take a Connection run inside the caller's transaction (TransactionManager);
+ * the others open their own connection.
  */
 public interface BookingDao {
+
+    // ----- what is taken (the seat map, parking list and admission screen use these too) -----
 
     // Seat ids held by an active booking of that show.
     Set<String> findTakenSeatIds(Connection conn, String showId);
@@ -18,4 +20,9 @@ public interface BookingDao {
 
     // Total admissions sold by active bookings of that show.
     int countAdmissions(Connection conn, String showId);
+
+    // ----- checks used while booking -----
+
+    // The customer's member level: 0 basic, 1 preferred, or -1 if there is no such customer.
+    int findMemberLevel(Connection conn, String customerId);
 }
