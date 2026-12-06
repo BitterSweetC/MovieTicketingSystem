@@ -1,5 +1,7 @@
 package movies.dao;
 
+import movies.entity.po.booking.Booking;
+
 import java.sql.Connection;
 import java.util.Set;
 
@@ -28,4 +30,9 @@ public interface BookingDao {
 
     // True if a booking already has that confirmation code.
     boolean isConfirmationCodeUsed(Connection conn, String confirmationCode);
+
+    // ----- writing -----
+
+    // Saves a new booking with its show(s) and its seats or parking spaces.
+    void insert(Connection conn, Booking booking);
 }

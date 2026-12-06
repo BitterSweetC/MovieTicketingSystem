@@ -3,6 +3,13 @@ package movies.dao.impl;
 import movies.dao.BookingDao;
 import movies.dao.ShowDao;
 import movies.db.ConnectionFactory;
+import movies.entity.po.Show;
+import movies.entity.po.area.ParkingSpace;
+import movies.entity.po.area.Seat;
+import movies.entity.po.booking.AdmissionBooking;
+import movies.entity.po.booking.Booking;
+import movies.entity.po.booking.ParkingBooking;
+import movies.entity.po.booking.SeatBooking;
 import movies.exception.DataAccessException;
 
 import java.sql.Connection;
@@ -106,11 +113,68 @@ public class BookingDaoImpl implements BookingDao {
         }
     }
 
+    // ----- writing -----
+
+    @Override
+    public void insert(Connection conn, Booking booking) {
+        String sql = "INSERT INTO dbo.booking (booking_id, confirmation_code, customer_id, current_status,"
+                + " admission_count, total_price, created_at, expires_at, paid_at, cancelled_at,"
+                + " payment_reference, refund_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        int admissions = 0;
+        if (booking instanceof AdmissionBooking admission) {
+            admissions = admission.getAdmissionCount();
+        }
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, booking.getBookingId());
+            ps.setString(2, booking.getConfirmationCode());
+            ps.setString(3, booking.getCustomerId());
+            ps.setString(4, booking.getStatus().name());
+            ps.setInt(5, admissions);
+            ps.setBigDecimal(6, booking.calculateTotal().getAmount());
+            ps.setTimestamp(7, toTimestamp(booking.getCreatedAt()));
+            ps.setTimestamp(8, toTimestamp(booking.getExpiresAt()));
+            ps.setTimestamp(9, toTimestamp(booking.getPaidAt()));
+            ps.setTimestamp(10, toTimestamp(booking.getCancelledAt()));
+            ps.setString(11, booking.getPaymentReference());
+            ps.setString(12, booking.getRefundReference());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not save booking " + booking.getBookingId(), e);
+        }
+        for (Show show : booking.getShows()) {
+            update(conn, "INSERT INTO dbo.booking_show (booking_id, show_id) VALUES (?, ?)",
+                    booking.getBookingId(), show.getShowId());
+        }
+        if (booking instanceof SeatBooking seats) {
+            for (Seat seat : seats.getSeats()) {
+                update(conn, "INSERT INTO dbo.booking_seat (booking_id, seat_id, unit_price) VALUES (?, ?, ?)",
+                        booking.getBookingId(), seat.getSeatId(), seats.getPriceOf(seat).getAmount());
+            }
+        } else if (booking instanceof ParkingBooking parking) {
+            for (ParkingSpace space : parking.getParkingSpaces()) {
+                update(conn, "INSERT INTO dbo.booking_parking (booking_id, space_id, unit_price) VALUES (?, ?, ?)",
+                        booking.getBookingId(), space.getSpaceId(), parking.getPriceOf(space).getAmount());
+            }
+        }
+    }
+
     // ----- small JDBC helpers -----
 
     // "Now" from the program's clock, to the second like the datetime2(0) columns.
     private Timestamp now() {
         return toTimestamp(LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS));
+    }
+
+    // Runs an INSERT or UPDATE with the given parameters and returns the number of rows changed.
+    private static int update(Connection conn, String sql, Object... params) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (int i = 0; i < params.length; i++) {
+                ps.setObject(i + 1, params[i]);
+            }
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not save booking data: " + e.getMessage(), e);
+        }
     }
 
     // The ids in one column of a query's rows.
