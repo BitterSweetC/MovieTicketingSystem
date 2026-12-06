@@ -218,6 +218,14 @@ class BookingManagerTest {
     }
 
     @Test
+    void onlyTheCustomerWhoBookedCanPayOrCancel() {
+        Show show = indoorShow();
+        BookingVO booking = reserveSeats(BASIC, show, freeSeats(show, 1));
+        assertThrows(BookingException.class, () -> manager.checkout(payment(PREFERRED, booking, "CARD")));
+        assertThrows(BookingException.class, () -> manager.cancelBooking(PREFERRED, booking.getBookingId()));
+    }
+
+    @Test
     void nobodySignedInCannotBook() {
         Show show = indoorShow();
         BookingException e = assertThrows(BookingException.class, () -> reserveSeats(null, show, freeSeats(show, 1)));
