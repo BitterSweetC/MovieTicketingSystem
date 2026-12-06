@@ -32,6 +32,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
 
 /**
  * My Bookings: every booking of the signed-in customer, newest first, with its status. A booking on
@@ -64,6 +65,7 @@ public final class MyBookingsPanel extends JPanel {
     private final JButton payNow = new JButton("Pay now");
     private final JButton cancel = new JButton("Cancel booking");
     private final JButton openTicket = new JButton("Open e-ticket");
+    private final JPanel extraButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
     private int loadRequest;
 
     public MyBookingsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -110,6 +112,7 @@ public final class MyBookingsPanel extends JPanel {
         cancel.addActionListener(e -> cancelSelected());
         style(openTicket, QUIET);
         openTicket.addActionListener(e -> openTicket());
+        extraButtons.setOpaque(false);
 
         JPanel center = new JPanel(new BorderLayout());
         center.setBackground(Theme.BACKGROUND);
@@ -152,6 +155,22 @@ public final class MyBookingsPanel extends JPanel {
                 bookingList.setSelectedIndex(0);
             }
         });
+    }
+
+    // The booking chosen on the left, or null.
+    public BookingVO getSelectedBooking() {
+        return bookingList.getSelectedValue();
+    }
+
+    // The e-ticket chosen in the details, or null.
+    public TicketVO getSelectedTicket() {
+        return ticketList.getSelectedValue();
+    }
+
+    // Adds a button under the booking details (for example "Order food" or "Request service").
+    public void addExtraButton(JButton button) {
+        extraButtons.add(button);
+        extraButtons.revalidate();
     }
 
     // ----- layout -----
@@ -230,6 +249,7 @@ public final class MyBookingsPanel extends JPanel {
         buttons.add(payNow);
         buttons.add(cancel);
         buttons.add(openTicket);
+        buttons.add(extraButtons);
         buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, buttons.getPreferredSize().height));
         details.add(buttons);
         details.add(Box.createVerticalStrut(16));
