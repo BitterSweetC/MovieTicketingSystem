@@ -3,12 +3,15 @@ package movies.entity.vo;
 import movies.entity.Money;
 import movies.entity.enums.BookingStatus;
 import movies.entity.enums.VenueType;
+import movies.entity.po.Show;
+import movies.entity.po.Ticket;
 import movies.entity.po.area.ParkingSpace;
 import movies.entity.po.area.Seat;
 import movies.entity.po.booking.AdmissionBooking;
 import movies.entity.po.booking.Booking;
 import movies.entity.po.booking.ParkingBooking;
 import movies.entity.po.booking.SeatBooking;
+import movies.entity.po.theater.Theater;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -49,6 +52,49 @@ public class BookingVO {
     private boolean payable;
     private boolean cancellable;
     private List<TicketVO> tickets;
+
+    public static BookingVO from(Booking booking, Theater theater, LocalDateTime now) {
+        Show first = booking.getFirstShow();
+        BookingVO vo = new BookingVO();
+        vo.setBookingId(booking.getBookingId());
+        vo.setConfirmationCode(booking.getConfirmationCode());
+        vo.setCustomerId(booking.getCustomerId());
+        vo.setStatus(booking.getStatus());
+        vo.setVenueType(theater.getVenueType());
+        vo.setTheaterId(theater.getTheaterId());
+        vo.setTheaterName(theater.getName());
+        vo.setTheaterAddress(theater.getAddress());
+        vo.setAreaName(first.getScreeningArea().getName());
+        vo.setMovieTitle(first.getMovie().getTitle());
+        vo.setStartTime(first.getStartTime());
+        vo.setEndTime(first.getEndTime());
+        if (booking.isDoubleFeature()) {
+            Show second = booking.getShows().get(1);
+            vo.setSecondMovieTitle(second.getMovie().getTitle());
+            vo.setSecondStartTime(second.getStartTime());
+            vo.setSecondEndTime(second.getEndTime());
+        }
+        vo.setQuantity(booking.getQuantity());
+        vo.setLocations(booking.getLocationLabels());
+        vo.setPriceLines(priceLines(booking));
+        vo.setTotalPriceText(booking.calculateTotal().toString());
+        vo.setCreatedAt(booking.getCreatedAt());
+        vo.setExpiresAt(booking.getExpiresAt());
+        vo.setPaidAt(booking.getPaidAt());
+        vo.setCancelledAt(booking.getCancelledAt());
+        vo.setRefunded(!booking.getRefundReference().isEmpty());
+        boolean onHold = booking.getStatus() == BookingStatus.RESERVED && booking.isActive(now);
+        boolean paidAndNotStarted = booking.getStatus() == BookingStatus.CONFIRMED
+                && now.isBefore(first.getStartTime());
+        vo.setPayable(onHold);
+        vo.setCancellable(onHold || paidAndNotStarted);
+        List<TicketVO> tickets = new ArrayList<>();
+        for (Ticket ticket : booking.getTickets()) {
+            tickets.add(TicketVO.from(ticket, booking, theater));
+        }
+        vo.setTickets(tickets);
+        return vo;
+    }
 
     // One line per seat or space, or one line for all the people of an outdoor booking.
     private static List<String> priceLines(Booking booking) {
