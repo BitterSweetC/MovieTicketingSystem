@@ -167,3 +167,12 @@ For a double feature:
 - A parking space is free only if it is free in both shows.
 - Outdoor places left are the smaller of the two shows' remaining capacity.
 - If either show cannot take the booking, nothing is booked. We never sell half a double feature.
+
+## Why paying twice charges once (B08)
+
+Checkout and cancel both start by locking the booking row, so they wait for each other and can never
+both succeed. If checkout finds the booking already CONFIRMED, it returns the same tickets and charges
+nothing. The Pay button is also disabled while a payment runs.
+
+A declined payment changes nothing. The booking stays RESERVED and the customer can try again until
+the hold ends.
