@@ -184,7 +184,7 @@ public class MainFrame extends JFrame implements Navigator {
             seatDialog = null;
             detailsPanel.refreshShowtimes();
         }
-        new CheckoutDialog(this, bookingSystem, booking).setVisible(true);
+        new CheckoutDialog(this, this, bookingSystem, booking).setVisible(true);
     }
 
     @Override

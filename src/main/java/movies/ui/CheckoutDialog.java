@@ -4,8 +4,10 @@ import movies.entity.dto.PaymentDTO;
 import movies.entity.enums.BookingStatus;
 import movies.entity.enums.VenueType;
 import movies.entity.vo.BookingVO;
+import movies.entity.vo.TicketVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
+import movies.ui.components.TicketCard;
 import movies.ui.components.TicketStub;
 import movies.ui.components.UiSupport;
 
@@ -36,6 +38,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * The last booking step: the order summary, a countdown of the 10-minute hold (B03), the payment
@@ -51,8 +54,10 @@ public final class CheckoutDialog extends JDialog {
     private static final Color BLUE = new Color(58, 139, 216);
     private static final Color QUIET = new Color(51, 55, 63);
     private static final Color RED = new Color(239, 143, 134);
+    private static final Color GREEN = new Color(96, 196, 132);
 
     private final transient BookingSystem bookingSystem;
+    private final transient Navigator navigator;
     private final transient BookingVO booking;
 
     private final JPanel content = new JPanel(new BorderLayout());
@@ -66,9 +71,10 @@ public final class CheckoutDialog extends JDialog {
     private boolean paid;
     private boolean busy;
 
-    public CheckoutDialog(Frame owner, BookingSystem bookingSystem, BookingVO booking) {
+    public CheckoutDialog(Frame owner, Navigator navigator, BookingSystem bookingSystem, BookingVO booking) {
         super(owner, "Checkout", true);
         this.bookingSystem = bookingSystem;
+        this.navigator = navigator;
         this.booking = booking;
         content.setBackground(Theme.BACKGROUND);
         setContentPane(content);
@@ -217,9 +223,7 @@ public final class CheckoutDialog extends JDialog {
                 updateCountdown();
                 return;
             }
-            paid = true;
-            JOptionPane.showMessageDialog(this, "Payment confirmed. " + tickets.size() + " ticket(s) issued.");
-            dispose();
+            showTickets(tickets);
         });
     }
 
@@ -265,6 +269,54 @@ public final class CheckoutDialog extends JDialog {
             }
         }
         dispose();
+    }
+
+    // ----- after paying: the e-tickets -----
+
+    private void showTickets(List<TicketVO> tickets) {
+        paid = true;
+        timer.stop();
+        countdown.setText("Paid");
+        countdown.setForeground(GREEN);
+        content.removeAll();
+
+        JPanel done = new JPanel();
+        done.setLayout(new BoxLayout(done, BoxLayout.Y_AXIS));
+        done.setBackground(Theme.BACKGROUND);
+        done.setBorder(new EmptyBorder(20, 24, 12, 24));
+        done.add(label("Payment confirmed", 22, GREEN, Font.BOLD));
+        done.add(Box.createVerticalStrut(6));
+        done.add(label("Confirmation code " + booking.getConfirmationCode() + "  ·  "
+                + tickets.size() + (tickets.size() == 1 ? " e-ticket" : " e-tickets"), 14, MUTED, Font.PLAIN));
+        done.add(Box.createVerticalStrut(16));
+        for (TicketVO ticket : tickets) {
+            done.add(new TicketCard(ticket));
+            done.add(Box.createVerticalStrut(10));
+        }
+        JScrollPane scroll = new JScrollPane(done);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(Theme.BACKGROUND);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 14));
+        bar.setBackground(Theme.BACKGROUND);
+        JButton myBookings = new JButton("Go to My Bookings");
+        style(myBookings, QUIET);
+        myBookings.addActionListener(e -> {
+            dispose();
+            navigator.showMyBookings();
+        });
+        JButton close = new JButton("Done");
+        style(close, Theme.ACCENT);
+        close.addActionListener(e -> dispose());
+        bar.add(myBookings);
+        bar.add(close);
+
+        content.add(topBar(), BorderLayout.NORTH);
+        content.add(scroll, BorderLayout.CENTER);
+        content.add(bar, BorderLayout.SOUTH);
+        content.revalidate();
+        content.repaint();
     }
 
     // ----- small helpers -----
