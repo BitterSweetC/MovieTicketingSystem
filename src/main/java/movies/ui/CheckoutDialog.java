@@ -64,6 +64,7 @@ public final class CheckoutDialog extends JDialog {
     private final JLabel countdown = label(" ", 15, WHITE, Font.BOLD);
     private final JRadioButton card = choice("Bank card (simulated)", true);
     private final JRadioButton cash = choice("Cash at the box office (simulated)", false);
+    private final JRadioButton declined = choice("Declined card (demo of a failed payment)", false);
     private final JButton pay = new JButton();
     private final JButton release = new JButton("Cancel booking");
     private final Timer timer;
@@ -162,8 +163,10 @@ public final class CheckoutDialog extends JDialog {
         ButtonGroup methods = new ButtonGroup();
         methods.add(card);
         methods.add(cash);
+        methods.add(declined);
         order.add(card);
         order.add(cash);
+        order.add(declined);
 
         JScrollPane scroll = new JScrollPane(order);
         scroll.setBorder(null);
@@ -328,6 +331,9 @@ public final class CheckoutDialog extends JDialog {
     }
 
     private String method() {
+        if (declined.isSelected()) {
+            return "DECLINE";
+        }
         return cash.isSelected() ? "CASH" : "CARD";
     }
 
