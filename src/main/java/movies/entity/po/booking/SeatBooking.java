@@ -29,6 +29,11 @@ public class SeatBooking extends Booking {
         this.seatPrices = new LinkedHashMap<>(seatPrices);
     }
 
+    @Override
+    public int getQuantity() {
+        return seatPrices.size();
+    }
+
     // The booked seats, in the order they were picked.
     public List<Seat> getSeats() {
         return new ArrayList<>(seatPrices.keySet());

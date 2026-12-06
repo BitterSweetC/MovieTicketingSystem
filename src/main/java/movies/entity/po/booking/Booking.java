@@ -55,6 +55,9 @@ public abstract class Booking {
         return tenMinutes;
     }
 
+    // What one booking of this kind holds, such as 3 seats, 2 spaces or 4 people.
+    public abstract int getQuantity();
+
     public String getBookingId() { return bookingId; }
     public String getConfirmationCode() { return confirmationCode; }
     public String getCustomerId() { return customerId; }

@@ -29,6 +29,11 @@ public class ParkingBooking extends Booking {
         this.spacePrices = new LinkedHashMap<>(spacePrices);
     }
 
+    @Override
+    public int getQuantity() {
+        return spacePrices.size();
+    }
+
     // The booked spaces, in the order they were picked.
     public List<ParkingSpace> getParkingSpaces() {
         return new ArrayList<>(spacePrices.keySet());

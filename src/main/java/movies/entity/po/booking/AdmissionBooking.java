@@ -28,6 +28,11 @@ public class AdmissionBooking extends Booking {
         this.pricePerPerson = Objects.requireNonNull(pricePerPerson, "pricePerPerson");
     }
 
+    @Override
+    public int getQuantity() {
+        return admissionCount;
+    }
+
     public int getAdmissionCount() {
         return admissionCount;
     }
