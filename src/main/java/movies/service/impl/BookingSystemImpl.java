@@ -143,7 +143,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public List<BookingVO> findBookingsByCustomerId(String customerId) {
-        throw notReady("My Bookings");
+        return bookingManager.findBookingsByCustomerId(customerId);
     }
 
     @Override

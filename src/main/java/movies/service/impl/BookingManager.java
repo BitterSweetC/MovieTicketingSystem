@@ -35,6 +35,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -210,6 +211,27 @@ public class BookingManager {
             return created;
         });
         return BookingVO.from(booking, theater, now);
+    }
+
+    // ----- My Bookings and e-tickets -----
+
+    // The customer's bookings, newest first. Holds that ran out are marked EXPIRED first.
+    public List<BookingVO> findBookingsByCustomerId(String customerId) {
+        String customer = requireCustomer(customerId);
+        LocalDateTime now = now();
+        transactions.inTransaction(conn -> bookingDao.expireOverdue(conn, now));
+        Map<String, Theater> theaters = new HashMap<>();
+        List<BookingVO> result = new ArrayList<>();
+        for (Booking booking : bookingDao.findByCustomer(customer)) {
+            Show first = booking.getFirstShow();
+            Theater theater = theaters.get(first.getScreeningArea().getAreaId());
+            if (theater == null) {
+                theater = theaterOf(first);
+                theaters.put(first.getScreeningArea().getAreaId(), theater);
+            }
+            result.add(BookingVO.from(booking, theater, now));
+        }
+        return result;
     }
 
     // ----- rules shared by the use cases -----
