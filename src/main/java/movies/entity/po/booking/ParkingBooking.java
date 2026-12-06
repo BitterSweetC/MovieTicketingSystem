@@ -5,6 +5,7 @@ import movies.entity.po.Show;
 import movies.entity.po.area.ParkingSpace;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,5 +27,15 @@ public class ParkingBooking extends Booking {
             throw new IllegalArgumentException("A parking booking needs at least one space");
         }
         this.spacePrices = new LinkedHashMap<>(spacePrices);
+    }
+
+    // The booked spaces, in the order they were picked.
+    public List<ParkingSpace> getParkingSpaces() {
+        return new ArrayList<>(spacePrices.keySet());
+    }
+
+    // The price that space was sold at.
+    public Money getPriceOf(ParkingSpace space) {
+        return spacePrices.get(space);
     }
 }
