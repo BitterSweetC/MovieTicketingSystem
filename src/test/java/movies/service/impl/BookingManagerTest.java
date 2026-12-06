@@ -11,6 +11,7 @@ import movies.dao.impl.TheaterDaoImpl;
 import movies.db.ConnectionFactory;
 import movies.db.TransactionManager;
 import movies.entity.Money;
+import movies.entity.dto.AdmissionReservationDTO;
 import movies.entity.dto.ParkingReservationDTO;
 import movies.entity.dto.PaymentDTO;
 import movies.entity.dto.SeatReservationDTO;
@@ -19,6 +20,7 @@ import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
 import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.IndoorAuditorium;
+import movies.entity.po.area.OutdoorScreeningArea;
 import movies.entity.po.area.ParkingSpace;
 import movies.entity.po.area.Seat;
 import movies.entity.po.theater.IndoorTheater;
@@ -239,6 +241,22 @@ class BookingManagerTest {
         assertNull(tickets.get(0).getSeatCategory());
     }
 
+    @Test
+    void anOutdoorBookingSellsPlacesUpToTheSmallerRemainingCapacity() {
+        Show show = firstOfPair("OUTDOOR");
+        OutdoorScreeningArea field = (OutdoorScreeningArea) show.getScreeningArea();
+        int left = remainingPlaces(show, field);
+
+        BookingVO booking = remember(manager.reserveAdmission(admission(BASIC, show, 3)));
+        assertEquals(show.getBasePrice().times(3).toString(), booking.getTotalPriceText());
+        assertEquals(left - 3, remainingPlaces(show, field));
+
+        BookingException e = assertThrows(BookingException.class,
+                () -> manager.reserveAdmission(admission(BASIC, show, left)));
+        assertTrue(e.getMessage().contains("left") || e.getMessage().contains("sold out"), e.getMessage());
+        assertEquals(3, manager.checkout(payment(BASIC, booking, "CARD")).size());
+    }
+
     // ----- sales windows -----
 
     @Test
@@ -287,6 +305,14 @@ class BookingManagerTest {
             ids.add(seat.getSeatId());
         }
         request.setSeatIds(ids);
+        return request;
+    }
+
+    private static AdmissionReservationDTO admission(String customerId, Show show, int people) {
+        AdmissionReservationDTO request = new AdmissionReservationDTO();
+        request.setCustomerId(customerId);
+        request.setShowId(show.getShowId());
+        request.setAdmissionCount(people);
         return request;
     }
 
@@ -377,6 +403,18 @@ class BookingManagerTest {
                 taken.addAll(bookingDao.findTakenSpaceIds(conn, show.getShowId()));
             }
             return taken;
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static int remainingPlaces(Show show, OutdoorScreeningArea field) {
+        try (Connection conn = connections.getConnection()) {
+            int left = field.getAdmissionCapacity();
+            for (Show part : showDao.findPair(show.getPairId())) {
+                left = Math.min(left, field.getAdmissionCapacity() - bookingDao.countAdmissions(conn, part.getShowId()));
+            }
+            return left;
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }
