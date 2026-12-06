@@ -48,4 +48,19 @@ public class Ticket {
     public ParkingSpace getParkingSpace() { return parkingSpace; }
 
     public LocalDateTime getIssuedAt() { return issuedAt; }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Ticket other && ticketId.equals(other.ticketId);
+    }
+
+    @Override
+    public int hashCode() {
+        return ticketId.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return ticketId + " " + getLocationLabel();
+    }
 }
