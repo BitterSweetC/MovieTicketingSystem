@@ -149,3 +149,21 @@ A declined payment leaves the booking RESERVED, so the customer can try again un
   starts, even if the customer came from the second movie.
 - **Early booking (B09).** Some shows open early for Preferred members: for the first 24 hours on sale,
   only members can reserve them.
+
+## How no double booking works (R16)
+
+Reserving runs in one transaction:
+1. Lock the show row(s) with `UPDLOCK`. For a double feature, both shows are locked, lower id first, so
+   two bookings can never deadlock.
+2. Read what is already taken for the show.
+3. If any chosen seat or space is taken, stop with "Sorry, seat A5 was just taken".
+4. Otherwise insert the booking and commit.
+
+A second customer who asks for the same seat at the same moment waits at step 1. When the first one
+commits, the second reads the seat as taken. A test starts two threads on the same seat at the same
+time and checks that exactly one gets it.
+
+For a double feature:
+- A parking space is free only if it is free in both shows.
+- Outdoor places left are the smaller of the two shows' remaining capacity.
+- If either show cannot take the booking, nothing is booked. We never sell half a double feature.
