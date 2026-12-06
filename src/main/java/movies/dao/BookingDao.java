@@ -58,4 +58,7 @@ public interface BookingDao {
 
     // A customer's bookings, newest first.
     List<Booking> findByCustomer(String customerId);
+
+    // The booking a ticket belongs to.
+    Optional<Booking> findByTicketId(String ticketId);
 }

@@ -230,6 +230,21 @@ public class BookingDaoImpl implements BookingDao {
         }
     }
 
+    @Override
+    public Optional<Booking> findByTicketId(String ticketId) {
+        String sql = "SELECT " + COLUMNS + " FROM dbo.booking b"
+                + " JOIN dbo.ticket t ON t.booking_id = b.booking_id WHERE t.ticket_id = ?";
+        try (Connection conn = connections.getConnection()) {
+            List<Row> rows = readRows(conn, sql, ticketId);
+            if (rows.isEmpty()) {
+                return Optional.empty();
+            }
+            return Optional.of(load(conn, rows.get(0), new HashMap<>()));
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not read ticket " + ticketId, e);
+        }
+    }
+
     // ----- turning rows into a Booking -----
 
     // One row of the booking table, kept until its result set is closed.
