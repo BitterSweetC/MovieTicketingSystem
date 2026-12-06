@@ -3,9 +3,12 @@ package movies.dao.impl;
 import movies.dao.BookingDao;
 import movies.dao.ShowDao;
 import movies.db.ConnectionFactory;
+import movies.entity.Money;
 import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
 import movies.entity.po.Ticket;
+import movies.entity.po.area.DriveInScreeningArea;
+import movies.entity.po.area.IndoorAuditorium;
 import movies.entity.po.area.ParkingSpace;
 import movies.entity.po.area.Seat;
 import movies.entity.po.booking.AdmissionBooking;
@@ -24,8 +27,11 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static movies.dao.impl.JdbcSupport.getDateTime;
@@ -234,6 +240,38 @@ public class BookingDaoImpl implements BookingDao {
         return rows;
     }
 
+    // The booked seats with their prices, in screen order (front row first).
+    private Map<Seat, Money> seatPrices(Connection conn, String bookingId, IndoorAuditorium room) {
+        Map<String, BigDecimal> prices = pricesById(conn,
+                "SELECT seat_id AS id, unit_price FROM dbo.booking_seat WHERE booking_id = ?", bookingId);
+        Map<Seat, Money> result = new LinkedHashMap<>();
+        for (Seat seat : room.getSeats()) {
+            if (prices.containsKey(seat.getSeatId())) {
+                result.put(seat, Money.of(prices.get(seat.getSeatId())));
+            }
+        }
+        if (result.size() != prices.size()) {
+            throw new DataAccessException("A seat of booking " + bookingId + " is not in " + room.getName());
+        }
+        return result;
+    }
+
+    // The booked parking spaces with their prices, in label order.
+    private Map<ParkingSpace, Money> spacePrices(Connection conn, String bookingId, DriveInScreeningArea lot) {
+        Map<String, BigDecimal> prices = pricesById(conn,
+                "SELECT space_id AS id, unit_price FROM dbo.booking_parking WHERE booking_id = ?", bookingId);
+        Map<ParkingSpace, Money> result = new LinkedHashMap<>();
+        for (ParkingSpace space : lot.getParkingSpaces()) {
+            if (prices.containsKey(space.getSpaceId())) {
+                result.put(space, Money.of(prices.get(space.getSpaceId())));
+            }
+        }
+        if (result.size() != prices.size()) {
+            throw new DataAccessException("A parking space of booking " + bookingId + " is not in " + lot.getName());
+        }
+        return result;
+    }
+
     // ----- small JDBC helpers -----
 
     // "Now" from the program's clock, to the second like the datetime2(0) columns.
@@ -274,5 +312,21 @@ public class BookingDaoImpl implements BookingDao {
             throw new DataAccessException("Could not read booking data: " + e.getMessage(), e);
         }
         return values;
+    }
+
+    // id -> unit price, from a query that returns the columns "id" and "unit_price".
+    private static Map<String, BigDecimal> pricesById(Connection conn, String sql, String bookingId) {
+        Map<String, BigDecimal> prices = new HashMap<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, bookingId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    prices.put(rs.getString("id"), rs.getBigDecimal("unit_price"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not read the prices of booking " + bookingId, e);
+        }
+        return prices;
     }
 }
