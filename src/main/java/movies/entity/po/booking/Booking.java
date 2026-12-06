@@ -150,6 +150,23 @@ public abstract class Booking {
         return getTickets();
     }
 
+    /**
+     * Puts back what was saved in the database. Only BookingDao calls this when it reads a
+     * booking back; the rules above are used for every change.
+     */
+    public void restoreSavedState(BookingStatus status, LocalDateTime paidAt, LocalDateTime cancelledAt,
+                                  String paymentReference, String refundReference, List<Ticket> tickets) {
+        this.status = Objects.requireNonNull(status, "status");
+        this.paidAt = paidAt;
+        this.cancelledAt = cancelledAt;
+        this.paymentReference = paymentReference == null ? "" : paymentReference;
+        this.refundReference = refundReference == null ? "" : refundReference;
+        this.tickets.clear();
+        if (tickets != null) {
+            this.tickets.addAll(tickets);
+        }
+    }
+
     // ----- other questions about the booking -----
 
     public boolean belongsTo(String customerId) {
