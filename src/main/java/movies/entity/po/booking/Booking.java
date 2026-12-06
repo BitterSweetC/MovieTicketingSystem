@@ -165,6 +165,16 @@ public abstract class Booking {
         return shows.get(0);
     }
 
+    // The ticket with that id, or null if it is not one of this booking's tickets.
+    public Ticket findTicket(String ticketId) {
+        for (Ticket ticket : tickets) {
+            if (ticket.getTicketId().equals(ticketId)) {
+                return ticket;
+            }
+        }
+        return null;
+    }
+
     public String getBookingId() { return bookingId; }
     public String getConfirmationCode() { return confirmationCode; }
     public String getCustomerId() { return customerId; }

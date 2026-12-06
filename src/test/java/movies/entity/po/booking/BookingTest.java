@@ -23,6 +23,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -145,6 +146,21 @@ class BookingTest {
     void ticketsAreIssuedOnlyAfterPayment() {
         SeatBooking booking = seatBooking();
         assertThrows(IllegalStateException.class, () -> booking.issueTickets(NOW));
+    }
+
+    @Test
+    void aSeatBookingGetsOneTicketPerSeatAndOnlyOnce() {
+        SeatBooking booking = seatBooking();
+        booking.confirmPayment("PAY-1", NOW.plusMinutes(1));
+        List<Ticket> first = booking.issueTickets(NOW.plusMinutes(1));
+        List<Ticket> again = booking.issueTickets(NOW.plusMinutes(2));
+        assertEquals(2, first.size());
+        assertEquals(first, again);
+        assertEquals(a1, first.get(0).getSeat());
+        assertEquals("C4", first.get(1).getLocationLabel());
+        assertTrue(first.get(0).getTicketId().startsWith("TK-"));
+        assertNotNull(booking.findTicket(first.get(1).getTicketId()));
+        assertNull(booking.findTicket("TK-unknown"));
     }
 
     @Test
