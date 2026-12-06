@@ -97,6 +97,15 @@ public abstract class Booking {
         paymentReference = reference;
     }
 
+    // RESERVED and past expiresAt -> EXPIRED. Returns true if the status changed.
+    public boolean expire(LocalDateTime now) {
+        if (!isHoldOver(now)) {
+            return false;
+        }
+        status = BookingStatus.EXPIRED;
+        return true;
+    }
+
     // ----- other questions about the booking -----
 
     public boolean belongsTo(String customerId) {

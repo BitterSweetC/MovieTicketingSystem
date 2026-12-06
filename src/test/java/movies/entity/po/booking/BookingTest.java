@@ -108,6 +108,15 @@ class BookingTest {
         assertEquals(BookingStatus.RESERVED, booking.getStatus());
     }
 
+    @Test
+    void expireOnlyChangesAnUnpaidBookingWhoseHoldRanOut() {
+        SeatBooking booking = seatBooking();
+        assertFalse(booking.expire(NOW.plusMinutes(5)));
+        assertTrue(booking.expire(NOW.plusMinutes(11)));
+        assertEquals(BookingStatus.EXPIRED, booking.getStatus());
+        assertFalse(booking.isActive(NOW.plusMinutes(11)));
+    }
+
     // ----- refused bookings -----
 
     @Test
