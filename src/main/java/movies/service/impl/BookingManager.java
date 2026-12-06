@@ -4,8 +4,11 @@ import movies.dao.BookingDao;
 import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
 import movies.db.TransactionManager;
+import movies.exception.DataAccessException;
 import movies.service.PaymentService;
 
+import java.security.SecureRandom;
+import java.sql.Connection;
 import java.time.Clock;
 import java.util.Objects;
 
@@ -19,12 +22,18 @@ import java.util.Objects;
  */
 public class BookingManager {
 
+    // Letters and digits for confirmation codes, without look-alikes such as 0/O and 1/I.
+    private static final String CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final int CODE_LENGTH = 8;
+    private static final int CODE_TRIES = 20;
+
     private final ShowDao showDao;
     private final TheaterDao theaterDao;
     private final BookingDao bookingDao;
     private final TransactionManager transactions;
     private final PaymentService payments;
     private final Clock clock;
+    private final SecureRandom random = new SecureRandom();
 
     public BookingManager(ShowDao showDao, TheaterDao theaterDao, BookingDao bookingDao,
                           TransactionManager transactions, PaymentService payments, Clock clock) {
@@ -34,5 +43,19 @@ public class BookingManager {
         this.transactions = Objects.requireNonNull(transactions, "transactions");
         this.payments = Objects.requireNonNull(payments, "payments");
         this.clock = Objects.requireNonNull(clock, "clock");
+    }
+
+    // A confirmation code that no other booking has yet.
+    private String newConfirmationCode(Connection conn) {
+        for (int i = 0; i < CODE_TRIES; i++) {
+            StringBuilder code = new StringBuilder();
+            for (int j = 0; j < CODE_LENGTH; j++) {
+                code.append(CODE_LETTERS.charAt(random.nextInt(CODE_LETTERS.length())));
+            }
+            if (!bookingDao.isConfirmationCodeUsed(conn, code.toString())) {
+                return code.toString();
+            }
+        }
+        throw new DataAccessException("Could not find a free confirmation code.");
     }
 }
