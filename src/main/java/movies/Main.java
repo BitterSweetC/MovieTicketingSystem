@@ -48,7 +48,7 @@ public final class Main {
         MovieDao movieDao = new MovieDaoImpl(connections);
         TheaterDao theaterDao = new TheaterDaoImpl(connections);
         ShowDao showDao = new ShowDaoImpl(connections, movieDao, theaterDao);
-        BookingDao bookingDao = new BookingDaoImpl();
+        BookingDao bookingDao = new BookingDaoImpl(connections, showDao, clock);
 
         MovieCatalog movieCatalog = new MovieCatalog(movieDao, theaterDao, showDao, bookingDao, connections, clock);
         BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog);
