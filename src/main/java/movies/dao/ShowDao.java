@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-// Reads shows (with their movie and screening area) and locks them while a booking is saved.
+// Reads shows and locks them while a booking is saved.
 public interface ShowDao {
 
     Optional<Show> findById(String showId);

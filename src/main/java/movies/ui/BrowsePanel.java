@@ -1,8 +1,10 @@
 package movies.ui;
 
+import movies.ui.components.Theme;
 import movies.entity.vo.CinemaProgram;
 import movies.entity.vo.MovieVO;
 import movies.service.BookingSystem;
+import movies.ui.components.PosterBackdrop;
 import movies.ui.components.UiSupport;
 
 import javax.swing.*;
@@ -21,11 +23,15 @@ import java.util.function.Function;
 
 /** A theater's program and upcoming releases, grouped into poster shelves. */
 public class BrowsePanel extends JPanel {
-    private static final Color CANVAS = new Color(23, 24, 28);
+    private static final Color CANVAS = Theme.BACKGROUND;
     private static final Color SECONDARY = new Color(189, 192, 201);
-    private static final Color TOOLBAR = new Color(16, 17, 20);
+    private static final Color TOOLBAR = Theme.TOOLBAR;
     private static final Color TOOLBAR_TEXT = new Color(247, 248, 250);
-    private static final Color ACCENT = new Color(62, 146, 220);
+    private static final Color ACCENT = Theme.ACCENT;
+    private static final int POSTER_WIDTH = 180;
+    private static final int POSTER_HEIGHT = 256;
+    private static final int CARD_WIDTH = POSTER_WIDTH + 8;
+    private static final int CARD_HEIGHT = POSTER_HEIGHT + 80;
     private final BookingSystem service;
     private final Navigator navigator;
     private final JButton cityButton = menuButton("City");
@@ -116,16 +122,17 @@ public class BrowsePanel extends JPanel {
         selectors.add(navOption("THEATER", theaterButton));
         selectors.add(navOption("GENRE", genreButton));
         selectors.add(navOption("SORT", sortButton));
-        JButton clear = new JButton("Clear");
-        clear.setForeground(new Color(181, 187, 197));
-        clear.setFont(clear.getFont().deriveFont(Font.PLAIN, 13f));
-        clear.setContentAreaFilled(false);
-        clear.setBorder(new EmptyBorder(12, 8, 8, 0));
-        clear.setFocusPainted(false);
+        JButton reset = new JButton("Reset");
+        reset.setForeground(new Color(181, 187, 197));
+        reset.setFont(reset.getFont().deriveFont(Font.PLAIN, 13f));
+        reset.setContentAreaFilled(false);
+        reset.setBorder(new EmptyBorder(12, 8, 8, 0));
+        reset.setFocusPainted(false);
+        reset.setToolTipText("Reset city, theater, genre, sort, and search");
         JPanel navRow = new JPanel(new BorderLayout());
         navRow.setOpaque(false);
         navRow.add(selectors, BorderLayout.WEST);
-        navRow.add(clear, BorderLayout.EAST);
+        navRow.add(reset, BorderLayout.EAST);
         header.add(navRow, BorderLayout.SOUTH);
         add(header, BorderLayout.NORTH);
         shelves.setLayout(new BoxLayout(shelves, BoxLayout.Y_AXIS));
@@ -168,14 +175,36 @@ public class BrowsePanel extends JPanel {
                 }));
         query.addActionListener(e -> render());
         search.addActionListener(e -> render());
-        clear.addActionListener(e -> {
-            query.setText("");
-            selectedGenre = "All genres";
-            selectedSort = "Most popular";
-            genreButton.setText(selectedGenre + "  ▾");
-            sortButton.setText(selectedSort + "  ▾");
+        reset.addActionListener(e -> resetFilters());
+    }
+
+    private void resetFilters() {
+        query.setText("");
+        selectedGenre = "All genres";
+        selectedSort = "Most popular";
+        genreButton.setText(selectedGenre + "  ▾");
+        sortButton.setText(selectedSort + "  ▾");
+
+        if (cities.isEmpty()) {
+            selectedCity = null;
+            selectedTheater = null;
+            cityButton.setText("City  ▾");
+            theaterButton.setText("Theater  ▾");
+            refresh();
+            return;
+        }
+        String defaultCity = cities.contains("Los Angeles") ? "Los Angeles" : cities.get(0);
+        boolean cityChanged = !defaultCity.equals(selectedCity);
+        selectedCity = defaultCity;
+        cityButton.setText(defaultCity + "  ▾");
+        selectedTheater = null;
+        if (cityChanged || program == null) {
+            loadProgram();
+        } else {
+            selectedTheater = program.getTheaters().stream().findFirst().orElse(null);
+            theaterButton.setText(selectedTheater == null ? "Theater  ▾" : selectedTheater.getName() + "  ▾");
             render();
-        });
+        }
     }
 
     private static JButton menuButton(String text) {
@@ -197,7 +226,7 @@ public class BrowsePanel extends JPanel {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g.setColor(ACCENT);
                 g.fillOval(0, 0, getWidth() - 1, getHeight() - 1);
-                g.setColor(Color.WHITE);
+                g.setColor(Theme.ON_ACCENT);
                 g.setStroke(new BasicStroke(2));
                 int x = getWidth() / 2 - 6;
                 int y = getHeight() / 2 - 6;
@@ -330,8 +359,15 @@ public class BrowsePanel extends JPanel {
             return;
         }
         shelves.removeAll();
-        addShelf("Movies in Theaters", venue.getMovies().stream()
-                .filter(m -> !m.getReleaseDate().isAfter(program.getToday())).toList(), venue, false);
+        List<MovieVO> nowPlaying = venue.getMovies().stream()
+                .filter(m -> !m.getReleaseDate().isAfter(program.getToday())).toList();
+        // The banner is for browsing; while the customer searches or filters, the results come first.
+        boolean browsing = query.getText().isBlank() && "All genres".equals(selectedGenre);
+        if (browsing && !nowPlaying.isEmpty()) {
+            MovieVO featured = nowPlaying.stream().max(Comparator.comparingInt(MovieVO::getViewCount)).orElseThrow();
+            shelves.add(hero(featured, venue));
+        }
+        addShelf("Movies in Theaters", nowPlaying, venue, false);
         addShelf("Coming Soon to Theaters", program.getUpcoming(), venue, true);
         shelves.revalidate();
         shelves.repaint();
@@ -426,30 +462,131 @@ public class BrowsePanel extends JPanel {
         JButton button = new JButton();
         button.setLayout(new BorderLayout(0, 5));
         button.setContentAreaFilled(false);
-        button.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        button.setPreferredSize(new Dimension(152, 262));
+        button.setPreferredSize(new Dimension(CARD_WIDTH, CARD_HEIGHT));
         button.setToolTipText(movie.getTitle());
         button.getAccessibleContext().setAccessibleName(movie.getTitle());
-        button.add(MovieDetailsPanel.poster(movie, 144, 205), BorderLayout.NORTH);
-        JLabel name = label(movie.getTitle(), 14);
-        button.add(name);
+        JLabel poster = MovieDetailsPanel.poster(movie, POSTER_WIDTH, POSTER_HEIGHT);
+        button.add(poster, BorderLayout.NORTH);
+        liftOnHover(button, poster);
+        // HTML with a fixed width lets a long title wrap onto a second line instead of ending in "…".
+        JLabel name = label("<html><body style='width: " + (POSTER_WIDTH - 10) + "px'>"
+                + escape(movie.getTitle()) + "</body></html>", 14);
         String detail = upcoming ? "Opens " + UiSupport.DATE.format(movie.getReleaseDate())
                 : movie.getAgeRating() + "  ·  " + movie.getDurationMinutes() + " min";
         JLabel meta = label(detail, 12);
         meta.setForeground(SECONDARY);
-        button.add(meta, BorderLayout.SOUTH);
-        button.addActionListener(e -> {
-            if (opening) return;
-            opening = true;
-            String selected = selectedCity;
-            List<LocalDate> dates = venue.getDates().getOrDefault(movie.getMovieId(), List.of());
-            MovieUiWork.run(this, () -> service.viewMovieDetails(movie.getMovieId()), result -> {
-                opening = false;
-                if (result != null && venue == selectedTheater)
-                    navigator.showMovieDetails(result, selected, dates, venue.getId());
-            });
-        });
+        // Stacked from the top, so the rating sits right under a one-line title as well as a two-line one.
+        JPanel info = new JPanel();
+        info.setOpaque(false);
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        info.add(name);
+        info.add(Box.createVerticalStrut(4));
+        info.add(meta);
+        button.add(info, BorderLayout.CENTER);
+        button.addActionListener(e -> openMovie(movie, venue));
         return button;
+    }
+
+    // On hover the card rises a few pixels and its poster gets a blue frame.
+    private static void liftOnHover(JButton card, JLabel poster) {
+        EmptyBorder resting = new EmptyBorder(4, 4, 4, 4);
+        EmptyBorder lifted = new EmptyBorder(0, 4, 8, 4);
+        card.setBorder(resting);
+        card.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                card.setBorder(lifted);
+                poster.setBorder(BorderFactory.createLineBorder(ACCENT, 2));
+                card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            }
+
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                card.setBorder(resting);
+                poster.setBorder(null);
+            }
+        });
+    }
+
+    private void openMovie(MovieVO movie, CinemaProgram.Venue venue) {
+        if (opening) return;
+        opening = true;
+        String selected = selectedCity;
+        List<LocalDate> dates = venue.getDates().getOrDefault(movie.getMovieId(), List.of());
+        MovieUiWork.run(this, () -> service.viewMovieDetails(movie.getMovieId()), result -> {
+            opening = false;
+            if (result != null && venue == selectedTheater)
+                navigator.showMovieDetails(result, selected, dates, venue.getId());
+        });
+    }
+
+    // The most-viewed movie at this theater, large, over its own blurred poster.
+    private JPanel hero(MovieVO movie, CinemaProgram.Venue venue) {
+        PosterBackdrop backdrop = new PosterBackdrop(Theme.SURFACE);
+        backdrop.setPosterFile(movie.getPosterFile());
+        JPanel hero = new JPanel(new BorderLayout(28, 0)) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                backdrop.paint(graphics, getWidth(), getHeight());
+            }
+        };
+        hero.setBorder(new EmptyBorder(24, 28, 24, 28));
+        hero.setAlignmentX(LEFT_ALIGNMENT);
+        hero.add(MovieDetailsPanel.poster(movie, 168, 240), BorderLayout.WEST);
+
+        JPanel text = new JPanel();
+        text.setOpaque(false);
+        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+        JLabel eyebrow = label("MOST POPULAR AT " + venue.getName().toUpperCase(Locale.ROOT), 12);
+        eyebrow.setForeground(ACCENT);
+        eyebrow.setFont(eyebrow.getFont().deriveFont(Font.BOLD));
+        JLabel title = label(movie.getTitle(), 34);
+        String genres = String.join(", ", movie.getGenres());
+        JLabel meta = label(movie.getAgeRating() + "  ·  " + movie.getDurationMinutes() + " min  ·  " + genres, 13);
+        meta.setForeground(SECONDARY);
+        // A fixed-width HTML body makes the JLabel wrap the description instead of cutting it off.
+        JLabel about = label("<html><body style='width: 460px'>" + escape(movie.getDescription()) + "</body></html>", 13);
+        about.setForeground(SECONDARY);
+        JButton tickets = new JButton("Get tickets  →");
+        tickets.setFont(tickets.getFont().deriveFont(Font.BOLD, 15f));
+        tickets.setForeground(Theme.ON_ACCENT);
+        tickets.setBackground(ACCENT);
+        tickets.setOpaque(true);
+        tickets.setBorderPainted(false);
+        tickets.setFocusPainted(false);
+        tickets.setBorder(new EmptyBorder(11, 22, 11, 22));
+        tickets.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        tickets.addActionListener(e -> openMovie(movie, venue));
+
+        for (JComponent part : List.of(eyebrow, title, meta, about, tickets)) {
+            part.setAlignmentX(LEFT_ALIGNMENT);
+        }
+        text.add(Box.createVerticalGlue());
+        text.add(eyebrow);
+        text.add(Box.createVerticalStrut(8));
+        text.add(title);
+        text.add(Box.createVerticalStrut(8));
+        text.add(meta);
+        text.add(Box.createVerticalStrut(14));
+        text.add(about);
+        text.add(Box.createVerticalStrut(20));
+        text.add(tickets);
+        text.add(Box.createVerticalGlue());
+        hero.add(text, BorderLayout.CENTER);
+        hero.setMaximumSize(new Dimension(Integer.MAX_VALUE, hero.getPreferredSize().height));
+
+        JPanel spaced = new JPanel(new BorderLayout());
+        spaced.setOpaque(false);
+        spaced.setBorder(new EmptyBorder(12, 4, 10, 4));
+        spaced.setAlignmentX(LEFT_ALIGNMENT);
+        spaced.add(hero);
+        spaced.setMaximumSize(new Dimension(Integer.MAX_VALUE, spaced.getPreferredSize().height));
+        return spaced;
+    }
+
+    private static String escape(String text) {
+        if (text == null) return "";
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private static JLabel label(String text, int size) {

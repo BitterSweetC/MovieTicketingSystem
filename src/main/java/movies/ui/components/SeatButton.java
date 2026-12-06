@@ -5,6 +5,7 @@ import movies.entity.enums.SeatCategory;
 import movies.entity.vo.SeatVO;
 
 import javax.swing.JToggleButton;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -17,11 +18,12 @@ import java.awt.RenderingHints;
 /** A numbered seat; color shows its tier, with symbols for accessibility and occupancy. */
 public class SeatButton extends JToggleButton {
     private static final long serialVersionUID = 1L;
-    public static final Dimension SIZE = new Dimension(33, 31);
+    public static final Dimension SIZE = new Dimension(28, 27);
     private static final Color BASIC = new Color(60, 141, 216);
     private static final Color ENHANCED = new Color(43, 154, 148);
     private static final Color LUXURY = new Color(157, 112, 195);
-    private static final Color SELECTED = new Color(229, 111, 35);
+    // A deeper blue than Basic seats, with a white ring, so selection remains obvious.
+    private static final Color SELECTED = new Color(21, 64, 116);
     private static final Color TAKEN = new Color(60, 63, 70);
 
     private final transient SeatVO seat;
@@ -66,6 +68,7 @@ public class SeatButton extends JToggleButton {
         g.fillRoundRect(1, 1, getWidth() - 2, getHeight() - 3, 7, 7);
         if (isSelected() || hasFocus()) {
             g.setColor(Color.WHITE);
+            if (isSelected()) g.setStroke(new BasicStroke(2f));
             g.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 4, 7, 7);
         }
         String text = !seat.isFree() ? "×" : switch (seat.getAccessibilityType()) {
@@ -73,7 +76,13 @@ public class SeatButton extends JToggleButton {
             case COMPANION -> "C";
             case NONE -> Integer.toString(seat.getNumber());
         };
-        g.setColor(seat.isFree() ? Color.WHITE : new Color(186, 190, 198));
+        Color textColor = Color.WHITE;
+        if (!seat.isFree()) {
+            textColor = new Color(186, 190, 198);
+        } else if (isSelected()) {
+            textColor = Theme.ON_ACCENT;
+        }
+        g.setColor(textColor);
         g.setFont(getFont().deriveFont(Font.BOLD, 11f));
         FontMetrics metrics = g.getFontMetrics();
         g.drawString(text, (getWidth() - metrics.stringWidth(text)) / 2,

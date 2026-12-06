@@ -1,5 +1,6 @@
 package movies.entity.po.theater;
 
+import movies.entity.enums.VenueType;
 import movies.entity.po.area.OutdoorScreeningArea;
 import movies.entity.po.area.ScreeningArea;
 
@@ -21,12 +22,7 @@ public class OutdoorTheater extends Theater {
     }
 
     @Override
-    public String getVenueType() {
-        return OUTDOOR;
-    }
-
-    @Override
-    public String getVenueLabel() {
-        return "Outdoor";
+    public VenueType getVenueType() {
+        return VenueType.OUTDOOR;
     }
 }

@@ -66,7 +66,7 @@ public class Movie {
         return releasedOnOrAfter == null || !releaseDate.isBefore(releasedOnOrAfter);
     }
 
-    // True if the movie is in its run on that date (releaseDate to endDate, both included).
+    // True if the movie is in its run on that date
     public boolean isAvailableOnDate(LocalDate date) {
         return !date.isBefore(releaseDate) && !date.isAfter(endDate);
     }

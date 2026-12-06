@@ -1,26 +1,30 @@
 package movies.entity.vo;
 
+import movies.entity.enums.VenueType;
+
 import java.time.LocalDateTime;
 
 /**
  * One choice on the showtimes screen: a single show, or a double feature (both movies).
  * showId is the show to pass to the selection screens (the first show of a pair).
- * venueType is INDOOR, OUTDOOR or DRIVE_IN and picks the selection screen.
+ * venueType picks the selection screen: seats, admissions or parking.
  * priceText is a plain amount such as "12.00": the base price, or the pair's price.
  * sellable is false when sales have closed or the double feature has no valid partner; note says why.
  */
 public class ShowtimeVO {
 
     private String showId;
-    private String venueType;
+    private VenueType venueType;
     private String theaterName;
     private String areaName;
     private String formatLabel;
     private String movieTitle;
+    private String posterFile;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String secondShowId;
     private String secondMovieTitle;
+    private String secondPosterFile;
     private LocalDateTime secondStartTime;
     private LocalDateTime secondEndTime;
     private String priceText;
@@ -32,8 +36,8 @@ public class ShowtimeVO {
     public String getShowId() { return showId; }
     public void setShowId(String showId) { this.showId = showId; }
 
-    public String getVenueType() { return venueType; }
-    public void setVenueType(String venueType) { this.venueType = venueType; }
+    public VenueType getVenueType() { return venueType; }
+    public void setVenueType(VenueType venueType) { this.venueType = venueType; }
 
     public String getTheaterName() { return theaterName; }
     public void setTheaterName(String theaterName) { this.theaterName = theaterName; }
@@ -47,6 +51,9 @@ public class ShowtimeVO {
     public String getMovieTitle() { return movieTitle; }
     public void setMovieTitle(String movieTitle) { this.movieTitle = movieTitle; }
 
+    public String getPosterFile() { return posterFile; }
+    public void setPosterFile(String posterFile) { this.posterFile = posterFile; }
+
     public LocalDateTime getStartTime() { return startTime; }
     public void setStartTime(LocalDateTime startTime) { this.startTime = startTime; }
 
@@ -58,6 +65,9 @@ public class ShowtimeVO {
 
     public String getSecondMovieTitle() { return secondMovieTitle; }
     public void setSecondMovieTitle(String secondMovieTitle) { this.secondMovieTitle = secondMovieTitle; }
+
+    public String getSecondPosterFile() { return secondPosterFile; }
+    public void setSecondPosterFile(String secondPosterFile) { this.secondPosterFile = secondPosterFile; }
 
     public LocalDateTime getSecondStartTime() { return secondStartTime; }
     public void setSecondStartTime(LocalDateTime secondStartTime) { this.secondStartTime = secondStartTime; }

@@ -155,9 +155,9 @@ public class ShowtimesPanel extends JPanel {
     }
 
     private static String times(ShowtimeVO s) {
-        String first = UiSupport.time(s.getStartTime()) + "-" + UiSupport.time(s.getEndTime());
+        String first = UiSupport.time(s.getStartTime()) + " – " + UiSupport.time(s.getEndTime());
         return s.isDoubleFeature()
-                ? first + ", " + UiSupport.time(s.getSecondStartTime()) + "-" + UiSupport.time(s.getSecondEndTime())
+                ? first + ", " + UiSupport.time(s.getSecondStartTime()) + " – " + UiSupport.time(s.getSecondEndTime())
                 : first;
     }
 

@@ -54,7 +54,7 @@ public class MovieCatalog {
 
     // Members may book an early-booking show this long before everyone else.
     static final int EARLY_BOOKING_HOURS = 24;
-    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE MMM d, HH:mm", Locale.ENGLISH);
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE MMM d, h:mm a", Locale.ENGLISH);
 
     private final MovieDao movieDao;
     private final TheaterDao theaterDao;
@@ -390,11 +390,13 @@ public class MovieCatalog {
         vo.setAreaName(area.getName());
         vo.setFormatLabel(format);
         vo.setMovieTitle(first.getMovie().getTitle());
+        vo.setPosterFile(first.getMovie().getPosterFile());
         vo.setStartTime(first.getStartTime());
         vo.setEndTime(first.getEndTime());
         if (second != null) {
             vo.setSecondShowId(second.getShowId());
             vo.setSecondMovieTitle(second.getMovie().getTitle());
+            vo.setSecondPosterFile(second.getMovie().getPosterFile());
             vo.setSecondStartTime(second.getStartTime());
             vo.setSecondEndTime(second.getEndTime());
         }

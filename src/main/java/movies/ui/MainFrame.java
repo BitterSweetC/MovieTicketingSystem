@@ -1,5 +1,6 @@
 package movies.ui;
 
+import movies.entity.enums.VenueType;
 import movies.entity.vo.BookingVO;
 import movies.entity.vo.MovieVO;
 import movies.entity.vo.ShowtimeVO;
@@ -126,7 +127,7 @@ public class MainFrame extends JFrame implements Navigator {
     @Override
     public void showSelectionFromMovieDetails(ShowtimeVO showtime) {
         selectionFromMovieDetails = true;
-        if (!"INDOOR".equals(showtime.getVenueType())) {
+        if (showtime.getVenueType() != VenueType.INDOOR) {
             showSelection(showtime);
             return;
         }
@@ -143,18 +144,29 @@ public class MainFrame extends JFrame implements Navigator {
         if (seatDialog == dialog) seatDialog = null;
     }
 
+    // The poster of the movie the customer opened; for a double feature that is one of the two.
+    private String posterOf(ShowtimeVO showtime) {
+        MovieVO movie = detailsPanel.currentMovie();
+        if (movie != null && movie.getPosterFile() != null && !movie.getPosterFile().isBlank()
+                && (movie.getPosterFile().equals(showtime.getPosterFile())
+                || movie.getPosterFile().equals(showtime.getSecondPosterFile()))) {
+            return movie.getPosterFile();
+        }
+        return showtime.getPosterFile();
+    }
+
     @Override
     public void showSelection(ShowtimeVO showtime) {
         switch (showtime.getVenueType()) {
-            case "DRIVE_IN" -> {
-                parkingPanel.show(showtime);
+            case DRIVE_IN -> {
+                parkingPanel.show(showtime, posterOf(showtime));
                 cards.show(content, PARKING);
             }
-            case "OUTDOOR" -> {
-                admissionPanel.show(showtime);
+            case OUTDOOR -> {
+                admissionPanel.show(showtime, posterOf(showtime));
                 cards.show(content, ADMISSION);
             }
-            default -> {
+            case INDOOR -> {
                 seatPanel.show(showtime);
                 cards.show(content, SEATS);
             }

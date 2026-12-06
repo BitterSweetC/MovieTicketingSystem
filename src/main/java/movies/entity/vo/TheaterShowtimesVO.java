@@ -1,5 +1,6 @@
 package movies.entity.vo;
 
+import movies.entity.enums.VenueType;
 import movies.entity.po.theater.Theater;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public class TheaterShowtimesVO {
 
     private String theaterId;
     private String theaterName;
-    private String venueType;
+    private VenueType venueType;
     private String venueLabel;
     private String city;
     private String address;
@@ -33,8 +34,8 @@ public class TheaterShowtimesVO {
     public String getTheaterName() { return theaterName; }
     public void setTheaterName(String theaterName) { this.theaterName = theaterName; }
 
-    public String getVenueType() { return venueType; }
-    public void setVenueType(String venueType) { this.venueType = venueType; }
+    public VenueType getVenueType() { return venueType; }
+    public void setVenueType(VenueType venueType) { this.venueType = venueType; }
 
     public String getVenueLabel() { return venueLabel; }
     public void setVenueLabel(String venueLabel) { this.venueLabel = venueLabel; }
