@@ -117,6 +117,15 @@ class BookingTest {
         assertFalse(booking.isActive(NOW.plusMinutes(11)));
     }
 
+    @Test
+    void cancellingAnUnpaidBookingFreesItsPlaces() {
+        SeatBooking booking = seatBooking();
+        booking.cancelUnpaid(NOW.plusMinutes(1));
+        assertEquals(BookingStatus.CANCELLED, booking.getStatus());
+        assertEquals(NOW.plusMinutes(1), booking.getCancelledAt());
+        assertFalse(booking.isActive(NOW.plusMinutes(2)));
+    }
+
     // ----- refused bookings -----
 
     @Test

@@ -29,6 +29,7 @@ public abstract class Booking {
     private final LocalDateTime expiresAt;
     private BookingStatus status = BookingStatus.RESERVED;
     private LocalDateTime paidAt;
+    private LocalDateTime cancelledAt;
     private String paymentReference = "";
 
     // A new booking starts RESERVED. shows has 1 show, or 2 for a double feature (earliest first).
@@ -106,6 +107,15 @@ public abstract class Booking {
         return true;
     }
 
+    // An unpaid booking still on hold -> CANCELLED. Its places are free again at once.
+    public void cancelUnpaid(LocalDateTime now) {
+        if (status != BookingStatus.RESERVED || isHoldOver(now)) {
+            throw new IllegalStateException("Only a booking that is still on hold can be cancelled without paying");
+        }
+        status = BookingStatus.CANCELLED;
+        cancelledAt = now;
+    }
+
     // ----- other questions about the booking -----
 
     public boolean belongsTo(String customerId) {
@@ -129,6 +139,7 @@ public abstract class Booking {
     public LocalDateTime getExpiresAt() { return expiresAt; }
     public BookingStatus getStatus() { return status; }
     public LocalDateTime getPaidAt() { return paidAt; }
+    public LocalDateTime getCancelledAt() { return cancelledAt; }
     public String getPaymentReference() { return paymentReference; }
 
     @Override
