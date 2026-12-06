@@ -1,9 +1,17 @@
 package movies.entity.vo;
 
+import movies.entity.Money;
 import movies.entity.enums.BookingStatus;
 import movies.entity.enums.VenueType;
+import movies.entity.po.area.ParkingSpace;
+import movies.entity.po.area.Seat;
+import movies.entity.po.booking.AdmissionBooking;
+import movies.entity.po.booking.Booking;
+import movies.entity.po.booking.ParkingBooking;
+import movies.entity.po.booking.SeatBooking;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,6 +49,32 @@ public class BookingVO {
     private boolean payable;
     private boolean cancellable;
     private List<TicketVO> tickets;
+
+    // One line per seat or space, or one line for all the people of an outdoor booking.
+    private static List<String> priceLines(Booking booking) {
+        List<String> lines = new ArrayList<>();
+        if (booking instanceof SeatBooking seats) {
+            for (Seat seat : seats.getSeats()) {
+                lines.add("Seat " + seat.getLabel() + " (" + seat.getCategory().getDisplayName() + ")  "
+                        + dollars(seats.getPriceOf(seat)));
+            }
+        } else if (booking instanceof ParkingBooking parking) {
+            for (ParkingSpace space : parking.getParkingSpaces()) {
+                lines.add("Parking space " + space.getLabel() + "  " + dollars(parking.getPriceOf(space)));
+            }
+        } else if (booking instanceof AdmissionBooking admission) {
+            lines.add(admission.getLocationLabels().get(0) + " x " + dollars(admission.getPricePerPerson())
+                    + "  " + dollars(admission.calculateTotal()));
+        }
+        if (booking.isDoubleFeature()) {
+            lines.add("Second movie  included");
+        }
+        return lines;
+    }
+
+    private static String dollars(Money amount) {
+        return "$" + amount;
+    }
 
     public boolean isDoubleFeature() { return secondMovieTitle != null; }
 
