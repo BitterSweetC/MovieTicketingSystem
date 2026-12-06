@@ -35,4 +35,7 @@ public interface BookingDao {
 
     // Saves a new booking with its show(s) and its seats or parking spaces.
     void insert(Connection conn, Booking booking);
+
+    // Saves the booking's status, payment, cancellation and refund details.
+    void updateStatus(Connection conn, Booking booking);
 }

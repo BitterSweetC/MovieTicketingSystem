@@ -158,6 +158,14 @@ public class BookingDaoImpl implements BookingDao {
         }
     }
 
+    @Override
+    public void updateStatus(Connection conn, Booking booking) {
+        update(conn, "UPDATE dbo.booking SET current_status = ?, paid_at = ?, cancelled_at = ?,"
+                        + " payment_reference = ?, refund_reference = ? WHERE booking_id = ?",
+                booking.getStatus().name(), toTimestamp(booking.getPaidAt()), toTimestamp(booking.getCancelledAt()),
+                booking.getPaymentReference(), booking.getRefundReference(), booking.getBookingId());
+    }
+
     // ----- small JDBC helpers -----
 
     // "Now" from the program's clock, to the second like the datetime2(0) columns.
