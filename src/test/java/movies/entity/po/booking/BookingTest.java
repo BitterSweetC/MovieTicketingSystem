@@ -126,6 +126,18 @@ class BookingTest {
         assertFalse(booking.isActive(NOW.plusMinutes(2)));
     }
 
+    @Test
+    void aPaidBookingIsCancelledOnlyWithARefund() {
+        SeatBooking booking = seatBooking();
+        assertThrows(IllegalStateException.class, () -> booking.cancelPaid(NOW, "RF-1"));
+        booking.confirmPayment("PAY-1", NOW.plusMinutes(1));
+        assertThrows(IllegalStateException.class, () -> booking.cancelUnpaid(NOW.plusMinutes(2)));
+        booking.cancelPaid(NOW.plusMinutes(3), "RF-1");
+        assertEquals(BookingStatus.CANCELLED, booking.getStatus());
+        assertEquals("RF-1", booking.getRefundReference());
+        assertFalse(booking.isActive(NOW.plusMinutes(4)));
+    }
+
     // ----- refused bookings -----
 
     @Test

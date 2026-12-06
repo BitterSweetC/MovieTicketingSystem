@@ -31,6 +31,7 @@ public abstract class Booking {
     private LocalDateTime paidAt;
     private LocalDateTime cancelledAt;
     private String paymentReference = "";
+    private String refundReference = "";
 
     // A new booking starts RESERVED. shows has 1 show, or 2 for a double feature (earliest first).
     protected Booking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
@@ -116,6 +117,19 @@ public abstract class Booking {
         cancelledAt = now;
     }
 
+    // A paid booking -> CANCELLED, after the money was given back (refundReference).
+    public void cancelPaid(LocalDateTime now, String refundReference) {
+        if (status != BookingStatus.CONFIRMED) {
+            throw new IllegalStateException("Only a paid booking can be refunded");
+        }
+        if (refundReference == null || refundReference.isBlank()) {
+            throw new IllegalArgumentException("A refund needs a reference");
+        }
+        status = BookingStatus.CANCELLED;
+        cancelledAt = now;
+        this.refundReference = refundReference;
+    }
+
     // ----- other questions about the booking -----
 
     public boolean belongsTo(String customerId) {
@@ -141,6 +155,7 @@ public abstract class Booking {
     public LocalDateTime getPaidAt() { return paidAt; }
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public String getPaymentReference() { return paymentReference; }
+    public String getRefundReference() { return refundReference; }
 
     @Override
     public boolean equals(Object o) {
