@@ -2,98 +2,220 @@ package movies.ui;
 
 import movies.entity.dto.PaymentDTO;
 import movies.entity.vo.BookingVO;
-import movies.entity.vo.TicketVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
 import movies.ui.components.TicketStub;
 import movies.ui.components.UiSupport;
 
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Frame;
-import java.util.List;
 
-/** Last booking step. Payment methods are simulated by the service. */
-public class CheckoutDialog extends JDialog {
+/**
+ * The last booking step: the order summary, a countdown of the 10-minute hold (B03), the payment
+ * (simulated), and a way to give the seats back. After paying it shows the e-tickets (B07).
+ * The Pay button is disabled while a payment runs, and paying twice charges once anyway (B08).
+ */
+public final class CheckoutDialog extends JDialog {
+
+    private static final long serialVersionUID = 1L;
 
     private static final Color WHITE = new Color(247, 248, 250);
-    private static final Color MUTED = new Color(178, 183, 193);
+    private static final Color MUTED = new Color(171, 176, 186);
+    private static final Color BLUE = new Color(58, 139, 216);
+
+    private final transient BookingSystem bookingSystem;
+    private final transient BookingVO booking;
+
+    private final JPanel content = new JPanel(new BorderLayout());
+    private final JRadioButton card = choice("Bank card (simulated)", true);
+    private final JRadioButton cash = choice("Cash at the box office (simulated)", false);
+    private final JButton pay = new JButton();
+
+    private boolean paid;
+    private boolean busy;
 
     public CheckoutDialog(Frame owner, BookingSystem bookingSystem, BookingVO booking) {
         super(owner, "Checkout", true);
-        JPanel page = new JPanel(new BorderLayout(0, 18));
-        page.setBackground(Theme.BACKGROUND);
-        page.setBorder(new EmptyBorder(22, 24, 20, 24));
-        setContentPane(page);
+        this.bookingSystem = bookingSystem;
+        this.booking = booking;
+        content.setBackground(Theme.BACKGROUND);
+        setContentPane(content);
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
-        JLabel step = new JLabel("STEP 4 OF 4 · PAYMENT");
-        step.setForeground(MUTED);
-        step.setFont(step.getFont().deriveFont(Font.BOLD, 12f));
-        page.add(step, BorderLayout.NORTH);
+        content.add(topBar(), BorderLayout.NORTH);
+        content.add(summary(), BorderLayout.CENTER);
+        content.add(actions(), BorderLayout.SOUTH);
 
-        String total = booking.getTotalPriceText() == null ? "—" : UiSupport.money(booking.getTotalPriceText());
-        JPanel middle = new JPanel(new BorderLayout(0, 16));
-        middle.setOpaque(false);
-        middle.add(new TicketStub("ADMIT · MOVIE TICKETING", "Booking " + booking.getBookingId(), "TOTAL", total),
-                BorderLayout.NORTH);
-
-        JPanel choices = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        choices.setOpaque(false);
-        JRadioButton card = paymentChoice("Bank card (simulated)", true);
-        JRadioButton cash = paymentChoice("Cash (simulated)", false);
-        ButtonGroup methods = new ButtonGroup();
-        methods.add(card);
-        methods.add(cash);
-        choices.add(card);
-        choices.add(cash);
-        middle.add(choices, BorderLayout.CENTER);
-        page.add(middle, BorderLayout.CENTER);
-
-        JButton pay = new JButton("Confirm simulated payment");
-        pay.setForeground(Theme.ON_ACCENT);
-        pay.setBackground(Theme.ACCENT);
-        // Without this the macOS look and feel ignores the background and draws only the text.
-        pay.setOpaque(true);
-        pay.setBorderPainted(false);
-        pay.setFocusPainted(false);
-        pay.setFont(pay.getFont().deriveFont(Font.BOLD, 14f));
-        pay.setBorder(new EmptyBorder(11, 20, 11, 20));
-        pay.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        pay.addActionListener(e -> {
-            PaymentDTO request = new PaymentDTO();
-            request.setBookingId(booking.getBookingId());
-            request.setPaymentMethod(card.isSelected() ? "CARD" : "CASH");
-            List<TicketVO> tickets = UiSupport.call(this, () -> bookingSystem.checkout(request));
-            if (tickets != null) {
-                JOptionPane.showMessageDialog(this, "Payment confirmed. " + tickets.size() + " ticket(s) issued.");
-                dispose();
-            }
-        });
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        actions.setOpaque(false);
-        actions.add(pay);
-        page.add(actions, BorderLayout.SOUTH);
-        pack();
+        setSize(new Dimension(620, 640));
         setLocationRelativeTo(owner);
     }
 
-    private static JRadioButton paymentChoice(String text, boolean selected) {
-        JRadioButton choice = new JRadioButton(text, selected);
-        choice.setOpaque(false);
-        choice.setForeground(WHITE);
-        choice.setFont(choice.getFont().deriveFont(Font.PLAIN, 14f));
-        choice.setBorder(new EmptyBorder(0, 0, 0, 22));
-        return choice;
+    // True once the booking has been paid in this dialog.
+    public boolean isPaid() {
+        return paid;
+    }
+
+    // ----- the order before paying -----
+
+    private JPanel topBar() {
+        JPanel top = new JPanel(new BorderLayout());
+        top.setBackground(Theme.BACKGROUND);
+        top.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)), new EmptyBorder(16, 24, 16, 24)));
+        top.add(label("STEP 4 OF 4 · PAYMENT", 13, MUTED, Font.BOLD), BorderLayout.WEST);
+        return top;
+    }
+
+    private JComponent summary() {
+        JPanel order = new JPanel();
+        order.setLayout(new BoxLayout(order, BoxLayout.Y_AXIS));
+        order.setBackground(Theme.BACKGROUND);
+        order.setBorder(new EmptyBorder(20, 24, 12, 24));
+
+        order.add(label(booking.getTheaterName() + "  ·  " + booking.getAreaName(), 14, BLUE, Font.BOLD));
+        order.add(Box.createVerticalStrut(8));
+        order.add(label(booking.getMovieTitle(), 22, WHITE, Font.BOLD));
+        if (booking.isDoubleFeature()) {
+            order.add(label("+ " + booking.getSecondMovieTitle(), 18, WHITE, Font.BOLD));
+        }
+        order.add(Box.createVerticalStrut(6));
+        order.add(label(when(booking), 14, MUTED, Font.PLAIN));
+        order.add(Box.createVerticalStrut(18));
+
+        JPanel lines = new JPanel();
+        lines.setLayout(new BoxLayout(lines, BoxLayout.Y_AXIS));
+        lines.setBackground(Theme.SURFACE);
+        lines.setBorder(new EmptyBorder(14, 16, 14, 16));
+        lines.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lines.add(label("YOUR ORDER", 12, MUTED, Font.BOLD));
+        lines.add(Box.createVerticalStrut(8));
+        for (String line : booking.getPriceLines()) {
+            lines.add(label(line, 14, WHITE, Font.PLAIN));
+            lines.add(Box.createVerticalStrut(3));
+        }
+        order.add(lines);
+        order.add(Box.createVerticalStrut(14));
+        TicketStub total = new TicketStub("ADMIT · MOVIE TICKETING", "Confirmation code "
+                + booking.getConfirmationCode(), "TOTAL", UiSupport.money(booking.getTotalPriceText()));
+        total.setAlignmentX(Component.LEFT_ALIGNMENT);
+        total.setMaximumSize(new Dimension(Integer.MAX_VALUE, total.getPreferredSize().height));
+        order.add(total);
+        order.add(Box.createVerticalStrut(18));
+
+        order.add(label("PAY WITH", 12, MUTED, Font.BOLD));
+        order.add(Box.createVerticalStrut(6));
+        ButtonGroup methods = new ButtonGroup();
+        methods.add(card);
+        methods.add(cash);
+        order.add(card);
+        order.add(cash);
+
+        JScrollPane scroll = new JScrollPane(order);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(Theme.BACKGROUND);
+        return scroll;
+    }
+
+    private JPanel actions() {
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 14));
+        bar.setBackground(Theme.BACKGROUND);
+        style(pay, Theme.ACCENT);
+        pay.setText("Pay " + UiSupport.money(booking.getTotalPriceText()));
+        pay.addActionListener(e -> pay());
+        bar.add(pay);
+        return bar;
+    }
+
+    // ----- actions -----
+
+    private void pay() {
+        if (busy || paid) {
+            return;
+        }
+        PaymentDTO payment = new PaymentDTO();
+        payment.setCustomerId(booking.getCustomerId());
+        payment.setBookingId(booking.getBookingId());
+        payment.setPaymentMethod(method());
+        setBusy(true);
+        pay.setText("Paying…");
+        MovieUiWork.run(content, () -> bookingSystem.checkout(payment), tickets -> {
+            setBusy(false);
+            if (tickets == null) {
+                pay.setText("Pay " + UiSupport.money(booking.getTotalPriceText()));
+                return;
+            }
+            paid = true;
+            JOptionPane.showMessageDialog(this, "Payment confirmed. " + tickets.size() + " ticket(s) issued.");
+            dispose();
+        });
+    }
+
+    // ----- small helpers -----
+
+    private void setBusy(boolean busy) {
+        this.busy = busy;
+        pay.setEnabled(!busy);
+    }
+
+    private String method() {
+        return cash.isSelected() ? "CASH" : "CARD";
+    }
+
+    private static String when(BookingVO booking) {
+        String text = UiSupport.day(booking.getStartTime().toLocalDate()) + "  ·  "
+                + UiSupport.time(booking.getStartTime()) + "-" + UiSupport.time(booking.getEndTime());
+        if (booking.isDoubleFeature()) {
+            text = text + ", then " + UiSupport.time(booking.getSecondStartTime())
+                    + "-" + UiSupport.time(booking.getSecondEndTime());
+        }
+        return text;
+    }
+
+    private static JRadioButton choice(String text, boolean selected) {
+        JRadioButton button = new JRadioButton(text, selected);
+        button.setOpaque(false);
+        button.setForeground(WHITE);
+        button.setFont(button.getFont().deriveFont(Font.PLAIN, 14f));
+        button.setFocusPainted(false);
+        button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return button;
+    }
+
+    private static void style(JButton button, Color background) {
+        button.setForeground(WHITE);
+        button.setBackground(background);
+        button.setFont(button.getFont().deriveFont(Font.BOLD, 14f));
+        button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setBorder(new EmptyBorder(11, 18, 11, 18));
+        button.setOpaque(true);
+    }
+
+    private static JLabel label(String text, int size, Color color, int style) {
+        JLabel label = new JLabel(text);
+        label.setFont(label.getFont().deriveFont(style, (float) size));
+        label.setForeground(color);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return label;
     }
 }
