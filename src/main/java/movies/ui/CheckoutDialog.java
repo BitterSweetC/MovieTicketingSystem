@@ -1,6 +1,8 @@
 package movies.ui;
 
 import movies.entity.dto.PaymentDTO;
+import movies.entity.enums.BookingStatus;
+import movies.entity.enums.VenueType;
 import movies.entity.vo.BookingVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
@@ -45,6 +47,7 @@ public final class CheckoutDialog extends JDialog {
     private static final Color WHITE = new Color(247, 248, 250);
     private static final Color MUTED = new Color(171, 176, 186);
     private static final Color BLUE = new Color(58, 139, 216);
+    private static final Color QUIET = new Color(51, 55, 63);
     private static final Color RED = new Color(239, 143, 134);
 
     private final transient BookingSystem bookingSystem;
@@ -55,6 +58,7 @@ public final class CheckoutDialog extends JDialog {
     private final JRadioButton card = choice("Bank card (simulated)", true);
     private final JRadioButton cash = choice("Cash at the box office (simulated)", false);
     private final JButton pay = new JButton();
+    private final JButton release = new JButton("Cancel booking");
     private final Timer timer;
 
     private boolean paid;
@@ -156,9 +160,12 @@ public final class CheckoutDialog extends JDialog {
     private JPanel actions() {
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 14));
         bar.setBackground(Theme.BACKGROUND);
+        style(release, QUIET);
+        release.addActionListener(e -> cancelBooking());
         style(pay, Theme.ACCENT);
         pay.setText("Pay " + UiSupport.money(booking.getTotalPriceText()));
         pay.addActionListener(e -> pay());
+        bar.add(release);
         bar.add(pay);
         return bar;
     }
@@ -174,11 +181,13 @@ public final class CheckoutDialog extends JDialog {
             countdown.setText("Hold ran out");
             countdown.setForeground(RED);
             pay.setEnabled(false);
+            release.setEnabled(false);
             return;
         }
         countdown.setText("Held for " + seconds / 60 + ":" + String.format("%02d", seconds % 60));
         countdown.setForeground(seconds < 60 ? RED : WHITE);
         pay.setEnabled(!busy);
+        release.setEnabled(!busy);
     }
 
     // ----- actions -----
@@ -206,15 +215,53 @@ public final class CheckoutDialog extends JDialog {
         });
     }
 
+    // Gives the seats back at once (B02).
+    private void cancelBooking() {
+        if (busy) {
+            return;
+        }
+        int answer = JOptionPane.showConfirmDialog(this, "Cancel this booking? The " + what()
+                + " will be released at once.", "Cancel booking", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+        setBusy(true);
+        MovieUiWork.run(content, () -> bookingSystem.cancelBooking(booking.getCustomerId(), booking.getBookingId()),
+                status -> {
+                    setBusy(false);
+                    if (status == null) {
+                        updateCountdown();
+                        return;
+                    }
+                    String message = status == BookingStatus.EXPIRED
+                            ? "The hold had already run out, so the " + what() + " are free again."
+                            : "Booking cancelled. The " + what() + " are free again.";
+                    JOptionPane.showMessageDialog(this, message);
+                    dispose();
+                });
+    }
+
     // ----- small helpers -----
 
     private void setBusy(boolean busy) {
         this.busy = busy;
         pay.setEnabled(!busy);
+        release.setEnabled(!busy);
     }
 
     private String method() {
         return cash.isSelected() ? "CASH" : "CARD";
+    }
+
+    // "seats", "parking spaces" or "places", for the messages.
+    private String what() {
+        if (booking.getVenueType() == VenueType.DRIVE_IN) {
+            return "parking spaces";
+        }
+        if (booking.getVenueType() == VenueType.OUTDOOR) {
+            return "places";
+        }
+        return "seats";
     }
 
     private static String when(BookingVO booking) {
