@@ -25,4 +25,7 @@ public interface BookingDao {
 
     // The customer's member level: 0 basic, 1 preferred, or -1 if there is no such customer.
     int findMemberLevel(Connection conn, String customerId);
+
+    // True if a booking already has that confirmation code.
+    boolean isConfirmationCodeUsed(Connection conn, String confirmationCode);
 }

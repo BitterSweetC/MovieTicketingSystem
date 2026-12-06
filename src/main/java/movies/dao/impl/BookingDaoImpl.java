@@ -93,6 +93,19 @@ public class BookingDaoImpl implements BookingDao {
         }
     }
 
+    @Override
+    public boolean isConfirmationCodeUsed(Connection conn, String confirmationCode) {
+        String sql = "SELECT 1 FROM dbo.booking WHERE confirmation_code = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, confirmationCode);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not check confirmation code", e);
+        }
+    }
+
     // ----- small JDBC helpers -----
 
     // "Now" from the program's clock, to the second like the datetime2(0) columns.
