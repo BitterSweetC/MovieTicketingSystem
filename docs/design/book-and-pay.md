@@ -115,3 +115,37 @@ method and shows the VO or the error message.
 
 **Why an interface for the DAO.** BookingManager only knows *what* it needs (save, lock, find), not how
 SQL Server does it.
+
+## Booking states and the hold (B03)
+
+```
+   reserve
+      |
+      v
++-----------+   paid before the hold ends    +-----------+
+| RESERVED  | -----------------------------> | CONFIRMED |
++-----------+                                +-----------+
+   |      |                                        |
+   |      | customer cancels (B02)                 | Preferred member cancels before
+   |      v                                        | the show, with a full refund
+   |   +-----------+                               |
+   |   | CANCELLED | <-----------------------------+
+   |   +-----------+
+   |
+   | hold ran out (10 minutes, or the show started)
+   v
++---------+
+| EXPIRED |
++---------+
+```
+
+A declined payment leaves the booking RESERVED, so the customer can try again until the hold ends.
+
+- **Holding.** A booking holds its places only while it is CONFIRMED, or RESERVED and before its hold
+  ends. The hold ends at the earlier of 10 minutes after reserving and the start of the (first) show.
+- **Expiry.** An unpaid booking past its hold time holds nothing at once, even before its status says
+  EXPIRED. The status is updated when My Bookings is opened. No background thread is needed.
+- **Sales cutoff.** A show stops selling when it starts. A double feature stops when its first movie
+  starts, even if the customer came from the second movie.
+- **Early booking (B09).** Some shows open early for Preferred members: for the first 24 hours on sale,
+  only members can reserve them.
