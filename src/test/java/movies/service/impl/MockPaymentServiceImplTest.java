@@ -23,6 +23,12 @@ class MockPaymentServiceImplTest {
     }
 
     @Test
+    void theDeclineMethodIsAlwaysDeclined() {
+        assertThrows(PaymentException.class, () -> payments.pay(Money.of("10.00"), "DECLINE"));
+        assertThrows(PaymentException.class, () -> payments.pay(Money.of("10.00"), "decline"));
+    }
+
+    @Test
     void aPaymentNeedsAMethodAndAValidAmount() {
         assertThrows(PaymentException.class, () -> payments.pay(Money.of("10.00"), " "));
         assertThrows(PaymentException.class, () -> payments.pay(Money.of("-1.00"), "CARD"));

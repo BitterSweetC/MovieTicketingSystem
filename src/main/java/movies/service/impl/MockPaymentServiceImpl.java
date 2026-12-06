@@ -14,11 +14,17 @@ import java.util.UUID;
  */
 public class MockPaymentServiceImpl implements PaymentService {
 
+    // The payment method that is always declined, for the demo.
+    public static final String DECLINE = "DECLINE";
+
     @Override
     public String pay(Money amount, String paymentMethod) {
         checkAmount(amount);
         if (paymentMethod == null || paymentMethod.isBlank()) {
             throw new PaymentException("Please choose a payment method.");
+        }
+        if (paymentMethod.trim().equalsIgnoreCase(DECLINE)) {
+            throw new PaymentException("The payment was declined by the bank.");
         }
         return "PAY-" + randomCode();
     }
