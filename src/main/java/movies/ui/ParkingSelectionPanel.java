@@ -1,5 +1,6 @@
 package movies.ui;
 
+import movies.ui.components.Theme;
 import movies.entity.dto.ParkingReservationDTO;
 import movies.entity.vo.ParkingSpaceVO;
 import movies.entity.vo.ShowtimeVO;
@@ -47,12 +48,12 @@ import java.util.List;
 public class ParkingSelectionPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final int MAX_CARS = 10;
-    private static final Color BACKGROUND = new Color(17, 18, 21);
+    private static final Color BACKGROUND = Theme.BACKGROUND;
     private final PosterBackdrop backdrop = new PosterBackdrop(BACKGROUND);
-    private static final Color SURFACE = new Color(33, 35, 40);
+    private static final Color SURFACE = Theme.SURFACE;
     private static final Color WHITE = new Color(247, 248, 250);
     private static final Color MUTED = new Color(178, 183, 193);
-    private static final Color ACCENT = new Color(233, 184, 112);
+    private static final Color ACCENT = Theme.ACCENT;
 
     private final transient BookingSystem bookingSystem;
     private final transient Navigator navigator;
@@ -257,7 +258,7 @@ public class ParkingSelectionPanel extends JPanel {
         total.setAlignmentX(Component.LEFT_ALIGNMENT);
         booking.add(total);
         booking.add(Box.createVerticalGlue());
-        reserve.setForeground(BACKGROUND);
+        reserve.setForeground(Theme.ON_ACCENT);
         reserve.setBackground(ACCENT);
         reserve.setOpaque(true);
         reserve.setFont(reserve.getFont().deriveFont(Font.BOLD, 15f));

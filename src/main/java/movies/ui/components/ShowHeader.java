@@ -19,14 +19,14 @@ public final class ShowHeader {
         if (s.isDoubleFeature()) {
             p.add(new JLabel("Double feature: " + s.getMovieTitle() + " + " + s.getSecondMovieTitle()));
             p.add(new JLabel(s.getTheaterName() + ", " + s.getAreaName() + ", " + UiSupport.day(s.getStartTime().toLocalDate())
-                    + ", " + UiSupport.time(s.getStartTime()) + "-" + UiSupport.time(s.getEndTime()) + " and "
-                    + UiSupport.time(s.getSecondStartTime()) + "-" + UiSupport.time(s.getSecondEndTime())));
+                    + ", " + UiSupport.time(s.getStartTime()) + " – " + UiSupport.time(s.getEndTime()) + " and "
+                    + UiSupport.time(s.getSecondStartTime()) + " – " + UiSupport.time(s.getSecondEndTime())));
         } else {
             p.add(new JLabel(s.getMovieTitle()));
             p.add(new JLabel(s.getTheaterName() + ", " + s.getAreaName()
                     + (s.getFormatLabel().isEmpty() ? "" : " (" + s.getFormatLabel() + ")") + ", "
                     + UiSupport.day(s.getStartTime().toLocalDate()) + ", "
-                    + UiSupport.time(s.getStartTime()) + "-" + UiSupport.time(s.getEndTime())));
+                    + UiSupport.time(s.getStartTime()) + " – " + UiSupport.time(s.getEndTime())));
         }
         if (!s.getNote().isEmpty()) {
             p.add(new JLabel(s.getNote()));

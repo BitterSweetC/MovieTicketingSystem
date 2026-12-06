@@ -54,7 +54,7 @@ public class MovieCatalog {
 
     // Members may book an early-booking show this long before everyone else.
     static final int EARLY_BOOKING_HOURS = 24;
-    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE MMM d, HH:mm", Locale.ENGLISH);
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE MMM d, h:mm a", Locale.ENGLISH);
 
     private final MovieDao movieDao;
     private final TheaterDao theaterDao;

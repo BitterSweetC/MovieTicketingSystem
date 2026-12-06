@@ -2,6 +2,7 @@ package movies.entity.po.theater;
 
 import movies.entity.Money;
 import movies.entity.enums.SeatCategory;
+import movies.entity.enums.VenueType;
 import movies.entity.po.Show;
 import movies.entity.po.area.IndoorAuditorium;
 import movies.entity.po.area.ScreeningArea;
@@ -33,13 +34,8 @@ public class IndoorTheater extends Theater {
     }
 
     @Override
-    public String getVenueType() {
-        return INDOOR;
-    }
-
-    @Override
-    public String getVenueLabel() {
-        return "Indoor";
+    public VenueType getVenueType() {
+        return VenueType.INDOOR;
     }
 
     public void setSeatSurcharge(SeatCategory category, Money surcharge) {

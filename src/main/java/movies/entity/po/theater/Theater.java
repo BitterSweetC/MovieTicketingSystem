@@ -1,5 +1,6 @@
 package movies.entity.po.theater;
 
+import movies.entity.enums.VenueType;
 import movies.entity.po.area.ScreeningArea;
 import movies.service.FoodProvider;
 
@@ -15,10 +16,6 @@ import java.util.function.Predicate;
  * one booking covers.
  */
 public abstract class Theater {
-
-    public static final String INDOOR = "INDOOR";
-    public static final String OUTDOOR = "OUTDOOR";
-    public static final String DRIVE_IN = "DRIVE_IN";
 
     private final String theaterId;
     private final String name;
@@ -40,11 +37,13 @@ public abstract class Theater {
     // 1 for indoor; 2 for outdoor and drive-in, which always sell a double feature.
     public abstract int getShowsPerBooking();
 
-    // INDOOR, OUTDOOR or DRIVE_IN, as stored in theater.venue_type.
-    public abstract String getVenueType();
+    // Matches theater.venue_type, which the DAO reads to pick the subclass.
+    public abstract VenueType getVenueType();
 
     // "Indoor", "Outdoor" or "Drive-in", for the screens.
-    public abstract String getVenueLabel();
+    public String getVenueLabel() {
+        return getVenueType().getDisplayName();
+    }
 
     public void addScreeningArea(ScreeningArea area) {
         Objects.requireNonNull(area, "area");

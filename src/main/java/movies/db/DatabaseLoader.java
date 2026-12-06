@@ -22,13 +22,8 @@ public final class DatabaseLoader {
 
     public static final Path DEFAULT_DIR = Path.of("sql");
     private static final String SCHEMA_FILE = "01_schema.sql";
-    private static final String REPEAT_SHOWS_FILE = "02_repeat_showtimes.sql";
+    private static final List<String> STARTUP_FILES = List.of("02_repeat_showtimes.sql", "03_sample_bookings.sql");
     private static final String DATA_DIR = "data";
-    private static final String TABLE_COUNT = "SELECT COUNT(*) FROM movie_ticketing.sys.tables WHERE name IN ("
-            + "N'movie', N'movie_genre', N'theater', N'screening_area', N'seat', N'parking_space', "
-            + "N'theater_seat_price', N'movie_show', N'customer', N'account', N'booking', N'booking_show', "
-            + "N'booking_seat', N'booking_parking', N'ticket', N'service', N'service_category', "
-            + "N'service_request', N'food_provider', N'theater_food_provider', N'menu_item')";
 
     private final ConnectionFactory connections;
     private final Path sqlDir;
@@ -56,28 +51,22 @@ public final class DatabaseLoader {
         return files;
     }
 
-    /** Creates missing sample data or adds new showtimes without replacing customer data. */
+    /**
+     * Creates the sample data for a missing or empty database. For an existing one it only adds
+     * showtimes and box-office bookings, never replacing customer data.
+     */
     public void initializeIfEmpty() {
         try (Connection conn = connections.getServerConnection(); Statement st = conn.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT DB_ID(N'movie_ticketing')")) {
+            boolean hasTables;
+            // NULL when the database does not exist or has no movie table.
+            try (ResultSet rs = st.executeQuery("SELECT OBJECT_ID(N'movie_ticketing.dbo.movie')")) {
                 rs.next();
-                if (rs.getObject(1) == null) {
-                    reload();
-                    return;
-                }
+                hasTables = rs.getObject(1) != null;
             }
-            int existingTables;
-            try (ResultSet rs = st.executeQuery(TABLE_COUNT)) {
-                rs.next();
-                existingTables = rs.getInt(1);
-            }
-            if (existingTables == 0) {
-                reload();
-            } else if (existingTables != 21) {
-                throw new DataAccessException("The database has only " + existingTables
-                        + " of 21 application tables. Check the schema before resetting any data.");
+            if (hasTables) {
+                runStartupScripts(st);
             } else {
-                addRepeatShowtimes(st);
+                reload();
             }
         } catch (SQLException e) {
             throw new DataAccessException("Could not check the database: " + e.getMessage(), e);
@@ -99,21 +88,23 @@ public final class DatabaseLoader {
                     }
                 }
             }
-            addRepeatShowtimes(st);
+            runStartupScripts(st);
         } catch (SQLException e) {
             throw new DataAccessException("Could not load the database: " + e.getMessage(), e);
         }
     }
 
-    // An idempotent data addition: existing bookings and show IDs remain untouched.
-    private void addRepeatShowtimes(Statement st) {
-        Path script = sqlDir.resolve(REPEAT_SHOWS_FILE);
-        try {
-            for (String batch : batches(read(script))) {
-                run(st, batch);
+    // Existing bookings and show IDs remain untouched.
+    private void runStartupScripts(Statement st) {
+        for (String name : STARTUP_FILES) {
+            Path script = sqlDir.resolve(name);
+            try {
+                for (String batch : batches(read(script))) {
+                    run(st, batch);
+                }
+            } catch (SQLException e) {
+                throw new DataAccessException("Error in " + script.getFileName() + ": " + e.getMessage(), e);
             }
-        } catch (SQLException e) {
-            throw new DataAccessException("Error in " + script.getFileName() + ": " + e.getMessage(), e);
         }
     }
 

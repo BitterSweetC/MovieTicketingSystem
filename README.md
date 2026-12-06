@@ -13,3 +13,9 @@ On startup, `sql/02_repeat_showtimes.sql` adds earlier indoor showtimes where an
 room for a second screening. This also updates an existing database without deleting bookings;
 running it again does not duplicate shows. The original outdoor and drive-in double features
 keep their paired schedules.
+
+Then `sql/03_sample_bookings.sql` sells seats for the coming week. A seat map shows a seat as taken
+only when an active booking holds it, so for every indoor show from today to 6 days ahead that is
+on sale to everyone, the box office (customer `C000`, which has no login) buys about a tenth of the
+standard seats as paid bookings with tickets. Each launch only adds bookings for shows that do not
+have them yet. The first run takes several seconds; later launches take well under a second.

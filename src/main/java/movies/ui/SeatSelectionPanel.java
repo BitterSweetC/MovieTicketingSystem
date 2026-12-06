@@ -1,5 +1,6 @@
 package movies.ui;
 
+import movies.ui.components.Theme;
 import movies.entity.dto.SeatReservationDTO;
 import movies.entity.enums.SeatCategory;
 import movies.entity.vo.MovieVO;
@@ -44,11 +45,10 @@ import java.util.Map;
 /** Selects real seats from an indoor show's auditorium map, preserving its gaps and seat types. */
 public class SeatSelectionPanel extends JPanel {
     private static final long serialVersionUID = 1L;
-    private static final Color BACKGROUND = new Color(18, 19, 22);
-    private static final Color SURFACE = new Color(29, 31, 36);
+    private static final Color BACKGROUND = Theme.BACKGROUND;
+    private static final Color SURFACE = Theme.SURFACE;
     private static final Color WHITE = new Color(247, 248, 250);
     private static final Color MUTED = new Color(168, 174, 184);
-    private static final Color BLUE = new Color(58, 139, 216);
     private static final Color DISABLED_BUTTON = new Color(52, 56, 63);
     private static final Color SOFT_WHITE = new Color(222, 225, 231);
     private static final Color DIM = new Color(118, 124, 134);
@@ -133,6 +133,8 @@ public class SeatSelectionPanel extends JPanel {
         bottom.add(selection, BorderLayout.CENTER);
         reserve.setBackground(DISABLED_BUTTON);
         reserve.setForeground(WHITE);
+        // Without this the macOS look and feel ignores the background and draws only the text.
+        reserve.setOpaque(true);
         reserve.setFont(reserve.getFont().deriveFont(Font.BOLD, 14f));
         reserve.setFocusPainted(false);
         reserve.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -209,8 +211,10 @@ public class SeatSelectionPanel extends JPanel {
                 + (showtime.getFormatLabel() == null || showtime.getFormatLabel().isBlank()
                     ? "" : "  ·  " + showtime.getFormatLabel()));
         movieInfo.removeAll();
-        if (movie != null) {
-            JLabel poster = MovieDetailsPanel.poster(movie, 175, 245);
+        // Opened from the showtimes list there is no MovieVO, but the show still knows its poster.
+        String posterFile = movie != null ? movie.getPosterFile() : showtime.getPosterFile();
+        if (posterFile != null && !posterFile.isBlank()) {
+            JLabel poster = MovieDetailsPanel.poster(posterFile, 175, 245);
             poster.setAlignmentX(Component.LEFT_ALIGNMENT);
             poster.setMaximumSize(new Dimension(175, 245));
             movieInfo.add(poster);
@@ -425,7 +429,8 @@ public class SeatSelectionPanel extends JPanel {
         reserve.setText(sellable ? "Continue to checkout · " + UiSupport.money(total) + "  →"
                 : "Booking unavailable");
         reserve.setEnabled(sellable);
-        reserve.setBackground(sellable ? BLUE : DISABLED_BUTTON);
+        reserve.setBackground(sellable ? Theme.ACCENT : DISABLED_BUTTON);
+        reserve.setForeground(sellable ? Theme.ON_ACCENT : WHITE);
     }
 
     private void reserve() {

@@ -1,5 +1,6 @@
 package movies.entity.po.theater;
 
+import movies.entity.enums.VenueType;
 import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.ScreeningArea;
 
@@ -21,12 +22,7 @@ public class DriveInTheater extends Theater {
     }
 
     @Override
-    public String getVenueType() {
-        return DRIVE_IN;
-    }
-
-    @Override
-    public String getVenueLabel() {
-        return "Drive-in";
+    public VenueType getVenueType() {
+        return VenueType.DRIVE_IN;
     }
 }

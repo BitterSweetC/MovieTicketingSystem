@@ -1,5 +1,6 @@
 package movies.ui;
 
+import movies.ui.components.Theme;
 import movies.entity.dto.AdmissionReservationDTO;
 import movies.entity.vo.ShowtimeVO;
 import movies.service.BookingSystem;
@@ -21,7 +22,9 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.math.BigDecimal;
 
 /** General admission for an outdoor double feature: capacity is shared by both shows. */
@@ -29,16 +32,17 @@ public class AdmissionPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
     private static final int MAX_PER_BOOKING = 10;
-    private static final Color BACKGROUND = new Color(18, 19, 22);
-    private final PosterBackdrop backdrop = new PosterBackdrop(BACKGROUND);
-    private static final Color SURFACE = new Color(30, 32, 37);
+    private static final Color BACKGROUND = Theme.BACKGROUND;
+    // Fainter than the drive-in: this screen is mostly empty, so a strong poster reads as noise.
+    private final PosterBackdrop backdrop = new PosterBackdrop(BACKGROUND, 0.10f);
+    private static final Color SURFACE = Theme.SURFACE;
     private static final Color WHITE = new Color(247, 248, 250);
     private static final Color MUTED = new Color(171, 176, 186);
-    private static final Color BLUE = new Color(58, 139, 216);
+    private static final Color ACCENT = Theme.ACCENT;
 
     private final transient BookingSystem bookingSystem;
     private final transient Navigator navigator;
-    private final JLabel theater = label("Outdoor cinema", 16, BLUE, Font.BOLD);
+    private final JLabel theater = label("Outdoor cinema", 16, ACCENT, Font.BOLD);
     private final JTextArea movie = new JTextArea();
     private final JLabel schedule = label(" ", 15, MUTED, Font.PLAIN);
     private final JLabel availability = label("Loading availability…", 14, MUTED, Font.PLAIN);
@@ -106,7 +110,7 @@ public class AdmissionPanel extends JPanel {
         schedule.setAlignmentX(LEFT_ALIGNMENT);
         feature.add(schedule);
         feature.add(Box.createVerticalStrut(32));
-        JLabel admission = label("ONE TICKET · TWO MOVIES", 13, BLUE, Font.BOLD);
+        JLabel admission = label("ONE TICKET · TWO MOVIES", 13, ACCENT, Font.BOLD);
         admission.setAlignmentX(LEFT_ALIGNMENT);
         feature.add(admission);
         feature.add(Box.createVerticalStrut(9));
@@ -156,7 +160,8 @@ public class AdmissionPanel extends JPanel {
         order.add(total);
         order.add(Box.createVerticalGlue());
         reserve.setForeground(WHITE);
-        reserve.setBackground(BLUE);
+        reserve.setBackground(ACCENT);
+        reserve.setOpaque(true);
         reserve.setFont(reserve.getFont().deriveFont(Font.BOLD, 15f));
         reserve.setFocusPainted(false);
         reserve.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -166,7 +171,13 @@ public class AdmissionPanel extends JPanel {
         reserve.addActionListener(e -> reserve());
         order.add(reserve);
         content.add(order, BorderLayout.EAST);
-        center.add(content);
+        // Pinned near the top instead of centred, so a tall window does not leave a gap above the title.
+        GridBagConstraints place = new GridBagConstraints();
+        place.anchor = GridBagConstraints.PAGE_START;
+        place.weightx = 1;
+        place.weighty = 1;
+        place.insets = new Insets(36, 0, 0, 0);
+        center.add(content, place);
         add(center, BorderLayout.CENTER);
         updateControls();
     }
@@ -225,7 +236,10 @@ public class AdmissionPanel extends JPanel {
         plus.setEnabled(remaining > 0 && count < Math.min(remaining, MAX_PER_BOOKING));
         total.setText(showtime == null ? "$0.00" : UiSupport.money(
                 new BigDecimal(showtime.getPriceText()).multiply(BigDecimal.valueOf(count))));
-        reserve.setEnabled(showtime != null && remaining > 0 && showtime.isSellable());
+        boolean canReserve = showtime != null && remaining > 0 && showtime.isSellable();
+        reserve.setEnabled(canReserve);
+        reserve.setBackground(canReserve ? ACCENT : new Color(53, 57, 63));
+        reserve.setForeground(canReserve ? WHITE : MUTED);
     }
 
     private void reserve() {
@@ -235,6 +249,7 @@ public class AdmissionPanel extends JPanel {
         dto.setShowId(showtime.getShowId());
         dto.setAdmissionCount(count);
         reserve.setEnabled(false);
+        reserve.setBackground(new Color(53, 57, 63));
         MovieUiWork.run(this, () -> bookingSystem.reserveAdmission(dto), booking -> {
             if (booking != null) navigator.showCheckout(booking);
             refresh();

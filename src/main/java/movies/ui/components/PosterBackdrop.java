@@ -19,16 +19,23 @@ import java.nio.file.Path;
  */
 public final class PosterBackdrop {
 
-    // How much of the poster shows through, and how small it is shrunk to blur it.
-    private static final float POSTER_ALPHA = 0.20f;
+    // How much of the poster shows through by default, and how small it is shrunk to blur it.
+    private static final float DEFAULT_POSTER_ALPHA = 0.20f;
     private static final int BLUR_WIDTH = 48;
 
     private final Color background;
+    private final float posterAlpha;
     private BufferedImage poster;
     private BufferedImage cache;
 
     public PosterBackdrop(Color background) {
+        this(background, DEFAULT_POSTER_ALPHA);
+    }
+
+    // posterAlpha: 0 hides the poster, 1 shows it at full strength.
+    public PosterBackdrop(Color background, float posterAlpha) {
         this.background = background;
+        this.posterAlpha = posterAlpha;
     }
 
     // Takes a poster file name from src/main/resources/posters; a blank or unknown name shows no poster.
@@ -55,7 +62,7 @@ public final class PosterBackdrop {
         g.fillRect(0, 0, width, height);
         if (poster != null) {
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, POSTER_ALPHA));
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, posterAlpha));
             drawCover(g, poster, width, height);
             g.setComposite(AlphaComposite.SrcOver);
             // Darker on the left, where the titles are, and towards the bottom.

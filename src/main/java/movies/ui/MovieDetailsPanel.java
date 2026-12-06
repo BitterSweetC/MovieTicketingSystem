@@ -1,5 +1,6 @@
 package movies.ui;
 
+import movies.ui.components.Theme;
 import movies.entity.vo.MovieVO;
 import movies.entity.vo.ShowtimeVO;
 import movies.entity.vo.TheaterShowtimesVO;
@@ -30,6 +31,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -42,14 +44,11 @@ import java.util.Map;
 
 /** A film's information and the selected theater's available dates and showtimes. */
 public class MovieDetailsPanel extends JPanel {
-    private static final Color BACKGROUND = new Color(19, 20, 23);
-    private static final Color SURFACE = new Color(32, 34, 39);
+    private static final Color BACKGROUND = Theme.BACKGROUND;
+    private static final Color SURFACE = Theme.SURFACE;
     private static final Color WHITE = new Color(248, 249, 251);
     private static final Color MUTED = new Color(178, 183, 193);
-    private static final Color BLUE = new Color(60, 143, 219);
-    private static final Color ORANGE = new Color(216, 99, 35);
     private static final DateTimeFormatter DATE_CHIP = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
 
     private final BookingSystem bookingSystem;
     private final Navigator navigator;
@@ -174,7 +173,7 @@ public class MovieDetailsPanel extends JPanel {
             @Override
             protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
-                g.setPaint(new GradientPaint(0, 0, new Color(28, 29, 34), getWidth(), 0, new Color(36, 31, 38)));
+                g.setPaint(new GradientPaint(0, 0, new Color(23, 30, 43), getWidth(), 0, new Color(29, 38, 53)));
                 g.fillRect(0, 0, getWidth(), getHeight());
                 if (backdrop != null) {
                     int imageWidth = backdrop.getWidth(this);
@@ -253,7 +252,7 @@ public class MovieDetailsPanel extends JPanel {
         for (LocalDate day : dates) {
             String name = day.equals(LocalDate.now()) ? "TODAY" : day.getDayOfWeek().name().substring(0, 3);
             JButton button = pill("<html><center>" + name + "<br>" + DATE_CHIP.format(day) + "</center></html>",
-                    day.equals(selectedDate) ? BLUE : SURFACE);
+                    day.equals(selectedDate) ? Theme.ACCENT : SURFACE);
             button.setPreferredSize(new Dimension(88, 62));
             button.getAccessibleContext().setAccessibleName(UiSupport.day(day));
             button.addActionListener(e -> {
@@ -294,7 +293,7 @@ public class MovieDetailsPanel extends JPanel {
             JPanel times = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
             times.setOpaque(false);
             for (ShowtimeVO show : entry.getValue()) {
-                JButton time = pill(TIME.format(show.getStartTime()) + "  ·  " + UiSupport.money(show.getPriceText()),
+                JButton time = pill(UiSupport.time(show.getStartTime()) + "  ·  " + UiSupport.money(show.getPriceText()),
                         new Color(50, 52, 58));
                 time.setEnabled(show.isSellable());
                 time.setToolTipText(show.getNote() == null || show.getNote().isBlank()
@@ -312,7 +311,7 @@ public class MovieDetailsPanel extends JPanel {
             card.add(group);
         }
         card.add(Box.createVerticalStrut(18));
-        continueButton = pill("Select a time above", BLUE);
+        continueButton = pill("Select a time above", Theme.ACCENT);
         continueButton.setEnabled(false);
         continueButton.setAlignmentX(Component.LEFT_ALIGNMENT);
         continueButton.addActionListener(e -> {
@@ -325,11 +324,15 @@ public class MovieDetailsPanel extends JPanel {
 
     private void selectShowtime(ShowtimeVO show, JButton selectedButton) {
         selectedShowtime = show;
-        for (JButton button : timeButtons) button.setBackground(button == selectedButton ? ORANGE : new Color(50, 52, 58));
+        for (JButton button : timeButtons) {
+            boolean chosen = button == selectedButton;
+            button.setBackground(chosen ? Theme.ACCENT : new Color(50, 52, 58));
+            button.setForeground(chosen ? Theme.ON_ACCENT : WHITE);
+        }
         String action = switch (show.getVenueType()) {
-            case "DRIVE_IN" -> "Choose parking  →";
-            case "OUTDOOR" -> "Get tickets  →";
-            default -> "Choose seats  →";
+            case DRIVE_IN -> "Choose parking  →";
+            case OUTDOOR -> "Get tickets  →";
+            case INDOOR -> "Choose seats  →";
         };
         continueButton.setText(action);
         continueButton.setEnabled(true);
@@ -373,7 +376,7 @@ public class MovieDetailsPanel extends JPanel {
             }
         };
         button.setBackground(fill);
-        button.setForeground(WHITE);
+        button.setForeground(fill.equals(Theme.ACCENT) ? Theme.ON_ACCENT : WHITE);
         button.setFont(button.getFont().deriveFont(Font.BOLD, 14f));
         button.setContentAreaFilled(false);
         button.setFocusPainted(false);
@@ -405,7 +408,10 @@ public class MovieDetailsPanel extends JPanel {
     }
 
     private static Image posterImage(MovieVO movie) {
-        String file = movie.getPosterFile();
+        return posterImage(movie.getPosterFile());
+    }
+
+    private static Image posterImage(String file) {
         if (file == null || file.isBlank() || !file.equals(java.nio.file.Path.of(file).getFileName().toString())) {
             return null;
         }
@@ -414,19 +420,37 @@ public class MovieDetailsPanel extends JPanel {
     }
 
     static JLabel poster(MovieVO movie, int width, int height) {
+        return poster(movie.getPosterFile(), width, height);
+    }
+
+    // file: a name in src/main/resources/posters; a blank or unknown name shows a "No poster" box.
+    static JLabel poster(String file, int width, int height) {
         JLabel poster = new JLabel("No poster available", JLabel.CENTER);
         poster.setOpaque(true);
         poster.setBackground(new Color(47, 49, 55));
         poster.setForeground(MUTED);
         poster.setPreferredSize(new Dimension(width, height));
-        Image image = posterImage(movie);
+        Image image = posterImage(file);
         if (image != null && image.getWidth(null) > 0 && image.getHeight(null) > 0) {
-            double scale = Math.min((double) width / image.getWidth(null), (double) height / image.getHeight(null));
-            poster.setIcon(new javax.swing.ImageIcon(image.getScaledInstance(
-                    Math.max(1, (int) (image.getWidth(null) * scale)),
-                    Math.max(1, (int) (image.getHeight(null) * scale)), Image.SCALE_SMOOTH)));
+            poster.setIcon(new javax.swing.ImageIcon(fillFrame(image, width, height)));
             poster.setText("");
         }
         return poster;
+    }
+
+    // Scales the image to cover the whole frame and trims what overflows, centred. A landscape
+    // image would otherwise sit in a thin strip with empty bars above and below.
+    private static BufferedImage fillFrame(Image image, int width, int height) {
+        double scale = Math.max((double) width / image.getWidth(null), (double) height / image.getHeight(null));
+        int drawWidth = Math.max(1, (int) Math.ceil(image.getWidth(null) * scale));
+        int drawHeight = Math.max(1, (int) Math.ceil(image.getHeight(null) * scale));
+        // ImageIcon waits until the scaled image is fully loaded, so drawImage below draws all of it.
+        Image scaled = new javax.swing.ImageIcon(
+                image.getScaledInstance(drawWidth, drawHeight, Image.SCALE_SMOOTH)).getImage();
+        BufferedImage frame = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = frame.createGraphics();
+        g.drawImage(scaled, (width - drawWidth) / 2, (height - drawHeight) / 2, null);
+        g.dispose();
+        return frame;
     }
 }
