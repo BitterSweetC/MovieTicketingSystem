@@ -1,5 +1,6 @@
 package movies.ui.components;
 
+import movies.entity.enums.BookingStatus;
 import movies.entity.enums.VenueType;
 import movies.entity.vo.TicketVO;
 
@@ -49,6 +50,10 @@ public final class TicketCard extends JPanel {
         left.add(Box.createVerticalStrut(6));
         left.add(label(ticket.getTheaterName() + "  ·  " + ticket.getAreaName(), 13, MUTED, Font.PLAIN));
         left.add(label(when(ticket), 13, MUTED, Font.PLAIN));
+        if (ticket.getBookingStatus() == BookingStatus.CANCELLED) {
+            left.add(Box.createVerticalStrut(6));
+            left.add(label("CANCELLED · not valid", 12, RED, Font.BOLD));
+        }
         add(left, BorderLayout.CENTER);
 
         JPanel right = new JPanel();
