@@ -33,6 +33,12 @@ public class AdmissionBooking extends Booking {
         return admissionCount;
     }
 
+    // People × the price per person.
+    @Override
+    public Money calculateTotal() {
+        return pricePerPerson.times(admissionCount);
+    }
+
     public int getAdmissionCount() {
         return admissionCount;
     }

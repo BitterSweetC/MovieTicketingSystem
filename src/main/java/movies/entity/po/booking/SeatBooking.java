@@ -34,6 +34,16 @@ public class SeatBooking extends Booking {
         return seatPrices.size();
     }
 
+    // The sum of the seat prices.
+    @Override
+    public Money calculateTotal() {
+        Money total = Money.ZERO;
+        for (Money price : seatPrices.values()) {
+            total = total.plus(price);
+        }
+        return total;
+    }
+
     // The booked seats, in the order they were picked.
     public List<Seat> getSeats() {
         return new ArrayList<>(seatPrices.keySet());

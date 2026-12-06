@@ -1,5 +1,6 @@
 package movies.entity.po.booking;
 
+import movies.entity.Money;
 import movies.entity.po.Show;
 
 import java.time.LocalDateTime;
@@ -57,6 +58,9 @@ public abstract class Booking {
 
     // What one booking of this kind holds, such as 3 seats, 2 spaces or 4 people.
     public abstract int getQuantity();
+
+    // The price of the whole booking. Paid once, even for a double feature.
+    public abstract Money calculateTotal();
 
     public String getBookingId() { return bookingId; }
     public String getConfirmationCode() { return confirmationCode; }

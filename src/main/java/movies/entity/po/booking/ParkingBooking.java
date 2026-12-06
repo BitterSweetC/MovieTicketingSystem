@@ -34,6 +34,16 @@ public class ParkingBooking extends Booking {
         return spacePrices.size();
     }
 
+    // The sum of the space prices.
+    @Override
+    public Money calculateTotal() {
+        Money total = Money.ZERO;
+        for (Money price : spacePrices.values()) {
+            total = total.plus(price);
+        }
+        return total;
+    }
+
     // The booked spaces, in the order they were picked.
     public List<ParkingSpace> getParkingSpaces() {
         return new ArrayList<>(spacePrices.keySet());
