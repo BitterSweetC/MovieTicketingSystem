@@ -134,6 +134,17 @@ class BookingManagerTest {
         assertEquals("Please sign in first.", e.getMessage());
     }
 
+    // ----- sales windows -----
+
+    @Test
+    void aShowThatHasStartedCannotBeBooked() {
+        Show started = showWhere("t.venue_type = 'INDOOR' AND s.pair_id = '' AND s.start_time < ?"
+                + " ORDER BY s.start_time DESC");
+        BookingException e = assertThrows(BookingException.class,
+                () -> reserveSeats(BASIC, started, firstSeats(started, 1)));
+        assertTrue(e.getMessage().contains("closed"), e.getMessage());
+    }
+
     // ----- helpers -----
 
     private BookingVO reserveSeats(String customerId, Show show, List<Seat> seats) {
@@ -191,6 +202,10 @@ class BookingManagerTest {
         }
         Assumptions.assumeTrue(free.size() == count, "Not enough free seats in " + show);
         return free;
+    }
+
+    private static List<Seat> firstSeats(Show show, int count) {
+        return ((IndoorAuditorium) show.getScreeningArea()).getSeats().subList(0, count);
     }
 
     private static Set<String> takenSeats(Show show) {
