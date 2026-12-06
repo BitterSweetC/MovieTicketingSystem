@@ -1,0 +1,196 @@
+package movies.service.impl;
+
+import movies.dao.BookingDao;
+import movies.dao.MovieDao;
+import movies.dao.ShowDao;
+import movies.dao.TheaterDao;
+import movies.dao.impl.BookingDaoImpl;
+import movies.dao.impl.MovieDaoImpl;
+import movies.dao.impl.ShowDaoImpl;
+import movies.dao.impl.TheaterDaoImpl;
+import movies.db.ConnectionFactory;
+import movies.db.TransactionManager;
+import movies.entity.Money;
+import movies.entity.dto.SeatReservationDTO;
+import movies.entity.enums.AccessibilityType;
+import movies.entity.enums.BookingStatus;
+import movies.entity.po.Show;
+import movies.entity.po.area.IndoorAuditorium;
+import movies.entity.po.area.Seat;
+import movies.entity.po.theater.IndoorTheater;
+import movies.entity.vo.BookingVO;
+import movies.exception.BookingException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Book and pay against the real database (SQL Server with the sample data). Skipped when no database
+ * is configured. Every booking a test makes is deleted afterwards, so the sample data stays as it was.
+ */
+class BookingManagerTest {
+
+    // From the sample data: alice is a Basic customer, bob a Preferred one.
+    private static final String BASIC = "C001";
+    private static final String PREFERRED = "C002";
+
+    private static ConnectionFactory connections;
+    private static ShowDao showDao;
+    private static TheaterDao theaterDao;
+    private static BookingDao bookingDao;
+    private static BookingManager manager;
+
+    private final List<String> madeHere = new ArrayList<>();
+
+    @BeforeAll
+    static void connect() {
+        try {
+            connections = ConnectionFactory.fromProperties();
+            connections.getConnection().close();
+        } catch (RuntimeException | SQLException e) {
+            Assumptions.abort("No database available: " + e.getMessage());
+        }
+        Clock clock = Clock.systemDefaultZone();
+        MovieDao movieDao = new MovieDaoImpl(connections);
+        theaterDao = new TheaterDaoImpl(connections);
+        showDao = new ShowDaoImpl(connections, movieDao, theaterDao);
+        bookingDao = new BookingDaoImpl(connections, showDao, clock);
+        manager = managerAt(clock);
+    }
+
+    // A BookingManager whose "now" comes from that clock (the DAO uses the same clock).
+    private static BookingManager managerAt(Clock clock) {
+        BookingDao dao = new BookingDaoImpl(connections, showDao, clock);
+        return new BookingManager(showDao, theaterDao, dao, new TransactionManager(connections),
+                new MockPaymentServiceImpl(), clock);
+    }
+
+    // Deletes the bookings this test made.
+    @AfterEach
+    void deleteTestBookings() throws SQLException {
+        try (Connection conn = connections.getConnection()) {
+            for (String bookingId : madeHere) {
+                for (String table : List.of("ticket", "booking_seat", "booking_parking", "booking_show", "booking")) {
+                    try (PreparedStatement ps = conn.prepareStatement(
+                            "DELETE FROM dbo." + table + " WHERE booking_id = ?")) {
+                        ps.setString(1, bookingId);
+                        ps.executeUpdate();
+                    }
+                }
+            }
+        }
+    }
+
+    // ----- indoor seats -----
+
+    @Test
+    void reservingHoldsTheSeatsForTenMinutesAtTheTheatersPrices() {
+        Show show = indoorShow();
+        List<Seat> seats = freeSeats(show, 2);
+        BookingVO booking = reserveSeats(BASIC, show, seats);
+
+        assertEquals(BookingStatus.RESERVED, booking.getStatus());
+        assertTrue(booking.isPayable());
+        assertEquals(8, booking.getConfirmationCode().length());
+        IndoorTheater theater = (IndoorTheater) theaterDao.findByAreaId(show.getScreeningArea().getAreaId()).orElseThrow();
+        Money expected = theater.getSeatPrice(show, seats.get(0)).plus(theater.getSeatPrice(show, seats.get(1)));
+        assertEquals(expected.toString(), booking.getTotalPriceText());
+        long holdMinutes = Duration.between(booking.getCreatedAt(), booking.getExpiresAt()).toMinutes();
+        assertEquals(10, holdMinutes);
+        assertTrue(takenSeats(show).contains(seats.get(0).getSeatId()));
+    }
+
+    @Test
+    void aSeatThatIsHeldCannotBeReservedAgain() {
+        Show show = indoorShow();
+        List<Seat> seats = freeSeats(show, 1);
+        reserveSeats(BASIC, show, seats);
+        BookingException e = assertThrows(BookingException.class, () -> reserveSeats(PREFERRED, show, seats));
+        assertTrue(e.getMessage().contains("just taken"), e.getMessage());
+    }
+
+    // ----- helpers -----
+
+    private BookingVO reserveSeats(String customerId, Show show, List<Seat> seats) {
+        return remember(manager.reserveSeats(seatRequest(customerId, show, seats)));
+    }
+
+    private BookingVO remember(BookingVO booking) {
+        madeHere.add(booking.getBookingId());
+        return booking;
+    }
+
+    private static SeatReservationDTO seatRequest(String customerId, Show show, List<Seat> seats) {
+        SeatReservationDTO request = new SeatReservationDTO();
+        request.setCustomerId(customerId);
+        request.setShowId(show.getShowId());
+        List<String> ids = new ArrayList<>();
+        for (Seat seat : seats) {
+            ids.add(seat.getSeatId());
+        }
+        request.setSeatIds(ids);
+        return request;
+    }
+
+    // An indoor single show that starts in more than three hours and is open to everyone.
+    private static Show indoorShow() {
+        return showWhere("t.venue_type = 'INDOOR' AND s.pair_id = '' AND s.sales_open_at IS NULL"
+                + " AND s.start_time > DATEADD(HOUR, 3, ?) ORDER BY s.start_time, s.show_id");
+    }
+
+    // The first show matching the condition; the ? in it is "now".
+    private static Show showWhere(String condition) {
+        String sql = "SELECT TOP 1 s.show_id FROM dbo.movie_show s"
+                + " JOIN dbo.screening_area a ON a.area_id = s.area_id"
+                + " JOIN dbo.theater t ON t.theater_id = a.theater_id WHERE " + condition;
+        try (Connection conn = connections.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)));
+            try (ResultSet rs = ps.executeQuery()) {
+                Assumptions.assumeTrue(rs.next(), "The sample data has no show for: " + condition);
+                return showDao.findById(rs.getString(1)).orElseThrow();
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // Some ordinary seats of the show that nobody holds right now.
+    private static List<Seat> freeSeats(Show show, int count) {
+        Set<String> taken = takenSeats(show);
+        List<Seat> free = new ArrayList<>();
+        for (Seat seat : ((IndoorAuditorium) show.getScreeningArea()).getSeats()) {
+            if (free.size() < count && !taken.contains(seat.getSeatId())
+                    && seat.getAccessibilityType() == AccessibilityType.NONE) {
+                free.add(seat);
+            }
+        }
+        Assumptions.assumeTrue(free.size() == count, "Not enough free seats in " + show);
+        return free;
+    }
+
+    private static Set<String> takenSeats(Show show) {
+        try (Connection conn = connections.getConnection()) {
+            return bookingDao.findTakenSeatIds(conn, show.getShowId());
+        } catch (SQLException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+}

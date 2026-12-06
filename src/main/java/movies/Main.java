@@ -10,9 +10,13 @@ import movies.dao.impl.ShowDaoImpl;
 import movies.dao.impl.TheaterDaoImpl;
 import movies.db.ConnectionFactory;
 import movies.db.DatabaseLoader;
+import movies.db.TransactionManager;
 import movies.exception.DataAccessException;
 import movies.service.BookingSystem;
+import movies.service.PaymentService;
+import movies.service.impl.BookingManager;
 import movies.service.impl.BookingSystemImpl;
+import movies.service.impl.MockPaymentServiceImpl;
 import movies.service.impl.MovieCatalog;
 import movies.ui.MainFrame;
 
@@ -49,9 +53,12 @@ public final class Main {
         TheaterDao theaterDao = new TheaterDaoImpl(connections);
         ShowDao showDao = new ShowDaoImpl(connections, movieDao, theaterDao);
         BookingDao bookingDao = new BookingDaoImpl(connections, showDao, clock);
+        TransactionManager transactions = new TransactionManager(connections);
+        PaymentService payments = new MockPaymentServiceImpl();
 
         MovieCatalog movieCatalog = new MovieCatalog(movieDao, theaterDao, showDao, bookingDao, connections, clock);
-        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog);
+        BookingManager bookingManager = new BookingManager(showDao, theaterDao, bookingDao, transactions, payments, clock);
+        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog, bookingManager);
 
         SwingUtilities.invokeLater(() -> new MainFrame(bookingSystem).setVisible(true));
     }

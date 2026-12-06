@@ -36,9 +36,11 @@ import java.util.Objects;
 public class BookingSystemImpl implements BookingSystem {
 
     private final MovieCatalog movieCatalog;
+    private final BookingManager bookingManager;
 
-    public BookingSystemImpl(MovieCatalog movieCatalog) {
+    public BookingSystemImpl(MovieCatalog movieCatalog, BookingManager bookingManager) {
         this.movieCatalog = Objects.requireNonNull(movieCatalog, "movieCatalog");
+        this.bookingManager = Objects.requireNonNull(bookingManager, "bookingManager");
     }
 
     private static BookingException notReady(String feature) {
@@ -116,7 +118,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public BookingVO reserveSeats(SeatReservationDTO request) {
-        throw notReady("Booking");
+        return bookingManager.reserveSeats(request);
     }
 
     @Override

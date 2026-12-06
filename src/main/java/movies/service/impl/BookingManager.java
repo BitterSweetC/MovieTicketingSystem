@@ -4,7 +4,16 @@ import movies.dao.BookingDao;
 import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
 import movies.db.TransactionManager;
+import movies.entity.Money;
+import movies.entity.dto.SeatReservationDTO;
 import movies.entity.po.Show;
+import movies.entity.po.area.IndoorAuditorium;
+import movies.entity.po.area.Seat;
+import movies.entity.po.booking.Booking;
+import movies.entity.po.booking.SeatBooking;
+import movies.entity.po.theater.IndoorTheater;
+import movies.entity.po.theater.Theater;
+import movies.entity.vo.BookingVO;
 import movies.exception.BookingException;
 import movies.exception.DataAccessException;
 import movies.service.PaymentService;
@@ -14,7 +23,14 @@ import java.sql.Connection;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * "Book and pay": reserve seats, parking spaces or admissions, check out, cancel, My Bookings and
@@ -49,6 +65,52 @@ public class BookingManager {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
+    // ----- reserve: one method per kind of theater -----
+
+    // Indoor: holds the chosen seats of one show for 10 minutes.
+    public BookingVO reserveSeats(SeatReservationDTO request) {
+        if (request == null) {
+            throw new BookingException("Please choose your seats.");
+        }
+        String customerId = requireCustomer(request.getCustomerId());
+        List<String> seatIds = distinct(request.getSeatIds());
+        if (seatIds.isEmpty()) {
+            throw new BookingException("Please choose at least one seat.");
+        }
+        Show show = findShow(request.getShowId());
+        Theater theater = theaterOf(show);
+        if (!(theater instanceof IndoorTheater indoor) || !(show.getScreeningArea() instanceof IndoorAuditorium room)) {
+            throw new BookingException("Seats can only be chosen for a show in an indoor theater.");
+        }
+        if (show.isDoubleFeature()) {
+            throw new BookingException("This show cannot be sold.");
+        }
+        Map<Seat, Money> prices = new LinkedHashMap<>();
+        for (String seatId : seatIds) {
+            Seat seat = room.findSeat(seatId)
+                    .orElseThrow(() -> new BookingException("That seat is not in this auditorium."));
+            prices.put(seat, indoor.getSeatPrice(show, seat));
+        }
+
+        LocalDateTime now = now();
+        Booking booking = transactions.inTransaction(conn -> {
+            checkCustomerMayBuy(conn, customerId, show, now);
+            showDao.lockShows(conn, List.of(show.getShowId()));
+            Set<String> taken = bookingDao.findTakenSeatIds(conn, show.getShowId());
+            for (Seat seat : prices.keySet()) {
+                if (taken.contains(seat.getSeatId())) {
+                    throw new BookingException("Sorry, seat " + seat.getLabel()
+                            + " was just taken by someone else. Please choose another seat.");
+                }
+            }
+            SeatBooking created = new SeatBooking(newBookingId(), newConfirmationCode(conn), customerId, show,
+                    prices, now, Booking.holdUntil(now, show.getStartTime()));
+            bookingDao.insert(conn, created);
+            return created;
+        });
+        return BookingVO.from(booking, theater, now);
+    }
+
     // ----- rules shared by the use cases -----
 
     /**
@@ -78,6 +140,48 @@ public class BookingManager {
             }
         }
         throw new DataAccessException("Could not find a free confirmation code.");
+    }
+
+    private static String newBookingId() {
+        return "BK-" + UUID.randomUUID();
+    }
+
+    private Show findShow(String showId) {
+        if (isBlank(showId)) {
+            throw new BookingException("Show not found.");
+        }
+        return showDao.findById(showId.trim()).orElseThrow(() -> new BookingException("Show not found."));
+    }
+
+    private Theater theaterOf(Show show) {
+        String areaId = show.getScreeningArea().getAreaId();
+        return theaterDao.findByAreaId(areaId)
+                .orElseThrow(() -> new DataAccessException("No theater owns area " + areaId));
+    }
+
+    // The signed-in customer's id, or an error if nobody is signed in.
+    private static String requireCustomer(String customerId) {
+        if (isBlank(customerId)) {
+            throw new BookingException("Please sign in first.");
+        }
+        return customerId.trim();
+    }
+
+    // The ids without blanks or repeats, in the order they were picked.
+    private static List<String> distinct(List<String> ids) {
+        Set<String> unique = new LinkedHashSet<>();
+        if (ids != null) {
+            for (String id : ids) {
+                if (!isBlank(id)) {
+                    unique.add(id.trim());
+                }
+            }
+        }
+        return new ArrayList<>(unique);
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
     }
 
     // Now, to the second, like the datetime2(0) columns.
