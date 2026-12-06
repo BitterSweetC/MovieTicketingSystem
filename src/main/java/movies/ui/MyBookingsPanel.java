@@ -2,8 +2,10 @@ package movies.ui;
 
 import movies.entity.enums.BookingStatus;
 import movies.entity.vo.BookingVO;
+import movies.entity.vo.TicketVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
+import movies.ui.components.TicketCard;
 import movies.ui.components.UiSupport;
 
 import javax.swing.BorderFactory;
@@ -12,12 +14,14 @@ import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -26,6 +30,8 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 /**
  * My Bookings: every booking of the signed-in customer, newest first, with its status. A booking on
@@ -51,10 +57,13 @@ public final class MyBookingsPanel extends JPanel {
 
     private final DefaultListModel<BookingVO> bookings = new DefaultListModel<>();
     private final JList<BookingVO> bookingList = new JList<>(bookings);
+    private final DefaultListModel<TicketVO> tickets = new DefaultListModel<>();
+    private final JList<TicketVO> ticketList = new JList<>(tickets);
     private final JLabel message = label(" ", 14, MUTED, Font.PLAIN);
     private final JPanel details = new JPanel();
     private final JButton payNow = new JButton("Pay now");
     private final JButton cancel = new JButton("Cancel booking");
+    private final JButton openTicket = new JButton("Open e-ticket");
     private int loadRequest;
 
     public MyBookingsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -82,10 +91,25 @@ public final class MyBookingsPanel extends JPanel {
         details.setBackground(Theme.BACKGROUND);
         details.setBorder(new EmptyBorder(22, 26, 22, 26));
 
+        ticketList.setBackground(Theme.BACKGROUND);
+        ticketList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        ticketList.setCellRenderer(new TicketRenderer());
+        ticketList.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    openTicket();
+                }
+            }
+        });
+        ticketList.addListSelectionListener(e -> updateButtons());
+
         style(payNow, Theme.ACCENT);
         payNow.addActionListener(e -> payNow());
         style(cancel, QUIET);
         cancel.addActionListener(e -> cancelSelected());
+        style(openTicket, QUIET);
+        openTicket.addActionListener(e -> openTicket());
 
         JPanel center = new JPanel(new BorderLayout());
         center.setBackground(Theme.BACKGROUND);
@@ -163,6 +187,7 @@ public final class MyBookingsPanel extends JPanel {
     // Fills the right side with the chosen booking: what, when, status, prices, actions and tickets.
     private void showDetails(BookingVO booking) {
         details.removeAll();
+        tickets.clear();
         if (booking == null) {
             details.add(label("Choose a booking on the left.", 15, MUTED, Font.PLAIN));
             updateButtons();
@@ -204,10 +229,26 @@ public final class MyBookingsPanel extends JPanel {
         buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
         buttons.add(payNow);
         buttons.add(cancel);
+        buttons.add(openTicket);
         buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, buttons.getPreferredSize().height));
         details.add(buttons);
         details.add(Box.createVerticalStrut(16));
 
+        if (booking.getTickets().isEmpty()) {
+            String none = booking.getStatus() == BookingStatus.RESERVED
+                    ? "Your e-tickets appear here after you pay." : "This booking has no tickets.";
+            details.add(label(none, 13, MUTED, Font.PLAIN));
+        } else {
+            details.add(label("E-TICKETS · double-click one to open it", 12, MUTED, Font.BOLD));
+            details.add(Box.createVerticalStrut(6));
+            for (TicketVO ticket : booking.getTickets()) {
+                tickets.addElement(ticket);
+            }
+            ticketList.setAlignmentX(Component.LEFT_ALIGNMENT);
+            ticketList.setMaximumSize(new Dimension(Integer.MAX_VALUE, ticketList.getPreferredSize().height));
+            ticketList.setSelectedIndex(0);
+            details.add(ticketList);
+        }
         details.add(Box.createVerticalGlue());
         updateButtons();
         details.revalidate();
@@ -218,6 +259,8 @@ public final class MyBookingsPanel extends JPanel {
         BookingVO booking = bookingList.getSelectedValue();
         payNow.setVisible(booking != null && booking.isPayable());
         cancel.setVisible(booking != null && booking.isCancellable());
+        openTicket.setVisible(booking != null && !booking.getTickets().isEmpty());
+        openTicket.setEnabled(ticketList.getSelectedValue() != null);
     }
 
     // ----- actions -----
@@ -261,6 +304,29 @@ public final class MyBookingsPanel extends JPanel {
                     JOptionPane.showMessageDialog(this, done);
                     refresh();
                 });
+    }
+
+    // Shows the chosen ticket as a full e-ticket, read fresh from the system.
+    private void openTicket() {
+        TicketVO chosen = ticketList.getSelectedValue();
+        if (chosen == null) {
+            return;
+        }
+        MovieUiWork.run(this, () -> bookingSystem.getTicketDetails(chosen.getTicketId()), ticket -> {
+            if (ticket == null) {
+                return;
+            }
+            JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "E-ticket");
+            dialog.setModal(true);
+            JPanel holder = new JPanel(new BorderLayout());
+            holder.setBackground(Theme.BACKGROUND);
+            holder.setBorder(new EmptyBorder(20, 20, 20, 20));
+            holder.add(new TicketCard(ticket), BorderLayout.CENTER);
+            dialog.setContentPane(holder);
+            dialog.pack();
+            dialog.setLocationRelativeTo(this);
+            dialog.setVisible(true);
+        });
     }
 
     // ----- text -----
@@ -351,6 +417,25 @@ public final class MyBookingsPanel extends JPanel {
             setBackground(isSelected ? SELECTED : Theme.BACKGROUND);
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(40, 42, 48)), new EmptyBorder(10, 16, 10, 12)));
+            return this;
+        }
+    }
+
+    // One e-ticket in the details: where it admits and its ticket number.
+    private static final class TicketRenderer extends DefaultListCellRenderer {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                      boolean isSelected, boolean cellHasFocus) {
+            super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+            TicketVO ticket = (TicketVO) value;
+            String category = ticket.getSeatCategory() == null ? "" : " (" + ticket.getSeatCategory().getDisplayName() + ")";
+            setText("<html><b>" + escape(ticket.getLocationLabel()) + "</b>" + category
+                    + "<span style='color:#abb0ba'>  ·  " + escape(ticket.getTicketId()) + "</span></html>");
+            setForeground(WHITE);
+            setBackground(isSelected ? SELECTED : Theme.SURFACE);
+            setBorder(new EmptyBorder(7, 12, 7, 12));
             return this;
         }
     }
