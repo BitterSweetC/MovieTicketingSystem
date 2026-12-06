@@ -74,3 +74,18 @@ change never changes a booking that already exists.
 
 **What we chose not to do.** A second ticket for the second movie of a double feature. One ticket covers
 both shows, because the customer pays once and keeps the same seat or space for both.
+
+### PaymentService (interface) and MockPaymentServiceImpl
+
+**What it is for.** The only way the program takes or gives back money:
+- `pay(amount, method)` returns a payment reference
+- `refund(reference, amount)` returns a refund reference
+
+Ticket checkout uses it, and so do the Preferred upgrade and food orders.
+
+**Why an interface.** Code that charges the customer should not care how the money moves. Today it
+is a simulation (`MockPaymentServiceImpl`). Every method succeeds except "DECLINE", which the demo
+uses to show a failed payment. A real gateway, or a test double that always fails, could replace it
+without changing BookingManager.
+
+**What we chose not to do.** A real bank connection (R15 says payment is simulated).
