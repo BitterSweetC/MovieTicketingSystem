@@ -46,3 +46,31 @@ lives in one place.
 and a head count. Two of the three would always be empty, and every method would need an if/else on
 the theater type. The database still has one `booking` table. The kind of booking comes from the
 show's theater type, the same way a screening area gets its kind, so no type column is needed.
+
+### SeatBooking, ParkingBooking, AdmissionBooking
+
+**What they are for.**
+
+| Kind | Theater | What it holds | Total | Tickets |
+|---|---|---|---|---|
+| SeatBooking | Indoor | seats, each with the price it was sold at | sum of the seat prices | one per seat |
+| ParkingBooking | Drive-in | parking spaces, each with its price | sum of the space prices (one price per car) | one per space, covering both movies |
+| AdmissionBooking | Outdoor | number of people | people × first show's base price | one general admission per person |
+
+A seat's price is the show's base price plus the theater's surcharge for the seat category, so the
+same seat type can cost more in one theater than in another (R02).
+
+**Why subclasses.** Each one *is a* booking and follows the same states and rules, but answers the
+three abstract questions in its own way.
+
+**What we chose not to do.** We don't recompute prices from the current show price. Each seat and space
+keeps the price it was sold at (`unit_price` in `booking_seat` and `booking_parking`), so a later price
+change never changes a booking that already exists.
+
+### Ticket
+
+**What it is for.** One e-ticket of a paid booking. It points to a seat, a parking space, or nothing
+(general admission). `getLocationLabel()` gives "A5", "P12" or "General admission".
+
+**What we chose not to do.** A second ticket for the second movie of a double feature. One ticket covers
+both shows, because the customer pays once and keeps the same seat or space for both.
