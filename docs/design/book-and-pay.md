@@ -186,3 +186,14 @@ the hold ends.
 
 Basic customers can't cancel after paying. A cancelled booking is kept with its cancel time, so
 My Bookings still shows it.
+
+## How the objects map to the tables
+
+| Object | Table(s) |
+|---|---|
+| Booking (all three kinds) | booking |
+| its show(s) | booking_show (1 row, or 2 for a double feature) |
+| SeatBooking's seats and prices | booking_seat |
+| ParkingBooking's spaces and prices | booking_parking |
+| AdmissionBooking's head count | booking.admission_count |
+| Ticket | ticket (seat_id or space_id, or neither for general admission) |
