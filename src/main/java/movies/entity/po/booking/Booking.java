@@ -1,6 +1,10 @@
 package movies.entity.po.booking;
 
+import movies.entity.po.Show;
+
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * One purchase: one show, or a double feature (two shows paid once). This class keeps the rules every
@@ -15,6 +19,30 @@ public abstract class Booking {
     // How long an unpaid booking holds its seats, spaces or admissions.
     public static final int HOLD_MINUTES = 10;
 
+    private final String bookingId;
+    private final String confirmationCode;
+    private final String customerId;
+    private final List<Show> shows;
+    private final LocalDateTime createdAt;
+    private final LocalDateTime expiresAt;
+
+    // A new booking starts RESERVED. shows has 1 show, or 2 for a double feature (earliest first).
+    protected Booking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
+                      LocalDateTime createdAt, LocalDateTime expiresAt) {
+        this.bookingId = Objects.requireNonNull(bookingId, "bookingId");
+        this.confirmationCode = Objects.requireNonNull(confirmationCode, "confirmationCode");
+        this.customerId = Objects.requireNonNull(customerId, "customerId");
+        if (shows == null || shows.isEmpty() || shows.size() > 2) {
+            throw new IllegalArgumentException("A booking has 1 show, or 2 for a double feature");
+        }
+        this.shows = List.copyOf(shows);
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
+        this.expiresAt = Objects.requireNonNull(expiresAt, "expiresAt");
+        if (!expiresAt.isAfter(createdAt)) {
+            throw new IllegalArgumentException("expiresAt must be after createdAt");
+        }
+    }
+
     /**
      * When the hold of a booking made now runs out: 10 minutes from now, or earlier if the show
      * starts sooner (the sales cutoff).
@@ -26,4 +54,11 @@ public abstract class Booking {
         }
         return tenMinutes;
     }
+
+    public String getBookingId() { return bookingId; }
+    public String getConfirmationCode() { return confirmationCode; }
+    public String getCustomerId() { return customerId; }
+    public List<Show> getShows() { return shows; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getExpiresAt() { return expiresAt; }
 }

@@ -1,4 +1,30 @@
 package movies.entity.po.booking;
 
+import movies.entity.Money;
+import movies.entity.po.Show;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * An outdoor booking: a double feature for a number of people. Outdoor theaters have no seats, so
+ * nobody gets a place, only an admission. Price per person = the first show's base price; the second
+ * movie is free. One general-admission ticket per person.
+ */
 public class AdmissionBooking extends Booking {
+
+    private final int admissionCount;
+    private final Money pricePerPerson;
+
+    public AdmissionBooking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
+                            int admissionCount, Money pricePerPerson,
+                            LocalDateTime createdAt, LocalDateTime expiresAt) {
+        super(bookingId, confirmationCode, customerId, shows, createdAt, expiresAt);
+        if (admissionCount <= 0) {
+            throw new IllegalArgumentException("An admission booking is for at least one person");
+        }
+        this.admissionCount = admissionCount;
+        this.pricePerPerson = Objects.requireNonNull(pricePerPerson, "pricePerPerson");
+    }
 }
