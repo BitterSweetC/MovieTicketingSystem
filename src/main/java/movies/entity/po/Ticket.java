@@ -28,6 +28,17 @@ public class Ticket {
         this.issuedAt = Objects.requireNonNull(issuedAt, "issuedAt");
     }
 
+    // What the ticket admits: a seat label such as "A5", a space label such as "P12", or "General admission".
+    public String getLocationLabel() {
+        if (seat != null) {
+            return seat.getLabel();
+        }
+        if (parkingSpace != null) {
+            return parkingSpace.getLabel();
+        }
+        return "General admission";
+    }
+
     public String getTicketId() { return ticketId; }
 
     // Null unless the ticket is for an indoor seat.
