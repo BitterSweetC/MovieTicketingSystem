@@ -179,6 +179,12 @@ public class BookingDaoImpl implements BookingDao {
         }
     }
 
+    @Override
+    public int expireOverdue(Connection conn, LocalDateTime now) {
+        return update(conn, "UPDATE dbo.booking SET current_status = 'EXPIRED'"
+                + " WHERE current_status = 'RESERVED' AND expires_at <= ?", toTimestamp(now));
+    }
+
     // ----- small JDBC helpers -----
 
     // "Now" from the program's clock, to the second like the datetime2(0) columns.

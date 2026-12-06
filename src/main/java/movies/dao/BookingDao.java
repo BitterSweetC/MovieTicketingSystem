@@ -3,6 +3,7 @@ package movies.dao;
 import movies.entity.po.booking.Booking;
 
 import java.sql.Connection;
+import java.time.LocalDateTime;
 import java.util.Set;
 
 /**
@@ -41,4 +42,7 @@ public interface BookingDao {
 
     // Saves the e-tickets of a booking that was just paid.
     void insertTickets(Connection conn, Booking booking);
+
+    // Marks every unpaid booking whose hold has run out as EXPIRED. Returns how many were changed.
+    int expireOverdue(Connection conn, LocalDateTime now);
 }
