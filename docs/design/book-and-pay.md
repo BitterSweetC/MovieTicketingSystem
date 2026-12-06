@@ -176,3 +176,13 @@ nothing. The Pay button is also disabled while a payment runs.
 
 A declined payment changes nothing. The booking stays RESERVED and the customer can try again until
 the hold ends.
+
+## Cancelling and refunds (B02)
+
+| Booking | Who can cancel | When | What happens |
+|---|---|---|---|
+| On hold (unpaid) | the customer who made it | any time before the hold ends | its places are free again at once; for a double feature, both shows are freed together |
+| Paid | Preferred members only | before the (first) show starts | full refund through PaymentService, then CANCELLED with the refund reference |
+
+Basic customers can't cancel after paying. A cancelled booking is kept with its cancel time, so
+My Bookings still shows it.
