@@ -138,7 +138,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public BookingStatus cancelBooking(String customerId, String bookingId) {
-        throw notReady("Cancelling");
+        return bookingManager.cancelBooking(customerId, bookingId);
     }
 
     @Override

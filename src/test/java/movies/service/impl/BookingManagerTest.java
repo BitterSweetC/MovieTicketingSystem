@@ -53,6 +53,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -209,6 +210,20 @@ class BookingManagerTest {
         Show show = indoorShow();
         BookingException e = assertThrows(BookingException.class, () -> reserveSeats(null, show, freeSeats(show, 1)));
         assertEquals("Please sign in first.", e.getMessage());
+    }
+
+    // ----- cancelling -----
+
+    @Test
+    void cancellingAHoldFreesTheSeatsAtOnce() {
+        Show show = indoorShow();
+        List<Seat> seats = freeSeats(show, 1);
+        BookingVO booking = reserveSeats(BASIC, show, seats);
+
+        assertEquals(BookingStatus.CANCELLED, manager.cancelBooking(BASIC, booking.getBookingId()));
+        assertFalse(takenSeats(show).contains(seats.get(0).getSeatId()));
+        assertThrows(BookingException.class, () -> manager.checkout(payment(BASIC, booking, "CARD")));
+        assertEquals(BookingStatus.CANCELLED, manager.cancelBooking(BASIC, booking.getBookingId()));
     }
 
     // ----- double features -----

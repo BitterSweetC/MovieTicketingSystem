@@ -265,6 +265,39 @@ public class BookingManager {
         return tickets;
     }
 
+    // ----- cancel -----
+
+    /**
+     * Cancels a booking of this customer and returns its new status.
+     * On hold: cancelled at once and its places are free again (B02).
+     * Paid: only a Preferred member, before the first show starts, with a full refund.
+     * Returns EXPIRED if the hold had already run out, and CANCELLED if it was already cancelled.
+     */
+    public BookingStatus cancelBooking(String customerId, String bookingId) {
+        String customer = requireCustomer(customerId);
+        if (isBlank(bookingId)) {
+            throw new BookingException("Booking not found.");
+        }
+        LocalDateTime now = now();
+        return transactions.inTransaction(conn -> {
+            Booking booking = lockOwnBooking(conn, bookingId, customer);
+            BookingStatus status = booking.getStatus();
+            if (status == BookingStatus.CANCELLED || status == BookingStatus.EXPIRED) {
+                return status;
+            }
+            if (status == BookingStatus.RESERVED) {
+                if (booking.expire(now)) {
+                    bookingDao.updateStatus(conn, booking);
+                    return BookingStatus.EXPIRED;
+                }
+                booking.cancelUnpaid(now);
+                bookingDao.updateStatus(conn, booking);
+                return BookingStatus.CANCELLED;
+            }
+            throw new BookingException("A paid booking can't be cancelled.");
+        });
+    }
+
     // ----- My Bookings and e-tickets -----
 
     // The customer's bookings, newest first. Holds that ran out are marked EXPIRED first.
