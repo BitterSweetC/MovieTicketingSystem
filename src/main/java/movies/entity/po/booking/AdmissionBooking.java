@@ -27,4 +27,12 @@ public class AdmissionBooking extends Booking {
         this.admissionCount = admissionCount;
         this.pricePerPerson = Objects.requireNonNull(pricePerPerson, "pricePerPerson");
     }
+
+    public int getAdmissionCount() {
+        return admissionCount;
+    }
+
+    public Money getPricePerPerson() {
+        return pricePerPerson;
+    }
 }
