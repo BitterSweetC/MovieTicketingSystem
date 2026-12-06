@@ -89,3 +89,29 @@ uses to show a failed payment. A real gateway, or a test double that always fail
 without changing BookingManager.
 
 **What we chose not to do.** A real bank connection (R15 says payment is simulated).
+
+### BookingManager
+
+**What it is for.** The book-and-pay use cases:
+- `reserveSeats`, `reserveParkingSpaces`, `reserveAdmission`
+- `checkout`
+- `cancelBooking`
+- `findBookingsByCustomerId`
+- `getTicketDetails`
+
+It checks every rule and throws a `BookingException` with a message the screen shows as it is.
+BookingSystemImpl forwards these calls to it, so the three of us never edit the same service class.
+
+**What we chose not to do.** Putting rules in the screens. A listener only builds a DTO, calls one
+method and shows the VO or the error message.
+
+### BookingDao, BookingDaoImpl and TransactionManager
+
+**What they are for.**
+- BookingDaoImpl is the only code that writes SQL for bookings. When it reads a booking back, it builds
+  the right subclass from the show's area: indoor auditorium, drive-in lot or outdoor area.
+- TransactionManager runs one use case on one connection and commits, or rolls back if anything throws.
+  All of a use case's statements and locks share one transaction.
+
+**Why an interface for the DAO.** BookingManager only knows *what* it needs (save, lock, find), not how
+SQL Server does it.
