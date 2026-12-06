@@ -1,5 +1,6 @@
 package movies.ui;
 
+import movies.entity.enums.BookingStatus;
 import movies.entity.vo.BookingVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
@@ -13,6 +14,7 @@ import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
@@ -52,6 +54,7 @@ public final class MyBookingsPanel extends JPanel {
     private final JLabel message = label(" ", 14, MUTED, Font.PLAIN);
     private final JPanel details = new JPanel();
     private final JButton payNow = new JButton("Pay now");
+    private final JButton cancel = new JButton("Cancel booking");
     private int loadRequest;
 
     public MyBookingsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -81,6 +84,8 @@ public final class MyBookingsPanel extends JPanel {
 
         style(payNow, Theme.ACCENT);
         payNow.addActionListener(e -> payNow());
+        style(cancel, QUIET);
+        cancel.addActionListener(e -> cancelSelected());
 
         JPanel center = new JPanel(new BorderLayout());
         center.setBackground(Theme.BACKGROUND);
@@ -198,6 +203,7 @@ public final class MyBookingsPanel extends JPanel {
         buttons.setOpaque(false);
         buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
         buttons.add(payNow);
+        buttons.add(cancel);
         buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, buttons.getPreferredSize().height));
         details.add(buttons);
         details.add(Box.createVerticalStrut(16));
@@ -211,6 +217,7 @@ public final class MyBookingsPanel extends JPanel {
     private void updateButtons() {
         BookingVO booking = bookingList.getSelectedValue();
         payNow.setVisible(booking != null && booking.isPayable());
+        cancel.setVisible(booking != null && booking.isCancellable());
     }
 
     // ----- actions -----
@@ -223,6 +230,37 @@ public final class MyBookingsPanel extends JPanel {
         }
         navigator.showCheckout(booking);
         refresh();
+    }
+
+    // Cancels the chosen booking: a hold at once, a paid booking only for members (with a refund).
+    private void cancelSelected() {
+        BookingVO booking = bookingList.getSelectedValue();
+        if (booking == null) {
+            return;
+        }
+        String question = booking.getStatus() == BookingStatus.CONFIRMED
+                ? "Cancel this paid booking? Preferred members get the full "
+                + UiSupport.money(booking.getTotalPriceText()) + " back."
+                : "Cancel this booking? What it holds is released at once.";
+        int answer = JOptionPane.showConfirmDialog(this, question, "Cancel booking", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+        MovieUiWork.run(this, () -> bookingSystem.cancelBooking(booking.getCustomerId(), booking.getBookingId()),
+                status -> {
+                    if (status == null) {
+                        return;
+                    }
+                    String done = "Booking cancelled.";
+                    if (status == BookingStatus.EXPIRED) {
+                        done = "The hold had already run out.";
+                    } else if (booking.getStatus() == BookingStatus.CONFIRMED) {
+                        done = "Booking cancelled. " + UiSupport.money(booking.getTotalPriceText())
+                                + " will be refunded.";
+                    }
+                    JOptionPane.showMessageDialog(this, done);
+                    refresh();
+                });
     }
 
     // ----- text -----
