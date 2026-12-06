@@ -10,6 +10,7 @@ import movies.entity.po.Ticket;
 import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.IndoorAuditorium;
 import movies.entity.po.area.ParkingSpace;
+import movies.entity.po.area.ScreeningArea;
 import movies.entity.po.area.Seat;
 import movies.entity.po.booking.AdmissionBooking;
 import movies.entity.po.booking.Booking;
@@ -27,6 +28,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -270,6 +272,46 @@ public class BookingDaoImpl implements BookingDao {
             throw new DataAccessException("A parking space of booking " + bookingId + " is not in " + lot.getName());
         }
         return result;
+    }
+
+    // The booking's tickets, with the seat or space each one points to.
+    private List<Ticket> tickets(Connection conn, String bookingId, ScreeningArea area) {
+        String sql = "SELECT ticket_id, seat_id, space_id, issued_at FROM dbo.ticket WHERE booking_id = ?"
+                + " ORDER BY issued_at, ticket_id";
+        List<Ticket> tickets = new ArrayList<>();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, bookingId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Seat seat = null;
+                    ParkingSpace space = null;
+                    String seatId = rs.getString("seat_id");
+                    String spaceId = rs.getString("space_id");
+                    if (seatId != null && area instanceof IndoorAuditorium room) {
+                        seat = room.findSeat(seatId).orElse(null);
+                    }
+                    if (spaceId != null && area instanceof DriveInScreeningArea lot) {
+                        space = lot.findParkingSpace(spaceId).orElse(null);
+                    }
+                    tickets.add(new Ticket(rs.getString("ticket_id"), seat, space, getDateTime(rs, "issued_at")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not read the tickets of booking " + bookingId, e);
+        }
+        tickets.sort(Comparator.comparingInt(ticket -> position(ticket, area)));
+        return tickets;
+    }
+
+    // Where a ticket's seat or space is in the area (front row first), so tickets come in seat order.
+    private static int position(Ticket ticket, ScreeningArea area) {
+        if (ticket.getSeat() != null && area instanceof IndoorAuditorium room) {
+            return room.getSeats().indexOf(ticket.getSeat());
+        }
+        if (ticket.getParkingSpace() != null && area instanceof DriveInScreeningArea lot) {
+            return lot.getParkingSpaces().indexOf(ticket.getParkingSpace());
+        }
+        return 0;
     }
 
     // ----- small JDBC helpers -----
