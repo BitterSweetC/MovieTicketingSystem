@@ -44,6 +44,15 @@ public class ParkingBooking extends Booking {
         return total;
     }
 
+    @Override
+    public List<String> getLocationLabels() {
+        List<String> labels = new ArrayList<>();
+        for (ParkingSpace space : spacePrices.keySet()) {
+            labels.add(space.getLabel());
+        }
+        return labels;
+    }
+
     // The booked spaces, in the order they were picked.
     public List<ParkingSpace> getParkingSpaces() {
         return new ArrayList<>(spacePrices.keySet());

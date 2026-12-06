@@ -7,6 +7,7 @@ import movies.entity.enums.SeatCategory;
 import movies.entity.po.Movie;
 import movies.entity.po.Show;
 import movies.entity.po.Ticket;
+import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.IndoorAuditorium;
 import movies.entity.po.area.OutdoorScreeningArea;
 import movies.entity.po.area.ParkingSpace;
@@ -15,11 +16,14 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // The booking rules and the three kinds of booking, without a database.
 class BookingTest {
@@ -45,6 +49,36 @@ class BookingTest {
         assertEquals(startsSoon, Booking.holdUntil(NOW, startsSoon));
     }
 
+    // ----- the three kinds -----
+
+    @Test
+    void seatBookingCostsTheSumOfItsSeatPrices() {
+        SeatBooking booking = seatBooking();
+        assertEquals(2, booking.getQuantity());
+        assertEquals(Money.of("34.00"), booking.calculateTotal());
+        assertEquals(List.of("A1", "C4"), booking.getLocationLabels());
+        assertEquals(Money.of("22.00"), booking.getPriceOf(a1));
+        assertFalse(booking.isDoubleFeature());
+    }
+
+    @Test
+    void parkingBookingChargesEachSpaceOnceForBothMovies() {
+        ParkingBooking booking = parkingBooking();
+        assertTrue(booking.isDoubleFeature());
+        assertEquals(2, booking.getQuantity());
+        assertEquals(Money.of("30.00"), booking.calculateTotal());
+        assertEquals(List.of("P1", "P2"), booking.getLocationLabels());
+    }
+
+    @Test
+    void admissionBookingIsPeopleTimesThePricePerPerson() {
+        AdmissionBooking booking = admissionBooking(3);
+        assertEquals(3, booking.getQuantity());
+        assertEquals(Money.of("36.00"), booking.calculateTotal());
+        assertEquals(List.of("3 people"), booking.getLocationLabels());
+        assertEquals(List.of("1 person"), admissionBooking(1).getLocationLabels());
+    }
+
     // ----- refused bookings -----
 
     @Test
@@ -68,6 +102,34 @@ class BookingTest {
     void aTicketIsNeverForASeatAndASpaceTogether() {
         ParkingSpace space = new ParkingSpace("L1-P1", "P1");
         assertThrows(IllegalArgumentException.class, () -> new Ticket("TK-1", a1, space, NOW));
+    }
+
+    // ----- test data -----
+
+    private SeatBooking seatBooking() {
+        Map<Seat, Money> prices = new LinkedHashMap<>();
+        prices.put(a1, Money.of("22.00"));
+        prices.put(c4, Money.of("12.00"));
+        return new SeatBooking("BK-1", "ABCDEFGH", "C001", indoorShow(), prices,
+                NOW, Booking.holdUntil(NOW, SHOW_START));
+    }
+
+    private ParkingBooking parkingBooking() {
+        Map<ParkingSpace, Money> prices = new LinkedHashMap<>();
+        prices.put(new ParkingSpace("L1-P1", "P1"), Money.of("15.00"));
+        prices.put(new ParkingSpace("L1-P2", "P2"), Money.of("15.00"));
+        DriveInScreeningArea lot = new DriveInScreeningArea("L1", "Lot");
+        List<Show> pair = List.of(
+                new Show("S1", movie, lot, SHOW_START, SHOW_START.plusHours(2), Money.of("15"), "PAIR", null),
+                new Show("S2", secondMovie, lot, SHOW_START.plusHours(2), SHOW_START.plusHours(4),
+                        Money.of("18"), "PAIR", null));
+        return new ParkingBooking("BK-2", "JKLMNPQR", "C001", pair, prices,
+                NOW, Booking.holdUntil(NOW, SHOW_START));
+    }
+
+    private AdmissionBooking admissionBooking(int people) {
+        return new AdmissionBooking("BK-3", "STUVWXYZ", "C001", outdoorPair(), people, Money.of("12.00"),
+                NOW, Booking.holdUntil(NOW, SHOW_START));
     }
 
     private Show indoorShow() {

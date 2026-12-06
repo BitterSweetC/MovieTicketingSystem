@@ -39,6 +39,12 @@ public class AdmissionBooking extends Booking {
         return pricePerPerson.times(admissionCount);
     }
 
+    @Override
+    public List<String> getLocationLabels() {
+        String people = admissionCount == 1 ? "1 person" : admissionCount + " people";
+        return List.of(people);
+    }
+
     public int getAdmissionCount() {
         return admissionCount;
     }

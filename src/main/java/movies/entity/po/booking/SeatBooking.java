@@ -44,6 +44,15 @@ public class SeatBooking extends Booking {
         return total;
     }
 
+    @Override
+    public List<String> getLocationLabels() {
+        List<String> labels = new ArrayList<>();
+        for (Seat seat : seatPrices.keySet()) {
+            labels.add(seat.getLabel());
+        }
+        return labels;
+    }
+
     // The booked seats, in the order they were picked.
     public List<Seat> getSeats() {
         return new ArrayList<>(seatPrices.keySet());

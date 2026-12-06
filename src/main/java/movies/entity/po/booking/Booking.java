@@ -62,6 +62,9 @@ public abstract class Booking {
     // The price of the whole booking. Paid once, even for a double feature.
     public abstract Money calculateTotal();
 
+    // The labels of what was booked, for example ["A5", "A6"], ["P12"] or ["4 people"].
+    public abstract List<String> getLocationLabels();
+
     // ----- other questions about the booking -----
 
     public boolean belongsTo(String customerId) {
