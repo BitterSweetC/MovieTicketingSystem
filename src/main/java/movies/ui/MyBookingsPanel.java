@@ -1,0 +1,215 @@
+package movies.ui;
+
+import movies.entity.vo.BookingVO;
+import movies.service.BookingSystem;
+import movies.ui.components.Theme;
+import movies.ui.components.UiSupport;
+
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.border.EmptyBorder;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+
+/**
+ * My Bookings: every booking of the signed-in customer, newest first, with its status. A booking on
+ * hold can be paid or cancelled here (B02); a paid one shows its e-tickets (B07), and a Preferred
+ * member can cancel it with a refund before the show. Person 3 adds the service and food buttons
+ * with addExtraButton and reads the chosen booking and ticket with getSelectedBooking/getSelectedTicket.
+ */
+public final class MyBookingsPanel extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+
+    private static final Color SELECTED = new Color(44, 62, 86);
+    private static final Color WHITE = new Color(247, 248, 250);
+    private static final Color MUTED = new Color(171, 176, 186);
+    private static final Color QUIET = new Color(51, 55, 63);
+    private static final Color RED = new Color(239, 143, 134);
+    private static final Color GREEN = new Color(96, 196, 132);
+    private static final Color AMBER = new Color(232, 186, 92);
+
+    private final transient BookingSystem bookingSystem;
+    private final transient Navigator navigator;
+
+    private final DefaultListModel<BookingVO> bookings = new DefaultListModel<>();
+    private final JList<BookingVO> bookingList = new JList<>(bookings);
+    private final JLabel message = label(" ", 14, MUTED, Font.PLAIN);
+    private int loadRequest;
+
+    public MyBookingsPanel(BookingSystem bookingSystem, Navigator navigator) {
+        super(new BorderLayout());
+        this.bookingSystem = bookingSystem;
+        this.navigator = navigator;
+        setBackground(Theme.BACKGROUND);
+        add(topBar(), BorderLayout.NORTH);
+
+        bookingList.setBackground(Theme.BACKGROUND);
+        bookingList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        bookingList.setCellRenderer(new BookingRenderer());
+        JScrollPane listScroll = new JScrollPane(bookingList);
+        listScroll.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(49, 51, 57)));
+        listScroll.setPreferredSize(new Dimension(430, 600));
+        listScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        listScroll.getViewport().setBackground(Theme.BACKGROUND);
+
+        JPanel center = new JPanel(new BorderLayout());
+        center.setBackground(Theme.BACKGROUND);
+        center.add(listScroll, BorderLayout.CENTER);
+        add(center, BorderLayout.CENTER);
+    }
+
+    // ----- for MainFrame and Person 3 -----
+
+    // Reloads the bookings of the signed-in customer. Called each time the screen is shown.
+    public void refresh() {
+        String customerId = navigator.getCurrentCustomerId();
+        bookings.clear();
+        if (customerId == null) {
+            message.setText("Please sign in to see your bookings.");
+            return;
+        }
+        message.setText("Loading your bookings…");
+        int request = ++loadRequest;
+        MovieUiWork.run(this, () -> bookingSystem.findBookingsByCustomerId(customerId), list -> {
+            if (request != loadRequest) {
+                return;
+            }
+            if (list == null) {
+                message.setText("Could not load your bookings.");
+                return;
+            }
+            for (BookingVO booking : list) {
+                bookings.addElement(booking);
+            }
+            message.setText(list.isEmpty() ? "You have no bookings yet." : list.size() + " bookings");
+            if (!list.isEmpty()) {
+                bookingList.setSelectedIndex(0);
+            }
+        });
+    }
+
+    // ----- layout -----
+
+    private JPanel topBar() {
+        JPanel top = new JPanel(new BorderLayout());
+        top.setBackground(Theme.BACKGROUND);
+        top.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)), new EmptyBorder(18, 28, 18, 28)));
+        JButton back = new JButton("←  Back to movies");
+        back.setForeground(WHITE);
+        back.setFont(back.getFont().deriveFont(Font.BOLD, 14f));
+        back.setContentAreaFilled(false);
+        back.setFocusPainted(false);
+        back.setBorder(null);
+        back.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        back.addActionListener(e -> navigator.showBrowse());
+        top.add(back, BorderLayout.WEST);
+
+        JPanel middle = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
+        middle.setOpaque(false);
+        middle.add(label("My Bookings", 20, WHITE, Font.BOLD));
+        middle.add(message);
+        top.add(middle, BorderLayout.CENTER);
+
+        JButton reload = new JButton("Refresh");
+        style(reload, QUIET);
+        reload.addActionListener(e -> refresh());
+        top.add(reload, BorderLayout.EAST);
+        return top;
+    }
+
+    // ----- text -----
+
+    private static String statusText(BookingVO booking) {
+        switch (booking.getStatus()) {
+            case RESERVED:
+                if (booking.isPayable()) {
+                    return "On hold until " + UiSupport.time(booking.getExpiresAt()) + " · not paid yet";
+                }
+                return "Hold ran out · not paid";
+            case CONFIRMED:
+                return "Paid";
+            case CANCELLED:
+                return booking.isRefunded() ? "Cancelled · refunded" : "Cancelled";
+            default:
+                return "Expired · not paid in time";
+        }
+    }
+
+    private static Color statusColor(BookingVO booking) {
+        switch (booking.getStatus()) {
+            case RESERVED:
+                return booking.isPayable() ? AMBER : MUTED;
+            case CONFIRMED:
+                return GREEN;
+            case CANCELLED:
+                return RED;
+            default:
+                return MUTED;
+        }
+    }
+
+    private static String escape(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    private static void style(JButton button, Color background) {
+        button.setForeground(WHITE);
+        button.setBackground(background);
+        button.setFont(button.getFont().deriveFont(Font.BOLD, 13f));
+        button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setBorder(new EmptyBorder(9, 15, 9, 15));
+        button.setOpaque(true);
+    }
+
+    private static JLabel label(String text, int size, Color color, int style) {
+        JLabel label = new JLabel(text);
+        label.setFont(label.getFont().deriveFont(style, (float) size));
+        label.setForeground(color);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return label;
+    }
+
+    // ----- how the two lists draw their rows -----
+
+    // One booking on the left: movie, theater and time, then status, total and code.
+    private static final class BookingRenderer extends DefaultListCellRenderer {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                      boolean isSelected, boolean cellHasFocus) {
+            super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+            BookingVO booking = (BookingVO) value;
+            String movies = escape(booking.getMovieTitle())
+                    + (booking.isDoubleFeature() ? " + " + escape(booking.getSecondMovieTitle()) : "");
+            String color = String.format("#%06x", statusColor(booking).getRGB() & 0xFFFFFF);
+            setText("<html><div style='width:330px'><b style='font-size:12px'>" + movies + "</b><br>"
+                    + "<span style='color:#abb0ba'>" + escape(booking.getTheaterName()) + " · "
+                    + UiSupport.day(booking.getStartTime().toLocalDate()) + " "
+                    + UiSupport.time(booking.getStartTime()) + "</span><br>"
+                    + "<span style='color:" + color + "'>" + statusText(booking) + "</span>"
+                    + "<span style='color:#abb0ba'> · " + UiSupport.money(booking.getTotalPriceText())
+                    + " · " + booking.getConfirmationCode() + "</span></div></html>");
+            setForeground(WHITE);
+            setBackground(isSelected ? SELECTED : Theme.BACKGROUND);
+            setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(40, 42, 48)), new EmptyBorder(10, 16, 10, 12)));
+            return this;
+        }
+    }
+}
