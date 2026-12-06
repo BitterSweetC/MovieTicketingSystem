@@ -31,6 +31,7 @@ public class MainFrame extends JFrame implements Navigator {
     static final String SEATS = "seats";
     static final String PARKING = "parking";
     static final String ADMISSION = "admission";
+    static final String MY_BOOKINGS = "myBookings";
 
     private final transient BookingSystem bookingSystem;
     private final CardLayout cards = new CardLayout();
@@ -42,6 +43,7 @@ public class MainFrame extends JFrame implements Navigator {
     private final SeatSelectionPanel seatPanel;
     private final ParkingSelectionPanel parkingPanel;
     private final AdmissionPanel admissionPanel;
+    private final MyBookingsPanel myBookingsPanel;
 
     private String currentCustomerId;
     private boolean selectionFromMovieDetails;
@@ -59,12 +61,14 @@ public class MainFrame extends JFrame implements Navigator {
         seatPanel = new SeatSelectionPanel(bookingSystem, this);
         parkingPanel = new ParkingSelectionPanel(bookingSystem, this);
         admissionPanel = new AdmissionPanel(bookingSystem, this);
+        myBookingsPanel = new MyBookingsPanel(bookingSystem, this);
         content.add(browsePanel, BROWSE);
         content.add(detailsPanel, DETAILS);
         content.add(showtimesPanel, SHOWTIMES);
         content.add(seatPanel, SEATS);
         content.add(parkingPanel, PARKING);
         content.add(admissionPanel, ADMISSION);
+        content.add(myBookingsPanel, MY_BOOKINGS);
 
         getContentPane().add(content, BorderLayout.CENTER);
         setLocationRelativeTo(null);
@@ -181,5 +185,15 @@ public class MainFrame extends JFrame implements Navigator {
             detailsPanel.refreshShowtimes();
         }
         new CheckoutDialog(this, bookingSystem, booking).setVisible(true);
+    }
+
+    @Override
+    public void showMyBookings() {
+        if (seatDialog != null) {
+            seatDialog.dispose();
+            seatDialog = null;
+        }
+        myBookingsPanel.refresh();
+        cards.show(content, MY_BOOKINGS);
     }
 }

@@ -34,4 +34,7 @@ public interface Navigator {
 
     // Opens checkout for a new RESERVED booking (CheckoutDialog).
     void showCheckout(BookingVO booking);
+
+    // The signed-in customer's bookings and e-tickets (MyBookingsPanel).
+    void showMyBookings();
 }
