@@ -1,6 +1,7 @@
 package movies.entity.po.booking;
 
 import movies.entity.Money;
+import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
 
 import java.time.LocalDateTime;
@@ -26,6 +27,7 @@ public abstract class Booking {
     private final List<Show> shows;
     private final LocalDateTime createdAt;
     private final LocalDateTime expiresAt;
+    private BookingStatus status = BookingStatus.RESERVED;
 
     // A new booking starts RESERVED. shows has 1 show, or 2 for a double feature (earliest first).
     protected Booking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
@@ -65,6 +67,21 @@ public abstract class Booking {
     // The labels of what was booked, for example ["A5", "A6"], ["P12"] or ["4 people"].
     public abstract List<String> getLocationLabels();
 
+    // ----- state rules -----
+
+    // True while the booking holds its places: paid, or unpaid and still before expiresAt.
+    public boolean isActive(LocalDateTime now) {
+        if (status == BookingStatus.CONFIRMED) {
+            return true;
+        }
+        return status == BookingStatus.RESERVED && now.isBefore(expiresAt);
+    }
+
+    // True if the booking is unpaid and its hold has run out, even if the status still says RESERVED.
+    public boolean isHoldOver(LocalDateTime now) {
+        return status == BookingStatus.RESERVED && !now.isBefore(expiresAt);
+    }
+
     // ----- other questions about the booking -----
 
     public boolean belongsTo(String customerId) {
@@ -86,6 +103,7 @@ public abstract class Booking {
     public List<Show> getShows() { return shows; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getExpiresAt() { return expiresAt; }
+    public BookingStatus getStatus() { return status; }
 
     @Override
     public boolean equals(Object o) {

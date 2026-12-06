@@ -2,6 +2,7 @@ package movies.entity.po.booking;
 
 import movies.entity.Money;
 import movies.entity.enums.AccessibilityType;
+import movies.entity.enums.BookingStatus;
 import movies.entity.enums.ScreenFormat;
 import movies.entity.enums.SeatCategory;
 import movies.entity.po.Movie;
@@ -77,6 +78,17 @@ class BookingTest {
         assertEquals(Money.of("36.00"), booking.calculateTotal());
         assertEquals(List.of("3 people"), booking.getLocationLabels());
         assertEquals(List.of("1 person"), admissionBooking(1).getLocationLabels());
+    }
+
+    // ----- states -----
+
+    @Test
+    void aNewBookingIsReservedAndHoldsItsPlacesUntilItExpires() {
+        SeatBooking booking = seatBooking();
+        assertEquals(BookingStatus.RESERVED, booking.getStatus());
+        assertTrue(booking.isActive(NOW.plusMinutes(9)));
+        assertFalse(booking.isActive(NOW.plusMinutes(10)));
+        assertTrue(booking.isHoldOver(NOW.plusMinutes(10)));
     }
 
     // ----- refused bookings -----
