@@ -127,6 +127,13 @@ class BookingManagerTest {
         assertTrue(e.getMessage().contains("just taken"), e.getMessage());
     }
 
+    @Test
+    void nobodySignedInCannotBook() {
+        Show show = indoorShow();
+        BookingException e = assertThrows(BookingException.class, () -> reserveSeats(null, show, freeSeats(show, 1)));
+        assertEquals("Please sign in first.", e.getMessage());
+    }
+
     // ----- helpers -----
 
     private BookingVO reserveSeats(String customerId, Show show, List<Seat> seats) {
