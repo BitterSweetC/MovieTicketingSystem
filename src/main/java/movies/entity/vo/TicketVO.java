@@ -3,6 +3,10 @@ package movies.entity.vo;
 import movies.entity.enums.BookingStatus;
 import movies.entity.enums.SeatCategory;
 import movies.entity.enums.VenueType;
+import movies.entity.po.Show;
+import movies.entity.po.Ticket;
+import movies.entity.po.booking.Booking;
+import movies.entity.po.theater.Theater;
 
 import java.time.LocalDateTime;
 
@@ -32,6 +36,36 @@ public class TicketVO {
     private String locationLabel;
     private SeatCategory seatCategory;
     private LocalDateTime issuedAt;
+
+    public static TicketVO from(Ticket ticket, Booking booking, Theater theater) {
+        Show first = booking.getFirstShow();
+        TicketVO vo = new TicketVO();
+        vo.setTicketId(ticket.getTicketId());
+        vo.setBookingId(booking.getBookingId());
+        vo.setConfirmationCode(booking.getConfirmationCode());
+        vo.setCustomerId(booking.getCustomerId());
+        vo.setBookingStatus(booking.getStatus());
+        vo.setVenueType(theater.getVenueType());
+        vo.setTheaterId(theater.getTheaterId());
+        vo.setTheaterName(theater.getName());
+        vo.setTheaterAddress(theater.getAddress());
+        vo.setAreaName(first.getScreeningArea().getName());
+        vo.setMovieTitle(first.getMovie().getTitle());
+        vo.setStartTime(first.getStartTime());
+        vo.setEndTime(first.getEndTime());
+        if (booking.isDoubleFeature()) {
+            Show second = booking.getShows().get(1);
+            vo.setSecondMovieTitle(second.getMovie().getTitle());
+            vo.setSecondStartTime(second.getStartTime());
+            vo.setSecondEndTime(second.getEndTime());
+        }
+        vo.setLocationLabel(ticket.getLocationLabel());
+        if (ticket.getSeat() != null) {
+            vo.setSeatCategory(ticket.getSeat().getCategory());
+        }
+        vo.setIssuedAt(ticket.getIssuedAt());
+        return vo;
+    }
 
     public boolean isDoubleFeature() { return secondMovieTitle != null; }
 
