@@ -337,7 +337,8 @@ public class SeatSelectionPanel extends JPanel {
             line.setAlignmentX(Component.CENTER_ALIGNMENT);
             line.add(rowLabel(row));
             for (int number = 1; number <= map.getMaxSeatNumber(); number++) {
-                if (number > 1) line.add(Box.createHorizontalStrut(number == aisleAfter + 1 ? 18 : 4));
+                // No strut between seats: each SeatButton's margin, where a selected seat grows, is the gap.
+                if (number > 1 && number == aisleAfter + 1) line.add(Box.createHorizontalStrut(14));
                 SeatVO seat = positions.getOrDefault(row, Map.of()).get(number);
                 if (seat == null) {
                     line.add(Box.createRigidArea(SeatButton.SIZE));
@@ -352,7 +353,8 @@ public class SeatSelectionPanel extends JPanel {
             line.setMaximumSize(new Dimension(Integer.MAX_VALUE, SeatButton.SIZE.height));
             grid.add(line);
             if (rowIndex < map.getRows().size() - 1) {
-                grid.add(Box.createVerticalStrut(12));
+                // With the seats' margins above and below, rows stay 15 px apart as before.
+                grid.add(Box.createVerticalStrut(9));
             }
         }
         return grid;

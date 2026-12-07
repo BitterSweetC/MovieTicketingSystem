@@ -17,6 +17,8 @@ import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.Scrollable;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
@@ -30,6 +32,8 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.LayoutManager;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.net.URL;
@@ -52,10 +56,13 @@ public class MovieDetailsPanel extends JPanel {
     private static final Color WHITE = new Color(248, 249, 251);
     private static final Color MUTED = new Color(178, 183, 193);
     private static final DateTimeFormatter DATE_CHIP = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
+    // Brighter than Theme.ACCENT, which the picked date and time also use, so the next step stands out.
+    // White text on it still has a 4.8:1 contrast ratio.
+    private static final Color PRIMARY = new Color(24, 112, 220);
 
     private final BookingSystem bookingSystem;
     private final Navigator navigator;
-    private final JPanel page = new JPanel(new BorderLayout(0, 28));
+    private final JPanel page = new FitWidthPanel(new BorderLayout(0, 28));
     private final JPanel dateRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 9, 0));
     private final JPanel results = new JPanel();
     private final List<JButton> timeButtons = new ArrayList<>();
@@ -64,7 +71,7 @@ public class MovieDetailsPanel extends JPanel {
     private List<LocalDate> dates = List.of();
     private LocalDate selectedDate;
     private ShowtimeVO selectedShowtime;
-    private final JButton continueButton = pill("Select a time above", Theme.ACCENT);
+    private final JButton continueButton = primaryButton("Select a time above");
     private int showtimeRequest;
 
     public MovieDetailsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -78,7 +85,7 @@ public class MovieDetailsPanel extends JPanel {
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(47, 49, 54)),
                 new EmptyBorder(14, 28, 14, 28)));
-        JButton brand = new JButton("MOVIE TICKETING");
+        JButton brand = new JButton("<html><font color='#3177B7'>MOVIE</font> <font color='#FFFFFF'>TICKETING</font></html>");
         brand.setForeground(WHITE);
         brand.setFont(brand.getFont().deriveFont(Font.BOLD, 18f));
         brand.setContentAreaFilled(false);
@@ -206,9 +213,12 @@ public class MovieDetailsPanel extends JPanel {
                         g.drawImage(backdrop, getWidth() - 800, 0, getWidth() - 400, getHeight(),
                                 0, cropTop, imageWidth, cropTop + cropHeight, this);
                         g.setComposite(AlphaComposite.SrcOver);
-                        g.setPaint(new GradientPaint(getWidth() / 3f, 0, new Color(28, 29, 34),
+                        // Below 1200 px the backdrop starts left of a third of the width; starting the fade
+                        // at its edge keeps that edge from showing as a light strip behind the title.
+                        int fadeStart = Math.min(getWidth() / 3, getWidth() - 800);
+                        g.setPaint(new GradientPaint(fadeStart, 0, new Color(28, 29, 34),
                                 getWidth(), 0, new Color(28, 29, 34, 40)));
-                        g.fillRect(getWidth() / 3, 0, getWidth(), getHeight());
+                        g.fillRect(fadeStart, 0, getWidth(), getHeight());
                     }
                 }
                 g.dispose();
@@ -415,6 +425,16 @@ public class MovieDetailsPanel extends JPanel {
         return button;
     }
 
+    // The page's call to action after a showtime is picked: larger than the pills and a brighter blue.
+    private static JButton primaryButton(String text) {
+        JButton button = pill(text, PRIMARY);
+        button.setForeground(Theme.ON_ACCENT);
+        button.setFont(button.getFont().deriveFont(Font.BOLD, 17f));
+        button.setBorder(new EmptyBorder(15, 30, 15, 30));
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return button;
+    }
+
     private static JLabel label(String text, int size, Color color, int style) {
         JLabel label = new JLabel(text);
         label.setForeground(color);
@@ -483,5 +503,44 @@ public class MovieDetailsPanel extends JPanel {
         g.drawImage(scaled, (width - drawWidth) / 2, (height - drawHeight) / 2, null);
         g.dispose();
         return frame;
+    }
+
+    /*
+     * The scrolling page, always exactly as wide as the window shows. Sideways scrolling is off, so a
+     * page laid out wider than the window had its right side cut off: the title's 44-column text area
+     * alone asked for 1320 px. Tracking the width makes the text wrap to the window instead.
+     */
+    private static final class FitWidthPanel extends JPanel implements Scrollable {
+        private static final long serialVersionUID = 1L;
+
+        FitWidthPanel(LayoutManager layout) {
+            super(layout);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        // Same steps as before: 24 px per wheel notch or arrow, one screen per page key.
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return 24;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return orientation == SwingConstants.VERTICAL ? visible.height : visible.width;
+        }
     }
 }
