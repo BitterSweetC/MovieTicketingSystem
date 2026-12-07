@@ -21,6 +21,7 @@ not to do.
 | PaymentDTO, BookingVO, TicketVO | data carriers | entity.dto, entity.vo |
 | PaymentException | exception | exception |
 | CheckoutDialog, MyBookingsPanel, TicketCard | Swing screens | ui, ui.components |
+| TicketExtras | food and seat service buttons on My Bookings | ui |
 
 ### Booking (abstract)
 
@@ -148,7 +149,8 @@ A declined payment leaves the booking RESERVED, so the customer can try again un
 - **Sales cutoff.** A show stops selling when it starts. A double feature stops when its first movie
   starts, even if the customer came from the second movie.
 - **Early booking (B09).** Some shows open early for Preferred members: for the first 24 hours on sale,
-  only members can reserve them.
+  only members can reserve them. BookingSystemImpl asks MemberServices before every reserve, and
+  BookingManager checks again inside its transaction.
 
 ## How no double booking works (R16)
 
@@ -212,6 +214,7 @@ so the customer can still pay from My Bookings until it ends. After paying it sh
 - on hold until a time, paid, cancelled, refunded or expired
 - a booking on hold can be paid or cancelled here
 - a paid booking shows its e-tickets, and a Preferred member can cancel it before the show
+- food can be ordered for the chosen e-ticket, and seat services requested for a Luxury seat (TicketExtras)
 
 **TicketCard.** One e-ticket (B07):
 - the movie, or both movies of a double feature
@@ -282,4 +285,4 @@ Relationships:
 - SeatBooking -> Seat and ParkingBooking -> ParkingSpace (association, with the price each was sold at).
 - Ticket -> Seat 0..1 and Ticket -> ParkingSpace 0..1.
 - BookingManager uses BookingDao, ShowDao, TheaterDao, TransactionManager and PaymentService.
-- BookingSystemImpl uses BookingManager.
+- BookingSystemImpl uses BookingManager, MemberServices and FoodService.
