@@ -1,4 +1,3 @@
 package movies.entity.dto;
 
-public class LoginDTO {
-}
+public record LoginDTO(String usernameOrEmail, char[] password) {}

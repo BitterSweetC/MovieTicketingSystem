@@ -1,4 +1,3 @@
 package movies.entity.vo;
 
-public class CustomerVO {
-}
+public record CustomerVO(String customerId, String name, int level) {}

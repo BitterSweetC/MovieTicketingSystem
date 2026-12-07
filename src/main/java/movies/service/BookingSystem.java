@@ -9,6 +9,7 @@ import movies.entity.dto.SeatReservationDTO;
 import movies.entity.enums.BookingStatus;
 import movies.entity.enums.SortBy;
 import movies.entity.vo.BookingVO;
+import movies.entity.vo.BookingExtraVO;
 import movies.entity.vo.CustomerVO;
 import movies.entity.vo.FoodProviderVO;
 import movies.entity.vo.MenuItemVO;
@@ -80,6 +81,10 @@ public interface BookingSystem {
     // Account and extras
 
     CustomerVO purchaseUpgrade(String customerId, PaymentDTO payment);
+
+    List<BookingExtraVO> getConfirmedTickets(String customerId);
+
+    BookingStatus cancelConfirmedBooking(String customerId, String bookingId);
 
     // ticketId may be null for membership services.
     List<ServiceVO> getAvailableServices(String customerId, String ticketId);

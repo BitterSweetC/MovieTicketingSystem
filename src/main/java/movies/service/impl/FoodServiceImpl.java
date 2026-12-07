@@ -1,6 +1,104 @@
 package movies.service.impl;
 
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import movies.dao.FoodProviderDao;
+import movies.entity.Money;
+import movies.entity.dto.FoodOrderDTO;
+import movies.entity.vo.BookingExtraVO;
+import movies.entity.vo.FoodProviderVO;
+import movies.entity.vo.MenuItemVO;
+import movies.exception.BookingException;
 import movies.service.FoodService;
+import movies.service.PaymentService;
 
-public class FoodServiceImpl implements FoodService {
+public final class FoodServiceImpl implements FoodService {
+    private final FoodProviderDao providers;
+    private final MemberServices members;
+    private final PaymentService payments;
+
+    public FoodServiceImpl(FoodProviderDao providers, MemberServices members, PaymentService payments) {
+        this.providers = providers;
+        this.members = members;
+        this.payments = payments;
+    }
+
+    @Override
+    public List<FoodProviderVO> getProviders(String theaterId) {
+        return members.read(connection -> providers.findByTheater(connection, theaterId));
+    }
+
+    @Override
+    public List<MenuItemVO> getMenu(String theaterId, String providerId) {
+        return members.read(connection -> {
+            requireProvider(connection, theaterId, providerId);
+            return providers.findMenu(connection, providerId);
+        });
+    }
+
+    @Override
+    public String order(FoodOrderDTO request) {
+        return members.inTransaction(connection -> {
+            BookingExtraVO ticket = members.requireTicket(connection, request.customerId(), request.ticketId());
+            members.lockConfirmedBooking(connection, request.customerId(), ticket.bookingId());
+            FoodProviderVO provider = requireProvider(connection, ticket.theaterId(), request.providerId());
+            String destination = destination(ticket, provider, request.seatDelivery());
+
+            Map<String, Money> prices = providers.findMenu(connection, provider.providerId()).stream()
+                    .collect(Collectors.toMap(MenuItemVO::name, MenuItemVO::price));
+            if (request.quantities().isEmpty()) {
+                throw new BookingException("Select at least one menu item.");
+            }
+            Money subtotal = Money.ZERO;
+            for (var item : request.quantities().entrySet()) {
+                Money price = prices.get(item.getKey());
+                int quantity = item.getValue();
+                if (price == null || quantity < 1 || quantity > 99) {
+                    throw new BookingException("Invalid menu item or quantity.");
+                }
+                subtotal = subtotal.plus(price.times(quantity));
+            }
+
+            boolean preferred = members.getCustomer(connection, request.customerId()).level() == 1;
+            Money total = applyDiscount(subtotal, preferred);
+            String reference = payments.pay(total, request.paymentMethod());
+            return "Order confirmed (" + reference + ")\nTotal: $" + total + "\n" + destination;
+        });
+    }
+
+    public static Money applyDiscount(Money subtotal, boolean preferred) {
+        return preferred ? Money.of(subtotal.getAmount().multiply(new BigDecimal("0.95"))) : subtotal;
+    }
+
+    private FoodProviderVO requireProvider(Connection connection, String theaterId, String providerId)
+            throws SQLException {
+        return providers.findByTheater(connection, theaterId).stream()
+                .filter(provider -> provider.providerId().equals(providerId)).findFirst()
+                .orElseThrow(() -> new BookingException("That food provider does not serve this theater."));
+    }
+
+    private String destination(BookingExtraVO ticket, FoodProviderVO provider, boolean seatDelivery) {
+        boolean concession = "CONCESSION".equals(provider.fulfillmentType());
+        if (seatDelivery) {
+            if (!concession || !"INDOOR".equals(ticket.venueType())) {
+                throw new BookingException("Seat delivery is only available from indoor concession stands.");
+            }
+            members.requireSeatServiceWindow(ticket);
+            return "Delivery to " + ticket.location();
+        }
+        if (concession) {
+            return "Pickup at " + (provider.location().isBlank() ? provider.name() : provider.location());
+        }
+        if ("DRIVE_IN".equals(ticket.venueType())) {
+            return "Delivery to " + ticket.location();
+        }
+        if (!ticket.pickupPoint().isBlank()) {
+            return "Delivery to " + ticket.pickupPoint();
+        }
+        throw new BookingException("This screening area has no food pickup point.");
+    }
 }
