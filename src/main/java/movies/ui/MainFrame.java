@@ -51,6 +51,7 @@ public class MainFrame extends JFrame implements Navigator {
     private final JLabel accountLabel = new JLabel();
     private final JButton upgradeButton = new JButton("Upgrade");
     private String currentCustomerId;
+    private transient CustomerVO currentCustomer;
     private JDialog seatDialog;
 
     public MainFrame(BookingSystem bookingSystem, AccountService accounts) {
@@ -79,7 +80,11 @@ public class MainFrame extends JFrame implements Navigator {
         upgradeButton.addActionListener(event ->
                 new UpgradeDialog(this, bookingSystem, currentCustomerId, this::refreshAccountBar)
                         .setVisible(true));
+        JButton myBookings = new JButton("My Bookings");
+        myBookings.addActionListener(event -> openMyBookings());
+
         JPanel accountActions = new JPanel();
+        accountActions.add(myBookings);
         accountActions.add(upgradeButton);
         accountActions.add(logOut);
         accountBar.add(accountActions, BorderLayout.EAST);
@@ -97,6 +102,7 @@ public class MainFrame extends JFrame implements Navigator {
 
     private void showLogin() {
         setCurrentCustomerId(null);
+        currentCustomer = null;
         accountBar.setVisible(false);
         cards.show(content, LOGIN);
     }
@@ -108,10 +114,23 @@ public class MainFrame extends JFrame implements Navigator {
     }
 
     private void refreshAccountBar(CustomerVO customer) {
+        currentCustomer = customer;
         boolean preferred = customer.level() == 1;
         accountLabel.setText(customer.name() + (preferred ? "  |  Preferred" : "  |  Basic"));
         upgradeButton.setVisible(!preferred);
         accountBar.setVisible(true);
+    }
+
+    private void openMyBookings() {
+        if (currentCustomer == null) {
+            return;
+        }
+        JDialog dialog = new JDialog(this, "My Bookings", Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dialog.setContentPane(new MyBookingsPanel(this, bookingSystem, currentCustomer));
+        dialog.setSize(760, 420);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
     }
 
     public BookingSystem getBookingSystem() {

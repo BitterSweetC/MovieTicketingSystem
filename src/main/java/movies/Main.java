@@ -6,6 +6,9 @@ import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
 import movies.dao.impl.BookingDaoImpl;
 import movies.dao.impl.AccountDaoImpl;
+import movies.dao.impl.FoodProviderDaoImpl;
+import movies.dao.impl.ServiceDaoImpl;
+import movies.service.impl.FoodServiceImpl;
 import movies.dao.impl.CustomerDaoImpl;
 import movies.service.AccountService;
 import movies.service.impl.AccountServiceImpl;
@@ -57,8 +60,10 @@ public final class Main {
         BookingDao bookingDao = new BookingDaoImpl();
 
         MovieCatalog movieCatalog = new MovieCatalog(movieDao, theaterDao, showDao, bookingDao, connections, clock);
-        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog,
-                new MemberServices(connections, new MockPaymentServiceImpl()));
+        MockPaymentServiceImpl payments = new MockPaymentServiceImpl();
+        MemberServices members = new MemberServices(connections, payments, new ServiceDaoImpl(), clock);
+        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog, members,
+                new FoodServiceImpl(new FoodProviderDaoImpl(), members, payments));
 
         AccountService accounts = new AccountServiceImpl(connections, new AccountDaoImpl(), new CustomerDaoImpl());
         SwingUtilities.invokeLater(() -> new MainFrame(bookingSystem, accounts).setVisible(true));

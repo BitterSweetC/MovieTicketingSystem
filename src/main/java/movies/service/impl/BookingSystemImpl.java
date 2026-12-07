@@ -9,6 +9,7 @@ import movies.entity.dto.SeatReservationDTO;
 import movies.entity.enums.BookingStatus;
 import movies.entity.enums.SortBy;
 import movies.entity.vo.BookingVO;
+import movies.entity.vo.BookingExtraVO;
 import movies.entity.vo.CustomerVO;
 import movies.entity.vo.FoodProviderVO;
 import movies.entity.vo.MenuItemVO;
@@ -23,6 +24,7 @@ import movies.entity.vo.TheaterMoviesVO;
 import movies.entity.vo.TicketVO;
 import movies.exception.BookingException;
 import movies.service.BookingSystem;
+import movies.service.FoodService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -38,10 +40,12 @@ public class BookingSystemImpl implements BookingSystem {
     private final MovieCatalog movieCatalog;
 
     private final MemberServices memberServices;
+    private final FoodService foodService;
 
-    public BookingSystemImpl(MovieCatalog movieCatalog, MemberServices memberServices) {
+    public BookingSystemImpl(MovieCatalog movieCatalog, MemberServices memberServices, FoodService foodService) {
         this.movieCatalog = Objects.requireNonNull(movieCatalog, "movieCatalog");
         this.memberServices = Objects.requireNonNull(memberServices, "memberServices");
+        this.foodService = Objects.requireNonNull(foodService, "foodService");
     }
 
     private static BookingException notReady(String feature) {
@@ -52,7 +56,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public CustomerVO getCustomer(String customerId) {
-        throw notReady("Customer details");
+        return memberServices.getCustomer(customerId);
     }
 
     // Find a movie: MovieCatalog
@@ -119,16 +123,19 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public BookingVO reserveSeats(SeatReservationDTO request) {
+        memberServices.requireBookingWindow(request.getCustomerId(), request.getShowId());
         throw notReady("Booking");
     }
 
     @Override
     public BookingVO reserveParkingSpaces(ParkingReservationDTO request) {
+        memberServices.requireBookingWindow(request.getCustomerId(), request.getShowId());
         throw notReady("Booking");
     }
 
     @Override
     public BookingVO reserveAdmission(AdmissionReservationDTO request) {
+        memberServices.requireBookingWindow(request.getCustomerId(), request.getShowId());
         throw notReady("Booking");
     }
 
@@ -160,27 +167,37 @@ public class BookingSystemImpl implements BookingSystem {
     }
 
     @Override
+    public List<BookingExtraVO> getConfirmedTickets(String customerId) {
+        return memberServices.getConfirmedTickets(customerId);
+    }
+
+    @Override
+    public BookingStatus cancelConfirmedBooking(String customerId, String bookingId) {
+        return memberServices.cancelConfirmedBooking(customerId, bookingId);
+    }
+
+    @Override
     public List<ServiceVO> getAvailableServices(String customerId, String ticketId) {
-        throw notReady("Services");
+        return memberServices.getAvailableServices(customerId, ticketId);
     }
 
     @Override
     public String requestService(String customerId, String serviceId, String ticketId) {
-        throw notReady("Services");
+        return memberServices.requestService(customerId, serviceId, ticketId);
     }
 
     @Override
     public List<FoodProviderVO> getFoodProviders(String theaterId) {
-        throw notReady("Food ordering");
+        return foodService.getProviders(theaterId);
     }
 
     @Override
     public List<MenuItemVO> getFoodMenu(String theaterId, String providerId) {
-        throw notReady("Food ordering");
+        return foodService.getMenu(theaterId, providerId);
     }
 
     @Override
     public String orderFood(FoodOrderDTO order) {
-        throw notReady("Food ordering");
+        return foodService.order(order);
     }
 }

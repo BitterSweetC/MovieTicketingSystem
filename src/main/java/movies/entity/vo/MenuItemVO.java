@@ -1,4 +1,5 @@
 package movies.entity.vo;
 
-public class MenuItemVO {
-}
+import movies.entity.Money;
+
+public record MenuItemVO(String name, Money price) {}

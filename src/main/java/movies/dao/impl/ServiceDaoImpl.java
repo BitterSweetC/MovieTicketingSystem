@@ -1,6 +1,116 @@
 package movies.dao.impl;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import movies.dao.ServiceDao;
+import movies.entity.vo.BookingExtraVO;
+import movies.entity.vo.ServiceVO;
 
-public class ServiceDaoImpl implements ServiceDao {
+public final class ServiceDaoImpl implements ServiceDao {
+    @Override
+    public List<BookingExtraVO> findTickets(Connection connection, String customerId, String ticketId)
+            throws SQLException {
+        String sql = """
+                SELECT b.booking_id, b.confirmation_code, t.ticket_id, mv.title, th.theater_id,
+                       th.display_name, th.venue_type, a.pickup_point,
+                       CASE WHEN seat.seat_id IS NOT NULL THEN CONCAT('Seat ', seat.row_label, seat.column_number)
+                            WHEN park.space_id IS NOT NULL THEN CONCAT('Parking ', park.label)
+                            ELSE 'General admission' END AS location,
+                       seat.category, screening.start_time
+                FROM dbo.ticket t
+                JOIN dbo.booking b ON b.booking_id = t.booking_id
+                CROSS APPLY (
+                    SELECT TOP (1) ms.movie_id, ms.area_id, ms.start_time
+                    FROM dbo.booking_show bs JOIN dbo.movie_show ms ON ms.show_id = bs.show_id
+                    WHERE bs.booking_id = b.booking_id
+                    ORDER BY ms.start_time, ms.show_id
+                ) screening
+                JOIN dbo.movie mv ON mv.movie_id = screening.movie_id
+                JOIN dbo.screening_area a ON a.area_id = screening.area_id
+                JOIN dbo.theater th ON th.theater_id = a.theater_id
+                LEFT JOIN dbo.seat seat ON seat.seat_id = t.seat_id
+                LEFT JOIN dbo.parking_space park ON park.space_id = t.space_id
+                WHERE b.customer_id = ? AND b.current_status = 'CONFIRMED'
+                """;
+        if (ticketId != null) {
+            sql += " AND t.ticket_id = ?";
+        }
+        List<BookingExtraVO> tickets = new ArrayList<>();
+        try (var statement = connection.prepareStatement(sql + " ORDER BY screening.start_time DESC, t.ticket_id")) {
+            statement.setString(1, customerId);
+            if (ticketId != null) {
+                statement.setString(2, ticketId);
+            }
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    tickets.add(new BookingExtraVO(rows.getString(1), rows.getString(2), rows.getString(3),
+                            rows.getString(4), rows.getString(5), rows.getString(6), rows.getString(7),
+                            rows.getString(8), rows.getString(9), rows.getString(10),
+                            rows.getTimestamp(11).toLocalDateTime()));
+                }
+            }
+        }
+        return List.copyOf(tickets);
+    }
+
+    @Override
+    public List<ServiceVO> findSeatServices(Connection connection, String category, String ticketId)
+            throws SQLException {
+        String sql = """
+                SELECT s.service_id, s.display_name, s.description, s.is_once_per_ticket
+                FROM dbo.service s JOIN dbo.service_category sc ON sc.service_id = s.service_id
+                WHERE s.eligibility_type = 'SEAT_SERVICE' AND sc.category = ?
+                  AND (s.is_once_per_ticket = 0 OR NOT EXISTS (
+                      SELECT 1 FROM dbo.service_request r
+                      WHERE r.service_id = s.service_id AND r.ticket_id = ?
+                  ))
+                ORDER BY s.display_name
+                """;
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setString(1, category);
+            statement.setString(2, ticketId);
+            return readServices(statement);
+        }
+    }
+
+    @Override
+    public List<ServiceVO> findMembershipServices(Connection connection) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT service_id, display_name, description, is_once_per_ticket
+                FROM dbo.service WHERE eligibility_type = 'MEMBERSHIP_SERVICE' ORDER BY display_name
+                """)) {
+            return readServices(statement);
+        }
+    }
+
+    private List<ServiceVO> readServices(java.sql.PreparedStatement statement) throws SQLException {
+        List<ServiceVO> services = new ArrayList<>();
+        try (var rows = statement.executeQuery()) {
+            while (rows.next()) {
+                services.add(new ServiceVO(rows.getString(1), rows.getString(2), rows.getString(3),
+                        rows.getBoolean(4)));
+            }
+        }
+        return List.copyOf(services);
+    }
+
+    @Override
+    public String insertRequest(Connection connection, String customerId, String serviceId, String ticketId)
+            throws SQLException {
+        String id = UUID.randomUUID().toString();
+        try (var statement = connection.prepareStatement("""
+                INSERT INTO dbo.service_request (request_id, customer_id, service_id, ticket_id, requested_at)
+                VALUES (?, ?, ?, ?, SYSUTCDATETIME())
+                """)) {
+            statement.setString(1, id);
+            statement.setString(2, customerId);
+            statement.setString(3, serviceId);
+            statement.setString(4, ticketId);
+            statement.executeUpdate();
+        }
+        return id;
+    }
 }
