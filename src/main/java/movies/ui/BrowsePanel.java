@@ -519,7 +519,7 @@ public class BrowsePanel extends JPanel {
         JPanel title = new JPanel();
         title.setOpaque(false);
         title.setLayout(new BoxLayout(title, BoxLayout.Y_AXIS));
-        title.add(label(heading, 22));
+        title.add(label(heading, 28));
         if (subheading != null) {
             JLabel filters = label(subheading, 13);
             filters.setForeground(SECONDARY);
