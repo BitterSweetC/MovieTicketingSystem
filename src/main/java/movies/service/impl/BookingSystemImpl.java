@@ -9,6 +9,7 @@ import movies.entity.dto.SeatReservationDTO;
 import movies.entity.enums.BookingStatus;
 import movies.entity.enums.SortBy;
 import movies.entity.vo.BookingVO;
+import movies.entity.vo.BookingExtraVO;
 import movies.entity.vo.CustomerVO;
 import movies.entity.vo.FoodProviderVO;
 import movies.entity.vo.MenuItemVO;
@@ -21,8 +22,8 @@ import movies.entity.vo.ShowtimeVO;
 import movies.entity.vo.TheaterShowtimesVO;
 import movies.entity.vo.TheaterMoviesVO;
 import movies.entity.vo.TicketVO;
-import movies.exception.BookingException;
 import movies.service.BookingSystem;
+import movies.service.FoodService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -30,28 +31,28 @@ import java.util.Objects;
 
 /**
  * Facade: forwards each call to the class of its feature owner (MovieCatalog, BookingManager,
- * MemberServices), so the three of us never edit the same service class.
- * Calls whose feature is not written yet throw a BookingException the screens can show.
+ * MemberServices, FoodService), so the three of us never edit the same service class.
  */
 public class BookingSystemImpl implements BookingSystem {
 
     private final MovieCatalog movieCatalog;
     private final BookingManager bookingManager;
+    private final MemberServices memberServices;
+    private final FoodService foodService;
 
-    public BookingSystemImpl(MovieCatalog movieCatalog, BookingManager bookingManager) {
+    public BookingSystemImpl(MovieCatalog movieCatalog, BookingManager bookingManager,
+                             MemberServices memberServices, FoodService foodService) {
         this.movieCatalog = Objects.requireNonNull(movieCatalog, "movieCatalog");
         this.bookingManager = Objects.requireNonNull(bookingManager, "bookingManager");
-    }
-
-    private static BookingException notReady(String feature) {
-        return new BookingException(feature + " is not available yet.");
+        this.memberServices = Objects.requireNonNull(memberServices, "memberServices");
+        this.foodService = Objects.requireNonNull(foodService, "foodService");
     }
 
     // Account
 
     @Override
     public CustomerVO getCustomer(String customerId) {
-        throw notReady("Customer details");
+        return memberServices.getCustomer(customerId);
     }
 
     // Find a movie: MovieCatalog
@@ -114,20 +115,23 @@ public class BookingSystemImpl implements BookingSystem {
         return movieCatalog.getShowtime(showId);
     }
 
-    // Book and pay: BookingManager
+    // Book and pay: BookingManager. Each reserve first asks MemberServices if this customer may book yet (B09).
 
     @Override
     public BookingVO reserveSeats(SeatReservationDTO request) {
+        memberServices.requireBookingWindow(request.getCustomerId(), request.getShowId());
         return bookingManager.reserveSeats(request);
     }
 
     @Override
     public BookingVO reserveParkingSpaces(ParkingReservationDTO request) {
+        memberServices.requireBookingWindow(request.getCustomerId(), request.getShowId());
         return bookingManager.reserveParkingSpaces(request);
     }
 
     @Override
     public BookingVO reserveAdmission(AdmissionReservationDTO request) {
+        memberServices.requireBookingWindow(request.getCustomerId(), request.getShowId());
         return bookingManager.reserveAdmission(request);
     }
 
@@ -155,31 +159,41 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public CustomerVO purchaseUpgrade(String customerId, PaymentDTO payment) {
-        throw notReady("Upgrading");
+        return memberServices.purchaseUpgrade(customerId, payment);
+    }
+
+    @Override
+    public List<BookingExtraVO> getConfirmedTickets(String customerId) {
+        return memberServices.getConfirmedTickets(customerId);
+    }
+
+    @Override
+    public BookingStatus cancelConfirmedBooking(String customerId, String bookingId) {
+        return memberServices.cancelConfirmedBooking(customerId, bookingId);
     }
 
     @Override
     public List<ServiceVO> getAvailableServices(String customerId, String ticketId) {
-        throw notReady("Services");
+        return memberServices.getAvailableServices(customerId, ticketId);
     }
 
     @Override
     public String requestService(String customerId, String serviceId, String ticketId) {
-        throw notReady("Services");
+        return memberServices.requestService(customerId, serviceId, ticketId);
     }
 
     @Override
     public List<FoodProviderVO> getFoodProviders(String theaterId) {
-        throw notReady("Food ordering");
+        return foodService.getProviders(theaterId);
     }
 
     @Override
     public List<MenuItemVO> getFoodMenu(String theaterId, String providerId) {
-        throw notReady("Food ordering");
+        return foodService.getMenu(theaterId, providerId);
     }
 
     @Override
     public String orderFood(FoodOrderDTO order) {
-        throw notReady("Food ordering");
+        return foodService.order(order);
     }
 }

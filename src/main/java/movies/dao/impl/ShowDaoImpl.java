@@ -72,8 +72,13 @@ public class ShowDaoImpl implements ShowDao {
         String sql = "SELECT " + COLUMNS + " FROM dbo.movie_show s"
                 + " JOIN dbo.screening_area a ON a.area_id = s.area_id"
                 + " JOIN dbo.theater t ON t.theater_id = a.theater_id"
-                + " WHERE t.city = ? AND s.start_time >= ? ORDER BY s.start_time, s.show_id";
-        return attach(readRows(sql, city, toTimestamp(from.atStartOfDay())), movieDao.findAll(), city);
+                + " WHERE s.start_time >= ?"
+                + (isBlank(city) ? "" : " AND t.city = ?")
+                + " ORDER BY s.start_time, s.show_id";
+        Object[] params = isBlank(city)
+                ? new Object[]{toTimestamp(from.atStartOfDay())}
+                : new Object[]{toTimestamp(from.atStartOfDay()), city.trim()};
+        return attach(readRows(sql, params), movieDao.findAll(), city);
     }
 
     private List<Show> attach(List<Row> rows, List<Movie> titles, String city) {

@@ -17,6 +17,8 @@ import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.Scrollable;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
@@ -30,6 +32,8 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.LayoutManager;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.net.URL;
@@ -42,27 +46,32 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** A film's information and the selected theater's available dates and showtimes. */
+/**
+ * A film's information and, for the chosen night, every cinema showing it with its showtimes:
+ * in one city, or in every city grouped by city.
+ */
 public class MovieDetailsPanel extends JPanel {
     private static final Color BACKGROUND = Theme.BACKGROUND;
     private static final Color SURFACE = Theme.SURFACE;
     private static final Color WHITE = new Color(248, 249, 251);
     private static final Color MUTED = new Color(178, 183, 193);
     private static final DateTimeFormatter DATE_CHIP = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
+    // Brighter than Theme.ACCENT, which the picked date and time also use, so the next step stands out.
+    // White text on it still has a 4.8:1 contrast ratio.
+    private static final Color PRIMARY = new Color(24, 112, 220);
 
     private final BookingSystem bookingSystem;
     private final Navigator navigator;
-    private final JPanel page = new JPanel(new BorderLayout(0, 28));
+    private final JPanel page = new FitWidthPanel(new BorderLayout(0, 28));
     private final JPanel dateRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 9, 0));
     private final JPanel results = new JPanel();
     private final List<JButton> timeButtons = new ArrayList<>();
     private MovieVO movie;
-    private String city;
-    private String theaterId;
+    private String city; // null: every city
     private List<LocalDate> dates = List.of();
     private LocalDate selectedDate;
     private ShowtimeVO selectedShowtime;
-    private JButton continueButton;
+    private final JButton continueButton = primaryButton("Select a time above");
     private int showtimeRequest;
 
     public MovieDetailsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -76,7 +85,7 @@ public class MovieDetailsPanel extends JPanel {
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(47, 49, 54)),
                 new EmptyBorder(14, 28, 14, 28)));
-        JButton brand = new JButton("MOVIE TICKETING");
+        JButton brand = new JButton("<html><font color='#3177B7'>MOVIE</font> <font color='#FFFFFF'>TICKETING</font></html>");
         brand.setForeground(WHITE);
         brand.setFont(brand.getFont().deriveFont(Font.BOLD, 18f));
         brand.setContentAreaFilled(false);
@@ -109,15 +118,21 @@ public class MovieDetailsPanel extends JPanel {
         dateRow.setBackground(BACKGROUND);
         results.setLayout(new BoxLayout(results, BoxLayout.Y_AXIS));
         results.setBackground(BACKGROUND);
+        continueButton.setEnabled(false);
+        continueButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        continueButton.addActionListener(e -> {
+            if (selectedShowtime != null) navigator.showSelectionFromMovieDetails(selectedShowtime);
+        });
     }
 
-    public void show(MovieVO movie, String city, List<LocalDate> dates, String theaterId) {
+    // dates: the nights this movie plays; initialDate: the night chosen on the browse screen, or null.
+    public void show(MovieVO movie, String city, List<LocalDate> dates, LocalDate initialDate) {
         ++showtimeRequest; // An earlier movie's asynchronous result must not replace this page.
         this.movie = movie;
         this.city = city;
-        this.theaterId = theaterId;
         this.dates = List.copyOf(dates);
-        selectedDate = dates.isEmpty() ? null : dates.get(0);
+        selectedDate = initialDate != null && dates.contains(initialDate) ? initialDate
+                : dates.isEmpty() ? null : dates.get(0);
         selectedShowtime = null;
         page.removeAll();
         page.add(hero(movie), BorderLayout.NORTH);
@@ -135,9 +150,11 @@ public class MovieDetailsPanel extends JPanel {
         if (movie == null) return;
         selectedShowtime = null;
         timeButtons.clear();
+        continueButton.setText("Select a time above");
+        continueButton.setEnabled(false);
         results.removeAll();
         if (selectedDate == null) {
-            results.add(emptyMessage("Showtimes at this theater have not been announced yet."));
+            results.add(emptyMessage("Showtimes " + where() + " have not been announced yet."));
             results.revalidate();
             results.repaint();
             return;
@@ -148,7 +165,6 @@ public class MovieDetailsPanel extends JPanel {
         String movieId = movie.getMovieId();
         LocalDate date = selectedDate;
         String selectedCity = city;
-        String selectedTheater = theaterId;
         int request = ++showtimeRequest;
         MovieUiWork.run(this, () -> bookingSystem.findShows(movieId, selectedCity, date), theaters -> {
             if (request != showtimeRequest) return;
@@ -156,10 +172,22 @@ public class MovieDetailsPanel extends JPanel {
             if (theaters == null) {
                 results.add(emptyMessage("Could not load showtimes. Select this date to try again."));
             } else {
-                theaters.stream().filter(t -> t.getTheaterId().equals(selectedTheater))
-                        .findFirst().ifPresent(t -> results.add(theaterCard(t)));
-                if (results.getComponentCount() == 0) {
-                    results.add(emptyMessage("No remaining showtimes at this theater on " + UiSupport.day(date) + "."));
+                // findShows sorts by city, so with every city each city's cinemas come together under its name.
+                String shownCity = null;
+                for (TheaterShowtimesVO theater : theaters) {
+                    if (selectedCity == null && !theater.getCity().equals(shownCity)) {
+                        shownCity = theater.getCity();
+                        results.add(cityHeader(shownCity, theaters));
+                    } else if (results.getComponentCount() > 0) {
+                        results.add(Box.createVerticalStrut(16));
+                    }
+                    results.add(theaterCard(theater));
+                }
+                if (theaters.isEmpty()) {
+                    results.add(emptyMessage("No remaining showtimes " + where() + " on " + UiSupport.day(date) + "."));
+                } else {
+                    results.add(Box.createVerticalStrut(18));
+                    results.add(continueButton);
                 }
             }
             results.revalidate();
@@ -185,9 +213,12 @@ public class MovieDetailsPanel extends JPanel {
                         g.drawImage(backdrop, getWidth() - 800, 0, getWidth() - 400, getHeight(),
                                 0, cropTop, imageWidth, cropTop + cropHeight, this);
                         g.setComposite(AlphaComposite.SrcOver);
-                        g.setPaint(new GradientPaint(getWidth() / 3f, 0, new Color(28, 29, 34),
+                        // Below 1200 px the backdrop starts left of a third of the width; starting the fade
+                        // at its edge keeps that edge from showing as a light strip behind the title.
+                        int fadeStart = Math.min(getWidth() / 3, getWidth() - 800);
+                        g.setPaint(new GradientPaint(fadeStart, 0, new Color(28, 29, 34),
                                 getWidth(), 0, new Color(28, 29, 34, 40)));
-                        g.fillRect(getWidth() / 3, 0, getWidth(), getHeight());
+                        g.fillRect(fadeStart, 0, getWidth(), getHeight());
                     }
                 }
                 g.dispose();
@@ -222,8 +253,8 @@ public class MovieDetailsPanel extends JPanel {
         section.setOpaque(false);
         JPanel heading = new JPanel(new BorderLayout(0, 5));
         heading.setOpaque(false);
-        heading.add(label("Showtimes in " + city, 23, WHITE, Font.BOLD), BorderLayout.NORTH);
-        heading.add(label("Select a date and a showtime at your theater.", 13, MUTED, Font.PLAIN), BorderLayout.SOUTH);
+        heading.add(label("Showtimes " + where(), 23, WHITE, Font.BOLD), BorderLayout.NORTH);
+        heading.add(label("Select a night, a cinema and a showtime.", 13, MUTED, Font.PLAIN), BorderLayout.SOUTH);
         section.add(heading, BorderLayout.NORTH);
 
         if (!dates.isEmpty()) {
@@ -264,6 +295,23 @@ public class MovieDetailsPanel extends JPanel {
         }
         dateRow.revalidate();
         dateRow.repaint();
+    }
+
+    private String where() {
+        return city == null ? "in all cities" : "in " + city;
+    }
+
+    // "Boston · 3 cinemas" above a city's cards when every city is listed.
+    private static JPanel cityHeader(String name, List<TheaterShowtimesVO> theaters) {
+        long count = theaters.stream().filter(t -> t.getCity().equals(name)).count();
+        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        header.setOpaque(false);
+        header.setAlignmentX(Component.LEFT_ALIGNMENT);
+        header.setBorder(new EmptyBorder(14, 2, 10, 0));
+        header.add(label(name, 19, WHITE, Font.BOLD));
+        header.add(label("   ·   " + count + (count == 1 ? " cinema" : " cinemas"), 14, MUTED, Font.PLAIN));
+        header.setMaximumSize(new Dimension(Integer.MAX_VALUE, header.getPreferredSize().height));
+        return header;
     }
 
     private JPanel theaterCard(TheaterShowtimesVO theater) {
@@ -310,14 +358,6 @@ public class MovieDetailsPanel extends JPanel {
             }
             card.add(group);
         }
-        card.add(Box.createVerticalStrut(18));
-        continueButton = pill("Select a time above", Theme.ACCENT);
-        continueButton.setEnabled(false);
-        continueButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        continueButton.addActionListener(e -> {
-            if (selectedShowtime != null) navigator.showSelectionFromMovieDetails(selectedShowtime);
-        });
-        card.add(continueButton);
         card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
         return card;
     }
@@ -329,10 +369,11 @@ public class MovieDetailsPanel extends JPanel {
             button.setBackground(chosen ? Theme.ACCENT : new Color(50, 52, 58));
             button.setForeground(chosen ? Theme.ON_ACCENT : WHITE);
         }
+        String where = show.getTheaterName() == null ? "" : " at " + show.getTheaterName();
         String action = switch (show.getVenueType()) {
-            case DRIVE_IN -> "Choose parking  →";
-            case OUTDOOR -> "Get tickets  →";
-            case INDOOR -> "Choose seats  →";
+            case DRIVE_IN -> "Choose parking" + where + "  →";
+            case OUTDOOR -> "Get tickets" + where + "  →";
+            case INDOOR -> "Choose seats" + where + "  →";
         };
         continueButton.setText(action);
         continueButton.setEnabled(true);
@@ -381,6 +422,16 @@ public class MovieDetailsPanel extends JPanel {
         button.setContentAreaFilled(false);
         button.setFocusPainted(false);
         button.setBorder(new EmptyBorder(11, 16, 11, 16));
+        return button;
+    }
+
+    // The page's call to action after a showtime is picked: larger than the pills and a brighter blue.
+    private static JButton primaryButton(String text) {
+        JButton button = pill(text, PRIMARY);
+        button.setForeground(Theme.ON_ACCENT);
+        button.setFont(button.getFont().deriveFont(Font.BOLD, 17f));
+        button.setBorder(new EmptyBorder(15, 30, 15, 30));
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return button;
     }
 
@@ -452,5 +503,44 @@ public class MovieDetailsPanel extends JPanel {
         g.drawImage(scaled, (width - drawWidth) / 2, (height - drawHeight) / 2, null);
         g.dispose();
         return frame;
+    }
+
+    /*
+     * The scrolling page, always exactly as wide as the window shows. Sideways scrolling is off, so a
+     * page laid out wider than the window had its right side cut off: the title's 44-column text area
+     * alone asked for 1320 px. Tracking the width makes the text wrap to the window instead.
+     */
+    private static final class FitWidthPanel extends JPanel implements Scrollable {
+        private static final long serialVersionUID = 1L;
+
+        FitWidthPanel(LayoutManager layout) {
+            super(layout);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        // Same steps as before: 24 px per wheel notch or arrow, one screen per page key.
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return 24;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return orientation == SwingConstants.VERTICAL ? visible.height : visible.width;
+        }
     }
 }

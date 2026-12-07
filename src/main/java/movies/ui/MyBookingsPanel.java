@@ -33,12 +33,13 @@ import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * My Bookings: every booking of the signed-in customer, newest first, with its status. A booking on
  * hold can be paid or cancelled here (B02); a paid one shows its e-tickets (B07), and a Preferred
- * member can cancel it with a refund before the show. Person 3 adds the service and food buttons
- * with addExtraButton and reads the chosen booking and ticket with getSelectedBooking/getSelectedTicket.
+ * member can cancel it with a refund before the show. TicketExtras adds the food and seat service
+ * buttons with addExtraButton and follows the chosen e-ticket with onTicketChosen.
  */
 public final class MyBookingsPanel extends JPanel {
 
@@ -66,6 +67,7 @@ public final class MyBookingsPanel extends JPanel {
     private final JButton cancel = new JButton("Cancel booking");
     private final JButton openTicket = new JButton("Open e-ticket");
     private final JPanel extraButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+    private transient Consumer<TicketVO> ticketListener = ticket -> { };
     private int loadRequest;
 
     public MyBookingsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -126,7 +128,7 @@ public final class MyBookingsPanel extends JPanel {
         showDetails(null);
     }
 
-    // ----- for MainFrame and Person 3 -----
+    // ----- for MainFrame and TicketExtras -----
 
     // Reloads the bookings of the signed-in customer. Called each time the screen is shown.
     public void refresh() {
@@ -169,8 +171,15 @@ public final class MyBookingsPanel extends JPanel {
 
     // Adds a button under the booking details (for example "Order food" or "Request service").
     public void addExtraButton(JButton button) {
+        style(button, QUIET);
         extraButtons.add(button);
         extraButtons.revalidate();
+    }
+
+    // Tells the listener, now and after every change, which e-ticket of a paid booking is chosen (or null).
+    public void onTicketChosen(Consumer<TicketVO> listener) {
+        ticketListener = listener;
+        updateButtons();
     }
 
     // ----- layout -----
@@ -281,6 +290,8 @@ public final class MyBookingsPanel extends JPanel {
         cancel.setVisible(booking != null && booking.isCancellable());
         openTicket.setVisible(booking != null && !booking.getTickets().isEmpty());
         openTicket.setEnabled(ticketList.getSelectedValue() != null);
+        boolean paid = booking != null && booking.getStatus() == BookingStatus.CONFIRMED;
+        ticketListener.accept(paid ? ticketList.getSelectedValue() : null);
     }
 
     // ----- actions -----

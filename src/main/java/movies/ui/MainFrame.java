@@ -5,6 +5,10 @@ import movies.entity.vo.BookingVO;
 import movies.entity.vo.MovieVO;
 import movies.entity.vo.ShowtimeVO;
 import movies.service.BookingSystem;
+import movies.service.AccountService;
+import movies.entity.vo.CustomerVO;
+import javax.swing.JButton;
+import javax.swing.JLabel;
 
 import javax.swing.JFrame;
 import javax.swing.JDialog;
@@ -18,8 +22,7 @@ import java.time.LocalDate;
 
 /**
  * The main window: one CardLayout that switches between screens.
- * This first version holds the "find a movie" screens. The login and register cards, a top bar
- * (customer, badge, My Bookings, Upgrade, Log out), CheckoutDialog and My Bookings are added later.
+ * Account screens lead to movie browsing and seat selection.
  */
 public class MainFrame extends JFrame implements Navigator {
 
@@ -27,7 +30,6 @@ public class MainFrame extends JFrame implements Navigator {
 
     static final String BROWSE = "browse";
     static final String DETAILS = "details";
-    static final String SHOWTIMES = "showtimes";
     static final String SEATS = "seats";
     static final String PARKING = "parking";
     static final String ADMISSION = "admission";
@@ -39,17 +41,22 @@ public class MainFrame extends JFrame implements Navigator {
 
     private final BrowsePanel browsePanel;
     private final MovieDetailsPanel detailsPanel;
-    private final ShowtimesPanel showtimesPanel;
     private final SeatSelectionPanel seatPanel;
     private final ParkingSelectionPanel parkingPanel;
     private final AdmissionPanel admissionPanel;
     private final MyBookingsPanel myBookingsPanel;
 
+    private static final String LOGIN = "login";
+    private static final String REGISTER = "register";
+
+    private final JPanel accountBar = new JPanel(new BorderLayout());
+    private final JLabel accountLabel = new JLabel();
+    private final JButton upgradeButton = new JButton("Upgrade");
     private String currentCustomerId;
-    private boolean selectionFromMovieDetails;
+    private transient CustomerVO currentCustomer;
     private JDialog seatDialog;
 
-    public MainFrame(BookingSystem bookingSystem) {
+    public MainFrame(BookingSystem bookingSystem, AccountService accounts) {
         super("Movie Ticketing");
         this.bookingSystem = bookingSystem;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -57,22 +64,71 @@ public class MainFrame extends JFrame implements Navigator {
 
         browsePanel = new BrowsePanel(bookingSystem, this);
         detailsPanel = new MovieDetailsPanel(bookingSystem, this);
-        showtimesPanel = new ShowtimesPanel(bookingSystem, this);
         seatPanel = new SeatSelectionPanel(bookingSystem, this);
         parkingPanel = new ParkingSelectionPanel(bookingSystem, this);
         admissionPanel = new AdmissionPanel(bookingSystem, this);
         myBookingsPanel = new MyBookingsPanel(bookingSystem, this);
         content.add(browsePanel, BROWSE);
         content.add(detailsPanel, DETAILS);
-        content.add(showtimesPanel, SHOWTIMES);
         content.add(seatPanel, SEATS);
         content.add(parkingPanel, PARKING);
         content.add(admissionPanel, ADMISSION);
         content.add(myBookingsPanel, MY_BOOKINGS);
+        // Adds the food and seat service buttons to My Bookings.
+        new TicketExtras(this, bookingSystem, myBookingsPanel, this::isPreferred);
 
+        content.add(centered(new LoginPanel(accounts, this::onSignedIn, () -> cards.show(content, REGISTER))), LOGIN);
+        content.add(centered(new RegisterPanel(accounts, this::showLogin)), REGISTER);
+
+        JButton logOut = new JButton("Log out");
+        logOut.addActionListener(event -> showLogin());
+        accountBar.add(accountLabel, BorderLayout.CENTER);
+        upgradeButton.addActionListener(event ->
+                new UpgradeDialog(this, bookingSystem, currentCustomerId, this::refreshAccountBar)
+                        .setVisible(true));
+        JButton myBookings = new JButton("My Bookings");
+        myBookings.addActionListener(event -> showMyBookings());
+
+        JPanel accountActions = new JPanel();
+        accountActions.add(myBookings);
+        accountActions.add(upgradeButton);
+        accountActions.add(logOut);
+        accountBar.add(accountActions, BorderLayout.EAST);
+        getContentPane().add(accountBar, BorderLayout.NORTH);
         getContentPane().add(content, BorderLayout.CENTER);
         setLocationRelativeTo(null);
+        showLogin();
+    }
+
+    private static JPanel centered(JPanel form) {
+        JPanel page = new JPanel(new java.awt.GridBagLayout());
+        page.add(form);
+        return page;
+    }
+
+    private void showLogin() {
+        setCurrentCustomerId(null);
+        currentCustomer = null;
+        accountBar.setVisible(false);
+        cards.show(content, LOGIN);
+    }
+
+    private void onSignedIn(CustomerVO customer) {
+        setCurrentCustomerId(customer.customerId());
+        refreshAccountBar(customer);
         showBrowse();
+    }
+
+    private boolean isPreferred() {
+        return currentCustomer != null && currentCustomer.level() == 1;
+    }
+
+    private void refreshAccountBar(CustomerVO customer) {
+        currentCustomer = customer;
+        boolean preferred = customer.level() == 1;
+        accountLabel.setText(customer.name() + (preferred ? "  |  Preferred" : "  |  Basic"));
+        upgradeButton.setVisible(!preferred);
+        accountBar.setVisible(true);
     }
 
     public BookingSystem getBookingSystem() {
@@ -96,8 +152,8 @@ public class MainFrame extends JFrame implements Navigator {
     }
 
     @Override
-    public void showMovieDetails(MovieVO movie, String city, java.util.List<LocalDate> dates, String theaterId) {
-        detailsPanel.show(movie, city, dates, theaterId);
+    public void showMovieDetails(MovieVO movie, String city, java.util.List<LocalDate> dates, LocalDate initialDate) {
+        detailsPanel.show(movie, city, dates, initialDate);
         cards.show(content, DETAILS);
     }
 
@@ -107,30 +163,17 @@ public class MainFrame extends JFrame implements Navigator {
     }
 
     @Override
-    public void showShowtimes(MovieVO movie, String city, LocalDate date, String theaterId) {
-        selectionFromMovieDetails = false;
-        showtimesPanel.show(movie, city, date, theaterId);
-        cards.show(content, SHOWTIMES);
-    }
-
-    @Override
     public void showLastShowtimes() {
         if (seatDialog != null) {
             seatDialog.dispose();
             seatDialog = null;
         }
-        if (selectionFromMovieDetails) {
-            detailsPanel.refreshShowtimes();
-            cards.show(content, DETAILS);
-        } else {
-            showtimesPanel.refresh();
-            cards.show(content, SHOWTIMES);
-        }
+        detailsPanel.refreshShowtimes();
+        cards.show(content, DETAILS);
     }
 
     @Override
     public void showSelectionFromMovieDetails(ShowtimeVO showtime) {
-        selectionFromMovieDetails = true;
         if (showtime.getVenueType() != VenueType.INDOOR) {
             showSelection(showtime);
             return;

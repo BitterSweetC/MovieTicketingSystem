@@ -4,7 +4,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** What the browse screen shows for one city: each theater's movies, the coming-soon list, and today's date. */
+/**
+ * What the browse screen shows for one city, or for every city: each theater's movies and the
+ * nights they play, the coming-soon list, and today's date.
+ */
 public class CinemaProgram {
 
     private List<Venue> theaters;
