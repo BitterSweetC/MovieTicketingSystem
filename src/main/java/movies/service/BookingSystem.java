@@ -38,15 +38,17 @@ public interface BookingSystem {
     // Find a movie
 
     // Movies with at least one sellable show in that city that day, no duplicates.
+    // A blank city means every city; a null date means any night from today on.
     List<MovieVO> browseCurrentlyPlaying(String city, LocalDate viewingDate, SortBy sortBy);
 
-    // Same as browse, plus title, genre and release date filters.
+    // Same as browse, plus title, genre and release date (released on or after it) filters.
     List<MovieVO> searchMovies(MovieSearchDTO search);
 
     // Opens details and adds 1 to the movie's view count.
     MovieVO viewMovieDetails(String movieId);
 
-    // Theaters, areas and showtimes of a movie; double features as pairs.
+    // Theaters, areas and showtimes of a movie on that date, sorted by city and theater name;
+    // a blank city means every city. Double features as pairs.
     List<TheaterShowtimesVO> findShows(String movieId, String city, LocalDate date);
 
     // Auditorium layout with each seat's category, facilities, price and status.
@@ -95,6 +97,7 @@ public interface BookingSystem {
     // Every city with a theater, for the browse screen.
     List<String> getCities();
 
+    // Every theater's movies and nights from today, and the coming-soon list; a blank city means every city.
     CinemaProgram getCinemaProgram(String city);
 
     List<TheaterMoviesVO> getTheatersWithMovies(String city, LocalDate date);

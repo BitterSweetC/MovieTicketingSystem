@@ -147,18 +147,25 @@ public class MovieCatalog {
         return searchMovies(search);
     }
 
-    // Same as browse, plus the title, genre and release date filters.
+    /**
+     * Same as browse, plus the title, genre and release date filters. A blank city searches every
+     * city; a null viewing date searches every night from today on.
+     */
     public List<MovieVO> searchMovies(MovieSearchDTO search) {
-        if (search == null || search.getViewingDate() == null) {
-            throw new BookingException("Please choose a date.");
+        if (search == null) {
+            throw new BookingException("Please enter what to search for.");
         }
         LocalDate date = search.getViewingDate();
-        List<Show> shows = showDao.findByCityDate(search.getCity(), date);
+        List<Show> shows = date == null
+                ? showDao.findFromDate(search.getCity(), LocalDate.now(clock))
+                : showDao.findByCityDate(search.getCity(), date);
         Lookup lookup = new Lookup(theaterDao.findByCity(search.getCity()), shows);
         Map<String, Movie> found = new LinkedHashMap<>();
         for (Show show : shows) {
             Movie movie = show.getMovie();
-            if (!movie.isAvailableOnDate(date) || !movie.matches(search.getTitle(), search.getGenre(), search.getReleaseDate())) {
+            if (found.containsKey(movie.getMovieId())
+                    || !movie.isAvailableOnDate(show.getStartTime().toLocalDate())
+                    || !movie.matches(search.getTitle(), search.getGenre(), search.getReleaseDate())) {
                 continue;
             }
             if (isSellable(offerFor(show, lookup))) {
@@ -194,7 +201,8 @@ public class MovieCatalog {
     // showtimes
 
     /**
-     * The theaters showing that movie in the city on that date, with their showtimes.
+     * The theaters showing that movie in the city on that date, with their showtimes, sorted by
+     * city and then by name; a blank city means every city.
      * A double feature is listed once with both movies, whichever movie it was found from.
      * Shows that have already started are left out.
      */
@@ -215,7 +223,9 @@ public class MovieCatalog {
             byTheater.computeIfAbsent(offer.theater, t -> new ArrayList<>()).add(toShowtimeVO(offer, now));
         }
         return byTheater.entrySet().stream()
-                .sorted(Comparator.comparing(e -> e.getKey().getName(), String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing((Map.Entry<Theater, List<ShowtimeVO>> e) -> e.getKey().getCity(),
+                                String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(e -> e.getKey().getName(), String.CASE_INSENSITIVE_ORDER))
                 .map(e -> {
                     Theater t = e.getKey();
                     List<ShowtimeVO> times = e.getValue().stream()

@@ -42,7 +42,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** A film's information and the selected theater's available dates and showtimes. */
+/**
+ * A film's information and, for the chosen night, every cinema showing it with its showtimes:
+ * in one city, or in every city grouped by city.
+ */
 public class MovieDetailsPanel extends JPanel {
     private static final Color BACKGROUND = Theme.BACKGROUND;
     private static final Color SURFACE = Theme.SURFACE;
@@ -57,12 +60,11 @@ public class MovieDetailsPanel extends JPanel {
     private final JPanel results = new JPanel();
     private final List<JButton> timeButtons = new ArrayList<>();
     private MovieVO movie;
-    private String city;
-    private String theaterId;
+    private String city; // null: every city
     private List<LocalDate> dates = List.of();
     private LocalDate selectedDate;
     private ShowtimeVO selectedShowtime;
-    private JButton continueButton;
+    private final JButton continueButton = pill("Select a time above", Theme.ACCENT);
     private int showtimeRequest;
 
     public MovieDetailsPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -109,15 +111,21 @@ public class MovieDetailsPanel extends JPanel {
         dateRow.setBackground(BACKGROUND);
         results.setLayout(new BoxLayout(results, BoxLayout.Y_AXIS));
         results.setBackground(BACKGROUND);
+        continueButton.setEnabled(false);
+        continueButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        continueButton.addActionListener(e -> {
+            if (selectedShowtime != null) navigator.showSelectionFromMovieDetails(selectedShowtime);
+        });
     }
 
-    public void show(MovieVO movie, String city, List<LocalDate> dates, String theaterId) {
+    // dates: the nights this movie plays; initialDate: the night chosen on the browse screen, or null.
+    public void show(MovieVO movie, String city, List<LocalDate> dates, LocalDate initialDate) {
         ++showtimeRequest; // An earlier movie's asynchronous result must not replace this page.
         this.movie = movie;
         this.city = city;
-        this.theaterId = theaterId;
         this.dates = List.copyOf(dates);
-        selectedDate = dates.isEmpty() ? null : dates.get(0);
+        selectedDate = initialDate != null && dates.contains(initialDate) ? initialDate
+                : dates.isEmpty() ? null : dates.get(0);
         selectedShowtime = null;
         page.removeAll();
         page.add(hero(movie), BorderLayout.NORTH);
@@ -135,9 +143,11 @@ public class MovieDetailsPanel extends JPanel {
         if (movie == null) return;
         selectedShowtime = null;
         timeButtons.clear();
+        continueButton.setText("Select a time above");
+        continueButton.setEnabled(false);
         results.removeAll();
         if (selectedDate == null) {
-            results.add(emptyMessage("Showtimes at this theater have not been announced yet."));
+            results.add(emptyMessage("Showtimes " + where() + " have not been announced yet."));
             results.revalidate();
             results.repaint();
             return;
@@ -148,7 +158,6 @@ public class MovieDetailsPanel extends JPanel {
         String movieId = movie.getMovieId();
         LocalDate date = selectedDate;
         String selectedCity = city;
-        String selectedTheater = theaterId;
         int request = ++showtimeRequest;
         MovieUiWork.run(this, () -> bookingSystem.findShows(movieId, selectedCity, date), theaters -> {
             if (request != showtimeRequest) return;
@@ -156,10 +165,22 @@ public class MovieDetailsPanel extends JPanel {
             if (theaters == null) {
                 results.add(emptyMessage("Could not load showtimes. Select this date to try again."));
             } else {
-                theaters.stream().filter(t -> t.getTheaterId().equals(selectedTheater))
-                        .findFirst().ifPresent(t -> results.add(theaterCard(t)));
-                if (results.getComponentCount() == 0) {
-                    results.add(emptyMessage("No remaining showtimes at this theater on " + UiSupport.day(date) + "."));
+                // findShows sorts by city, so with every city each city's cinemas come together under its name.
+                String shownCity = null;
+                for (TheaterShowtimesVO theater : theaters) {
+                    if (selectedCity == null && !theater.getCity().equals(shownCity)) {
+                        shownCity = theater.getCity();
+                        results.add(cityHeader(shownCity, theaters));
+                    } else if (results.getComponentCount() > 0) {
+                        results.add(Box.createVerticalStrut(16));
+                    }
+                    results.add(theaterCard(theater));
+                }
+                if (theaters.isEmpty()) {
+                    results.add(emptyMessage("No remaining showtimes " + where() + " on " + UiSupport.day(date) + "."));
+                } else {
+                    results.add(Box.createVerticalStrut(18));
+                    results.add(continueButton);
                 }
             }
             results.revalidate();
@@ -222,8 +243,8 @@ public class MovieDetailsPanel extends JPanel {
         section.setOpaque(false);
         JPanel heading = new JPanel(new BorderLayout(0, 5));
         heading.setOpaque(false);
-        heading.add(label("Showtimes in " + city, 23, WHITE, Font.BOLD), BorderLayout.NORTH);
-        heading.add(label("Select a date and a showtime at your theater.", 13, MUTED, Font.PLAIN), BorderLayout.SOUTH);
+        heading.add(label("Showtimes " + where(), 23, WHITE, Font.BOLD), BorderLayout.NORTH);
+        heading.add(label("Select a night, a cinema and a showtime.", 13, MUTED, Font.PLAIN), BorderLayout.SOUTH);
         section.add(heading, BorderLayout.NORTH);
 
         if (!dates.isEmpty()) {
@@ -264,6 +285,23 @@ public class MovieDetailsPanel extends JPanel {
         }
         dateRow.revalidate();
         dateRow.repaint();
+    }
+
+    private String where() {
+        return city == null ? "in all cities" : "in " + city;
+    }
+
+    // "Boston · 3 cinemas" above a city's cards when every city is listed.
+    private static JPanel cityHeader(String name, List<TheaterShowtimesVO> theaters) {
+        long count = theaters.stream().filter(t -> t.getCity().equals(name)).count();
+        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        header.setOpaque(false);
+        header.setAlignmentX(Component.LEFT_ALIGNMENT);
+        header.setBorder(new EmptyBorder(14, 2, 10, 0));
+        header.add(label(name, 19, WHITE, Font.BOLD));
+        header.add(label("   ·   " + count + (count == 1 ? " cinema" : " cinemas"), 14, MUTED, Font.PLAIN));
+        header.setMaximumSize(new Dimension(Integer.MAX_VALUE, header.getPreferredSize().height));
+        return header;
     }
 
     private JPanel theaterCard(TheaterShowtimesVO theater) {
@@ -310,14 +348,6 @@ public class MovieDetailsPanel extends JPanel {
             }
             card.add(group);
         }
-        card.add(Box.createVerticalStrut(18));
-        continueButton = pill("Select a time above", Theme.ACCENT);
-        continueButton.setEnabled(false);
-        continueButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        continueButton.addActionListener(e -> {
-            if (selectedShowtime != null) navigator.showSelectionFromMovieDetails(selectedShowtime);
-        });
-        card.add(continueButton);
         card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
         return card;
     }
@@ -329,10 +359,11 @@ public class MovieDetailsPanel extends JPanel {
             button.setBackground(chosen ? Theme.ACCENT : new Color(50, 52, 58));
             button.setForeground(chosen ? Theme.ON_ACCENT : WHITE);
         }
+        String where = show.getTheaterName() == null ? "" : " at " + show.getTheaterName();
         String action = switch (show.getVenueType()) {
-            case DRIVE_IN -> "Choose parking  →";
-            case OUTDOOR -> "Get tickets  →";
-            case INDOOR -> "Choose seats  →";
+            case DRIVE_IN -> "Choose parking" + where + "  →";
+            case OUTDOOR -> "Get tickets" + where + "  →";
+            case INDOOR -> "Choose seats" + where + "  →";
         };
         continueButton.setText(action);
         continueButton.setEnabled(true);
