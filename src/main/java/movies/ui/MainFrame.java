@@ -27,7 +27,6 @@ public class MainFrame extends JFrame implements Navigator {
 
     static final String BROWSE = "browse";
     static final String DETAILS = "details";
-    static final String SHOWTIMES = "showtimes";
     static final String SEATS = "seats";
     static final String PARKING = "parking";
     static final String ADMISSION = "admission";
@@ -38,13 +37,11 @@ public class MainFrame extends JFrame implements Navigator {
 
     private final BrowsePanel browsePanel;
     private final MovieDetailsPanel detailsPanel;
-    private final ShowtimesPanel showtimesPanel;
     private final SeatSelectionPanel seatPanel;
     private final ParkingSelectionPanel parkingPanel;
     private final AdmissionPanel admissionPanel;
 
     private String currentCustomerId;
-    private boolean selectionFromMovieDetails;
     private JDialog seatDialog;
 
     public MainFrame(BookingSystem bookingSystem) {
@@ -55,13 +52,11 @@ public class MainFrame extends JFrame implements Navigator {
 
         browsePanel = new BrowsePanel(bookingSystem, this);
         detailsPanel = new MovieDetailsPanel(bookingSystem, this);
-        showtimesPanel = new ShowtimesPanel(bookingSystem, this);
         seatPanel = new SeatSelectionPanel(bookingSystem, this);
         parkingPanel = new ParkingSelectionPanel(bookingSystem, this);
         admissionPanel = new AdmissionPanel(bookingSystem, this);
         content.add(browsePanel, BROWSE);
         content.add(detailsPanel, DETAILS);
-        content.add(showtimesPanel, SHOWTIMES);
         content.add(seatPanel, SEATS);
         content.add(parkingPanel, PARKING);
         content.add(admissionPanel, ADMISSION);
@@ -92,8 +87,8 @@ public class MainFrame extends JFrame implements Navigator {
     }
 
     @Override
-    public void showMovieDetails(MovieVO movie, String city, java.util.List<LocalDate> dates, String theaterId) {
-        detailsPanel.show(movie, city, dates, theaterId);
+    public void showMovieDetails(MovieVO movie, String city, java.util.List<LocalDate> dates, LocalDate initialDate) {
+        detailsPanel.show(movie, city, dates, initialDate);
         cards.show(content, DETAILS);
     }
 
@@ -103,30 +98,17 @@ public class MainFrame extends JFrame implements Navigator {
     }
 
     @Override
-    public void showShowtimes(MovieVO movie, String city, LocalDate date, String theaterId) {
-        selectionFromMovieDetails = false;
-        showtimesPanel.show(movie, city, date, theaterId);
-        cards.show(content, SHOWTIMES);
-    }
-
-    @Override
     public void showLastShowtimes() {
         if (seatDialog != null) {
             seatDialog.dispose();
             seatDialog = null;
         }
-        if (selectionFromMovieDetails) {
-            detailsPanel.refreshShowtimes();
-            cards.show(content, DETAILS);
-        } else {
-            showtimesPanel.refresh();
-            cards.show(content, SHOWTIMES);
-        }
+        detailsPanel.refreshShowtimes();
+        cards.show(content, DETAILS);
     }
 
     @Override
     public void showSelectionFromMovieDetails(ShowtimeVO showtime) {
-        selectionFromMovieDetails = true;
         if (showtime.getVenueType() != VenueType.INDOOR) {
             showSelection(showtime);
             return;
