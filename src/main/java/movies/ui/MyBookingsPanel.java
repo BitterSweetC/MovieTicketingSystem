@@ -152,7 +152,8 @@ public final class MyBookingsPanel extends JPanel {
             for (BookingVO booking : list) {
                 bookings.addElement(booking);
             }
-            message.setText(list.isEmpty() ? "You have no bookings yet." : list.size() + " bookings");
+            message.setText(list.isEmpty() ? "You have no bookings yet."
+                    : list.size() == 1 ? "1 booking" : list.size() + " bookings");
             if (!list.isEmpty()) {
                 bookingList.setSelectedIndex(0);
             }
