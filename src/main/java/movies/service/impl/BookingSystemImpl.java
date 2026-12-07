@@ -37,8 +37,11 @@ public class BookingSystemImpl implements BookingSystem {
 
     private final MovieCatalog movieCatalog;
 
-    public BookingSystemImpl(MovieCatalog movieCatalog) {
+    private final MemberServices memberServices;
+
+    public BookingSystemImpl(MovieCatalog movieCatalog, MemberServices memberServices) {
         this.movieCatalog = Objects.requireNonNull(movieCatalog, "movieCatalog");
+        this.memberServices = Objects.requireNonNull(memberServices, "memberServices");
     }
 
     private static BookingException notReady(String feature) {
@@ -153,7 +156,7 @@ public class BookingSystemImpl implements BookingSystem {
 
     @Override
     public CustomerVO purchaseUpgrade(String customerId, PaymentDTO payment) {
-        throw notReady("Upgrading");
+        return memberServices.purchaseUpgrade(customerId, payment);
     }
 
     @Override

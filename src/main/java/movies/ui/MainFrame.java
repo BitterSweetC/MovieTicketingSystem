@@ -5,6 +5,10 @@ import movies.entity.vo.BookingVO;
 import movies.entity.vo.MovieVO;
 import movies.entity.vo.ShowtimeVO;
 import movies.service.BookingSystem;
+import movies.service.AccountService;
+import movies.entity.vo.CustomerVO;
+import javax.swing.JButton;
+import javax.swing.JLabel;
 
 import javax.swing.JFrame;
 import javax.swing.JDialog;
@@ -18,8 +22,7 @@ import java.time.LocalDate;
 
 /**
  * The main window: one CardLayout that switches between screens.
- * This first version holds the "find a movie" screens. The login and register cards, a top bar
- * (customer, badge, My Bookings, Upgrade, Log out), CheckoutDialog and My Bookings are added later.
+ * Account screens lead to movie browsing and seat selection.
  */
 public class MainFrame extends JFrame implements Navigator {
 
@@ -41,10 +44,16 @@ public class MainFrame extends JFrame implements Navigator {
     private final ParkingSelectionPanel parkingPanel;
     private final AdmissionPanel admissionPanel;
 
+    private static final String LOGIN = "login";
+    private static final String REGISTER = "register";
+
+    private final JPanel accountBar = new JPanel(new BorderLayout());
+    private final JLabel accountLabel = new JLabel();
+    private final JButton upgradeButton = new JButton("Upgrade");
     private String currentCustomerId;
     private JDialog seatDialog;
 
-    public MainFrame(BookingSystem bookingSystem) {
+    public MainFrame(BookingSystem bookingSystem, AccountService accounts) {
         super("Movie Ticketing");
         this.bookingSystem = bookingSystem;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -61,9 +70,48 @@ public class MainFrame extends JFrame implements Navigator {
         content.add(parkingPanel, PARKING);
         content.add(admissionPanel, ADMISSION);
 
+        content.add(centered(new LoginPanel(accounts, this::onSignedIn, () -> cards.show(content, REGISTER))), LOGIN);
+        content.add(centered(new RegisterPanel(accounts, this::showLogin)), REGISTER);
+
+        JButton logOut = new JButton("Log out");
+        logOut.addActionListener(event -> showLogin());
+        accountBar.add(accountLabel, BorderLayout.CENTER);
+        upgradeButton.addActionListener(event ->
+                new UpgradeDialog(this, bookingSystem, currentCustomerId, this::refreshAccountBar)
+                        .setVisible(true));
+        JPanel accountActions = new JPanel();
+        accountActions.add(upgradeButton);
+        accountActions.add(logOut);
+        accountBar.add(accountActions, BorderLayout.EAST);
+        getContentPane().add(accountBar, BorderLayout.NORTH);
         getContentPane().add(content, BorderLayout.CENTER);
         setLocationRelativeTo(null);
+        showLogin();
+    }
+
+    private static JPanel centered(JPanel form) {
+        JPanel page = new JPanel(new java.awt.GridBagLayout());
+        page.add(form);
+        return page;
+    }
+
+    private void showLogin() {
+        setCurrentCustomerId(null);
+        accountBar.setVisible(false);
+        cards.show(content, LOGIN);
+    }
+
+    private void onSignedIn(CustomerVO customer) {
+        setCurrentCustomerId(customer.customerId());
+        refreshAccountBar(customer);
         showBrowse();
+    }
+
+    private void refreshAccountBar(CustomerVO customer) {
+        boolean preferred = customer.level() == 1;
+        accountLabel.setText(customer.name() + (preferred ? "  |  Preferred" : "  |  Basic"));
+        upgradeButton.setVisible(!preferred);
+        accountBar.setVisible(true);
     }
 
     public BookingSystem getBookingSystem() {

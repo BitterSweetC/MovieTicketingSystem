@@ -5,6 +5,10 @@ import movies.dao.MovieDao;
 import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
 import movies.dao.impl.BookingDaoImpl;
+import movies.dao.impl.AccountDaoImpl;
+import movies.dao.impl.CustomerDaoImpl;
+import movies.service.AccountService;
+import movies.service.impl.AccountServiceImpl;
 import movies.dao.impl.MovieDaoImpl;
 import movies.dao.impl.ShowDaoImpl;
 import movies.dao.impl.TheaterDaoImpl;
@@ -14,6 +18,8 @@ import movies.exception.DataAccessException;
 import movies.service.BookingSystem;
 import movies.service.impl.BookingSystemImpl;
 import movies.service.impl.MovieCatalog;
+import movies.service.impl.MemberServices;
+import movies.service.impl.MockPaymentServiceImpl;
 import movies.ui.MainFrame;
 
 import javax.swing.JOptionPane;
@@ -51,8 +57,10 @@ public final class Main {
         BookingDao bookingDao = new BookingDaoImpl();
 
         MovieCatalog movieCatalog = new MovieCatalog(movieDao, theaterDao, showDao, bookingDao, connections, clock);
-        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog);
+        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog,
+                new MemberServices(connections, new MockPaymentServiceImpl()));
 
-        SwingUtilities.invokeLater(() -> new MainFrame(bookingSystem).setVisible(true));
+        AccountService accounts = new AccountServiceImpl(connections, new AccountDaoImpl(), new CustomerDaoImpl());
+        SwingUtilities.invokeLater(() -> new MainFrame(bookingSystem, accounts).setVisible(true));
     }
 }
