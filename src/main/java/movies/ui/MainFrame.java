@@ -60,7 +60,6 @@ public class MainFrame extends JFrame implements Navigator {
         super("Movie Ticketing");
         this.bookingSystem = bookingSystem;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(new Dimension(1200, 1000));
 
         browsePanel = new BrowsePanel(bookingSystem, this);
         detailsPanel = new MovieDetailsPanel(bookingSystem, this);
@@ -77,7 +76,7 @@ public class MainFrame extends JFrame implements Navigator {
         // Adds the food and seat service buttons to My Bookings.
         new TicketExtras(this, bookingSystem, myBookingsPanel, this::isPreferred);
 
-        content.add(new LoginPanel(accounts, this::onSignedIn, () -> cards.show(content, REGISTER)), LOGIN);
+        content.add(new LoginPanel(accounts, this::onSignedIn, this::showRegistration), LOGIN);
         content.add(new RegisterPanel(accounts, this::showLogin), REGISTER);
 
         JButton logOut = new JButton("Log out");
@@ -108,7 +107,6 @@ public class MainFrame extends JFrame implements Navigator {
         accountBar.add(accountActions, BorderLayout.EAST);
         getContentPane().add(accountBar, BorderLayout.NORTH);
         getContentPane().add(content, BorderLayout.CENTER);
-        setLocationRelativeTo(null);
         showLogin();
     }
 
@@ -116,12 +114,25 @@ public class MainFrame extends JFrame implements Navigator {
         setCurrentCustomerId(null);
         currentCustomer = null;
         accountBar.setVisible(false);
-        cards.show(content, LOGIN);
+        showAccountPage(LOGIN, 460);
+    }
+
+    private void showRegistration() {
+        showAccountPage(REGISTER, 600);
+    }
+
+    private void showAccountPage(String page, int height) {
+        setExtendedState(JFrame.NORMAL);
+        cards.show(content, page);
+        setSize(520, height);
+        setLocationRelativeTo(null);
     }
 
     private void onSignedIn(CustomerVO customer) {
         setCurrentCustomerId(customer.customerId());
         refreshAccountBar(customer);
+        setSize(1200, 1000);
+        setLocationRelativeTo(null);
         showBrowse();
     }
 
