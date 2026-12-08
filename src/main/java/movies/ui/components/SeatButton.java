@@ -18,7 +18,11 @@ import java.awt.RenderingHints;
 /** A numbered seat; color shows its tier, with symbols for accessibility and occupancy. */
 public class SeatButton extends JToggleButton {
     private static final long serialVersionUID = 1L;
-    public static final Dimension SIZE = new Dimension(28, 27);
+    // Larger than the seat drawn in it: the spare margin is the room a selected seat grows into.
+    public static final Dimension SIZE = new Dimension(32, 30);
+    // Margin around the seat: at rest it is drawn 26 x 24, selected 30 x 28 (about 15% larger).
+    private static final int MARGIN = 3;
+    private static final int SELECTED_MARGIN = 1;
     private static final Color BASIC = new Color(60, 141, 216);
     private static final Color ENHANCED = new Color(43, 154, 148);
     private static final Color LUXURY = new Color(157, 112, 195);
@@ -64,12 +68,15 @@ public class SeatButton extends JToggleButton {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         Color fill = !seat.isFree() ? TAKEN : isSelected() ? SELECTED : categoryColor(seat.getCategory());
+        int margin = isSelected() ? SELECTED_MARGIN : MARGIN;
+        int width = getWidth() - 2 * margin;
+        int height = getHeight() - 2 * margin;
         g.setColor(fill);
-        g.fillRoundRect(1, 1, getWidth() - 2, getHeight() - 3, 7, 7);
+        g.fillRoundRect(margin, margin, width, height, 7, 7);
         if (isSelected() || hasFocus()) {
             g.setColor(Color.WHITE);
             if (isSelected()) g.setStroke(new BasicStroke(2f));
-            g.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 4, 7, 7);
+            g.drawRoundRect(margin, margin, width - 1, height - 1, 7, 7);
         }
         String text = !seat.isFree() ? "×" : switch (seat.getAccessibilityType()) {
             case WHEELCHAIR -> "W";
@@ -83,7 +90,8 @@ public class SeatButton extends JToggleButton {
             textColor = Theme.ON_ACCENT;
         }
         g.setColor(textColor);
-        g.setFont(getFont().deriveFont(Font.BOLD, 11f));
+        // The number grows with the seat.
+        g.setFont(getFont().deriveFont(Font.BOLD, isSelected() ? 12.5f : 11f));
         FontMetrics metrics = g.getFontMetrics();
         g.drawString(text, (getWidth() - metrics.stringWidth(text)) / 2,
                 (getHeight() - metrics.getHeight()) / 2 + metrics.getAscent());

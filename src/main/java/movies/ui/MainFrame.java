@@ -33,6 +33,7 @@ public class MainFrame extends JFrame implements Navigator {
     static final String SEATS = "seats";
     static final String PARKING = "parking";
     static final String ADMISSION = "admission";
+    static final String MY_BOOKINGS = "myBookings";
 
     private final transient BookingSystem bookingSystem;
     private final CardLayout cards = new CardLayout();
@@ -43,6 +44,7 @@ public class MainFrame extends JFrame implements Navigator {
     private final SeatSelectionPanel seatPanel;
     private final ParkingSelectionPanel parkingPanel;
     private final AdmissionPanel admissionPanel;
+    private final MyBookingsPanel myBookingsPanel;
 
     private static final String LOGIN = "login";
     private static final String REGISTER = "register";
@@ -65,11 +67,15 @@ public class MainFrame extends JFrame implements Navigator {
         seatPanel = new SeatSelectionPanel(bookingSystem, this);
         parkingPanel = new ParkingSelectionPanel(bookingSystem, this);
         admissionPanel = new AdmissionPanel(bookingSystem, this);
+        myBookingsPanel = new MyBookingsPanel(bookingSystem, this);
         content.add(browsePanel, BROWSE);
         content.add(detailsPanel, DETAILS);
         content.add(seatPanel, SEATS);
         content.add(parkingPanel, PARKING);
         content.add(admissionPanel, ADMISSION);
+        content.add(myBookingsPanel, MY_BOOKINGS);
+        // Adds the food and seat service buttons to My Bookings.
+        new TicketExtras(this, bookingSystem, myBookingsPanel, this::isPreferred);
 
         content.add(new LoginPanel(accounts, this::onSignedIn, () -> cards.show(content, REGISTER)), LOGIN);
         content.add(new RegisterPanel(accounts, this::showLogin), REGISTER);
@@ -81,13 +87,13 @@ public class MainFrame extends JFrame implements Navigator {
                 new UpgradeDialog(this, bookingSystem, currentCustomerId, this::refreshAccountBar)
                         .setVisible(true));
         JButton myBookings = new JButton("My Bookings");
-        myBookings.addActionListener(event -> openMyBookings());
+        myBookings.addActionListener(event -> showMyBookings());
 
         JButton accountCenter = new JButton("Account Center");
         accountCenter.addActionListener(event -> {
             try {
                 new AccountCenterDialog(this, accounts, accounts.getProfile(currentCustomerId),
-                        this::refreshAccountBar, this::openMyBookings).setVisible(true);
+                        this::refreshAccountBar, this::showMyBookings).setVisible(true);
             } catch (RuntimeException error) {
                 javax.swing.JOptionPane.showMessageDialog(this, error.getMessage(), "Account Center",
                         javax.swing.JOptionPane.ERROR_MESSAGE);
@@ -119,24 +125,16 @@ public class MainFrame extends JFrame implements Navigator {
         showBrowse();
     }
 
+    private boolean isPreferred() {
+        return currentCustomer != null && currentCustomer.level() == 1;
+    }
+
     private void refreshAccountBar(CustomerVO customer) {
         currentCustomer = customer;
         boolean preferred = customer.level() == 1;
         accountLabel.setText(customer.name() + (preferred ? "  |  Preferred" : "  |  Basic"));
         upgradeButton.setVisible(!preferred);
         accountBar.setVisible(true);
-    }
-
-    private void openMyBookings() {
-        if (currentCustomer == null) {
-            return;
-        }
-        JDialog dialog = new JDialog(this, "My Bookings", Dialog.ModalityType.APPLICATION_MODAL);
-        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-        dialog.setContentPane(new MyBookingsPanel(this, bookingSystem, currentCustomer));
-        dialog.setSize(760, 420);
-        dialog.setLocationRelativeTo(this);
-        dialog.setVisible(true);
     }
 
     public BookingSystem getBookingSystem() {
@@ -235,6 +233,16 @@ public class MainFrame extends JFrame implements Navigator {
             seatDialog = null;
             detailsPanel.refreshShowtimes();
         }
-        new CheckoutDialog(this, bookingSystem, booking).setVisible(true);
+        new CheckoutDialog(this, this, bookingSystem, booking).setVisible(true);
+    }
+
+    @Override
+    public void showMyBookings() {
+        if (seatDialog != null) {
+            seatDialog.dispose();
+            seatDialog = null;
+        }
+        myBookingsPanel.refresh();
+        cards.show(content, MY_BOOKINGS);
     }
 }
