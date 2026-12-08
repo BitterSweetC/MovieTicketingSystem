@@ -19,9 +19,7 @@ public class RegisterPanel extends JPanel {
 
         JPanel card = new JPanel(new BorderLayout(0, 22));
         card.setBackground(Theme.SURFACE);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(56, 63, 75)),
-                BorderFactory.createEmptyBorder(28, 32, 28, 32)));
+        card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(56, 63, 75)), BorderFactory.createEmptyBorder(28, 32, 28, 32)));
         add(card);
 
         JLabel title = new JLabel("Create your account");
@@ -67,15 +65,13 @@ public class RegisterPanel extends JPanel {
                 JOptionPane.showMessageDialog(this, "Please fill in all four fields.");
                 return;
             }
-            LoginPanel.submitAccountRequest(this, submit, back, secret,
-                    () -> accounts.register(new CustomerRegistrationDTO(fullName, emailAddress, userName, secret)),
-                    customer -> {
-                        name.setText("");
-                        email.setText("");
-                        username.setText("");
-                        JOptionPane.showMessageDialog(this, "Account created. You can now sign in.");
-                        showLogin.run();
-                    });
+            LoginPanel.submitAccountRequest(this, submit, back, secret, () -> accounts.register(new CustomerRegistrationDTO(fullName, emailAddress, userName, secret)), customer -> {
+                name.setText("");
+                email.setText("");
+                username.setText("");
+                JOptionPane.showMessageDialog(this, "Account created. You can now sign in.");
+                showLogin.run();
+            });
         });
     }
 }

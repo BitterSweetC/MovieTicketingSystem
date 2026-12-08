@@ -31,8 +31,7 @@ public class AccountDaoImpl implements AccountDao {
     }
 
     @Override
-    public void insert(Connection connection, String accountId, String customerId,
-                       String username, String hash, String salt) throws SQLException {
+    public void insert(Connection connection, String accountId, String customerId, String username, String hash, String salt) throws SQLException {
         String sql = """
                 INSERT INTO dbo.account
                     (account_id, customer_id, user_name, password_hash, password_salt, created_at)
@@ -90,8 +89,7 @@ public class AccountDaoImpl implements AccountDao {
     }
 
     @Override
-    public void updateProfile(Connection connection, String customerId, String name, String email)
-            throws SQLException {
+    public void updateProfile(Connection connection, String customerId, String name, String email) throws SQLException {
         try (var statement = connection.prepareStatement("""
                 UPDATE c SET full_name = ?, email = ?
                 OUTPUT deleted.full_name, deleted.email

@@ -40,8 +40,7 @@ public final class FoodOrderDialog extends JDialog {
     private final JButton close = new JButton("Close");
     private final Map<MenuItemVO, JSpinner> quantities = new LinkedHashMap<>();
 
-    public FoodOrderDialog(Frame owner, BookingSystem system, String customerId,
-                           BookingExtraVO ticket, boolean preferred, boolean seatDeliveryRequested) {
+    public FoodOrderDialog(Frame owner, BookingSystem system, String customerId, BookingExtraVO ticket, boolean preferred, boolean seatDeliveryRequested) {
         super(owner, "Order food", true);
         this.system = system;
         this.customerId = customerId;
@@ -83,8 +82,7 @@ public final class FoodOrderDialog extends JDialog {
             // Install the whole model before firing a selection event.
             providers.setModel(new javax.swing.DefaultComboBoxModel<>(result.toArray(FoodProviderVO[]::new)));
             if (seatDeliveryRequested) {
-                result.stream().filter(provider -> "CONCESSION".equals(provider.fulfillmentType()))
-                        .findFirst().ifPresent(providers::setSelectedItem);
+                result.stream().filter(provider -> "CONCESSION".equals(provider.fulfillmentType())).findFirst().ifPresent(providers::setSelectedItem);
             }
             providers.addActionListener(event -> loadMenu());
             loadMenu();
@@ -96,8 +94,7 @@ public final class FoodOrderDialog extends JDialog {
         if (provider == null) {
             return;
         }
-        boolean indoorConcession = "INDOOR".equals(ticket.venueType())
-                && "CONCESSION".equals(provider.fulfillmentType());
+        boolean indoorConcession = "INDOOR".equals(ticket.venueType()) && "CONCESSION".equals(provider.fulfillmentType());
         boolean canSelectDelivery = indoorConcession && "LUXURY".equals(ticket.seatCategory());
         seatDelivery.setSelected(seatDeliveryRequested && canSelectDelivery);
         seatDelivery.setVisible(canSelectDelivery);
@@ -152,8 +149,7 @@ public final class FoodOrderDialog extends JDialog {
         for (var entry : quantities.entrySet()) {
             subtotal = subtotal.plus(entry.getKey().price().times((Integer) entry.getValue().getValue()));
         }
-        total.setText("Total: $" + FoodServiceImpl.applyDiscount(subtotal, preferred)
-                + (preferred ? " (5% member discount)" : ""));
+        total.setText("Total: $" + FoodServiceImpl.applyDiscount(subtotal, preferred) + (preferred ? " (5% member discount)" : ""));
         confirm.setEnabled(quantities.values().stream().anyMatch(spinner -> (Integer) spinner.getValue() > 0));
     }
 
@@ -172,8 +168,7 @@ public final class FoodOrderDialog extends JDialog {
         if (selected.isEmpty()) {
             return;
         }
-        FoodOrderDTO request = new FoodOrderDTO(
-                customerId, ticket.ticketId(), provider.providerId(), selected, seatDelivery.isSelected(), "CARD");
+        FoodOrderDTO request = new FoodOrderDTO(customerId, ticket.ticketId(), provider.providerId(), selected, seatDelivery.isSelected(), "CARD");
         confirm.setEnabled(false);
         close.setEnabled(false);
         providers.setEnabled(false);
@@ -182,9 +177,7 @@ public final class FoodOrderDialog extends JDialog {
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         MovieUiWork.run(menu, () -> system.orderFood(request), confirmation -> {
             if (confirmation != null) {
-                JOptionPane.showOptionDialog(this, confirmation, "Order confirmation",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
-                null, new Object[]{"OK"}, "OK");
+                JOptionPane.showOptionDialog(this, confirmation, "Order confirmation", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, new Object[]{"OK"}, "OK");
                 dispose();
                 return;
             }

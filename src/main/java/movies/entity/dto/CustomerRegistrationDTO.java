@@ -6,10 +6,7 @@ public final class CustomerRegistrationDTO {
     private final String username;
     private final char[] password;
 
-    public CustomerRegistrationDTO(String name,
-        String email,
-        String username,
-        char[] password) {
+    public CustomerRegistrationDTO(String name, String email, String username, char[] password) {
         this.name = name;
         this.email = email;
         this.username = username;

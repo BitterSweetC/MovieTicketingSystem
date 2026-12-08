@@ -21,8 +21,7 @@ public class SeatBooking extends Booking {
     // Seat -> the price it was sold at, in the order the seats were picked.
     private final Map<Seat, Money> seatPrices;
 
-    public SeatBooking(String bookingId, String confirmationCode, String customerId, Show show,
-                       Map<Seat, Money> seatPrices, LocalDateTime createdAt, LocalDateTime expiresAt) {
+    public SeatBooking(String bookingId, String confirmationCode, String customerId, Show show, Map<Seat, Money> seatPrices, LocalDateTime createdAt, LocalDateTime expiresAt) {
         super(bookingId, confirmationCode, customerId, List.of(show), createdAt, expiresAt);
         if (seatPrices == null || seatPrices.isEmpty()) {
             throw new IllegalArgumentException("A seat booking needs at least one seat");

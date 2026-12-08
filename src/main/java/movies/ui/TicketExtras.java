@@ -84,8 +84,7 @@ final class TicketExtras {
     }
 
     private void openFood(BookingExtraVO ticket, boolean toSeat) {
-        new FoodOrderDialog(owner, system, panel.getSelectedBooking().getCustomerId(), ticket,
-                preferred.getAsBoolean(), toSeat).setVisible(true);
+        new FoodOrderDialog(owner, system, panel.getSelectedBooking().getCustomerId(), ticket, preferred.getAsBoolean(), toSeat).setVisible(true);
     }
 
     // Lets the customer pick one of the services this ticket can still use now.
@@ -111,29 +110,24 @@ final class TicketExtras {
 
     private ServiceVO askForService(BookingExtraVO ticket, List<ServiceVO> available) {
         if (available.isEmpty()) {
-            JOptionPane.showMessageDialog(panel,
-                    "Seat services are available on Luxury tickets during the first 15 minutes of the show.");
+            JOptionPane.showMessageDialog(panel, "Seat services are available on Luxury tickets during the first 15 minutes of the show.");
             return null;
         }
-        return (ServiceVO) JOptionPane.showInputDialog(panel, "Choose a service for " + ticket.location(),
-                "Seat services", JOptionPane.PLAIN_MESSAGE, null, available.toArray(), available.get(0));
+        return (ServiceVO) JOptionPane.showInputDialog(panel, "Choose a service for " + ticket.location(), "Seat services", JOptionPane.PLAIN_MESSAGE, null, available.toArray(), available.get(0));
     }
 
     // Asks for a confirmation first, then sends the request and shows its reference.
     private void requestService(String customerId, BookingExtraVO ticket, ServiceVO service) {
-        int answer = JOptionPane.showConfirmDialog(panel, service.description(), service.name(),
-                JOptionPane.OK_CANCEL_OPTION);
+        int answer = JOptionPane.showConfirmDialog(panel, service.description(), service.name(), JOptionPane.OK_CANCEL_OPTION);
         if (answer != JOptionPane.OK_OPTION) {
             return;
         }
         setBusy(true);
-        MovieUiWork.run(panel, () -> system.requestService(customerId, service.serviceId(), ticket.ticketId()),
-                reference -> {
-                    setBusy(false);
-                    if (reference != null) {
-                        JOptionPane.showMessageDialog(panel, "Service requested for " + ticket.location()
-                                + "\nReference: " + reference);
-                    }
-                });
+        MovieUiWork.run(panel, () -> system.requestService(customerId, service.serviceId(), ticket.ticketId()), reference -> {
+            setBusy(false);
+            if (reference != null) {
+                JOptionPane.showMessageDialog(panel, "Service requested for " + ticket.location() + "\nReference: " + reference);
+            }
+        });
     }
 }

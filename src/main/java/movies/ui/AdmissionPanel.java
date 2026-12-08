@@ -65,9 +65,7 @@ public class AdmissionPanel extends JPanel {
 
         JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
-        top.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)),
-                new EmptyBorder(19, 32, 19, 32)));
+        top.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)), new EmptyBorder(19, 32, 19, 32)));
         JButton back = new JButton("←  Back to showtimes");
         back.setForeground(WHITE);
         back.setFont(back.getFont().deriveFont(Font.BOLD, 14f));
@@ -118,8 +116,7 @@ public class AdmissionPanel extends JPanel {
         explanation.setAlignmentX(LEFT_ALIGNMENT);
         feature.add(explanation);
         feature.add(Box.createVerticalStrut(7));
-        JLabel arrival = label("Choose the number of guests. Seating is first come, first served.",
-                13, MUTED, Font.PLAIN);
+        JLabel arrival = label("Choose the number of guests. Seating is first come, first served.", 13, MUTED, Font.PLAIN);
         arrival.setAlignmentX(LEFT_ALIGNMENT);
         feature.add(arrival);
         content.add(feature, BorderLayout.CENTER);
@@ -192,11 +189,8 @@ public class AdmissionPanel extends JPanel {
         backdrop.setPosterFile(posterFile);
         repaint();
         theater.setText(showtime.getTheaterName() + "  ·  " + showtime.getAreaName());
-        movie.setText(showtime.getMovieTitle()
-                + (showtime.isDoubleFeature() ? "\n+  " + showtime.getSecondMovieTitle() : ""));
-        schedule.setText(UiSupport.day(showtime.getStartTime().toLocalDate()) + "  ·  "
-                + UiSupport.time(showtime.getStartTime())
-                + (showtime.isDoubleFeature() ? " / " + UiSupport.time(showtime.getSecondStartTime()) : ""));
+        movie.setText(showtime.getMovieTitle() + (showtime.isDoubleFeature() ? "\n+  " + showtime.getSecondMovieTitle() : ""));
+        schedule.setText(UiSupport.day(showtime.getStartTime().toLocalDate()) + "  ·  " + UiSupport.time(showtime.getStartTime()) + (showtime.isDoubleFeature() ? " / " + UiSupport.time(showtime.getSecondStartTime()) : ""));
         refresh();
     }
 
@@ -217,9 +211,7 @@ public class AdmissionPanel extends JPanel {
         MovieUiWork.run(this, () -> bookingSystem.getRemainingCapacity(showId), available -> {
             if (request != capacityRequest) return;
             remaining = available == null ? 0 : Math.max(available, 0);
-            availability.setText(available == null ? "Could not load availability."
-                    : remaining == 0 ? "Sold out for this double feature."
-                    : remaining + " admission" + (remaining == 1 ? "" : "s") + " left");
+            availability.setText(available == null ? "Could not load availability." : remaining == 0 ? "Sold out for this double feature." : remaining + " admission" + (remaining == 1 ? "" : "s") + " left");
             availability.setForeground(remaining == 0 ? new Color(239, 143, 134) : MUTED);
             updateControls();
         });
@@ -234,8 +226,7 @@ public class AdmissionPanel extends JPanel {
         quantity.setText(Integer.toString(count));
         minus.setEnabled(remaining > 0 && count > 1);
         plus.setEnabled(remaining > 0 && count < Math.min(remaining, MAX_PER_BOOKING));
-        total.setText(showtime == null ? "$0.00" : UiSupport.money(
-                new BigDecimal(showtime.getPriceText()).multiply(BigDecimal.valueOf(count))));
+        total.setText(showtime == null ? "$0.00" : UiSupport.money(new BigDecimal(showtime.getPriceText()).multiply(BigDecimal.valueOf(count))));
         boolean canReserve = showtime != null && remaining > 0 && showtime.isSellable();
         reserve.setEnabled(canReserve);
         reserve.setBackground(canReserve ? ACCENT : new Color(53, 57, 63));

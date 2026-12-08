@@ -67,8 +67,7 @@ public interface BookingDao {
 
     Optional<RefundDetails> findRefundDetails(Connection connection, String bookingId) throws SQLException;
 
-    void markRefunded(Connection connection, String bookingId, LocalDateTime cancelledAt, String refundReference)
-            throws SQLException;
+    void markRefunded(Connection connection, String bookingId, LocalDateTime cancelledAt, String refundReference) throws SQLException;
 
     final class RefundDetails {
         public final String paymentReference;

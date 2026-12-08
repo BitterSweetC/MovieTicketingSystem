@@ -34,8 +34,7 @@ final class MovieUiWork {
                     onResult.accept(null);
                 } catch (ExecutionException e) {
                     Throwable cause = e.getCause();
-                    RuntimeException error = cause instanceof RuntimeException runtime
-                            ? runtime : new IllegalStateException("The request failed.", cause);
+                    RuntimeException error = cause instanceof RuntimeException runtime ? runtime : new IllegalStateException("The request failed.", cause);
                     UiSupport.showError(panel, error);
                     onResult.accept(null);
                 }

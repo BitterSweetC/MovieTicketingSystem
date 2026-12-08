@@ -84,8 +84,7 @@ public class BookingVO {
         vo.setCancelledAt(booking.getCancelledAt());
         vo.setRefunded(!booking.getRefundReference().isEmpty());
         boolean onHold = booking.getStatus() == BookingStatus.RESERVED && booking.isActive(now);
-        boolean paidAndNotStarted = booking.getStatus() == BookingStatus.CONFIRMED
-                && now.isBefore(first.getStartTime());
+        boolean paidAndNotStarted = booking.getStatus() == BookingStatus.CONFIRMED && now.isBefore(first.getStartTime());
         vo.setPayable(onHold);
         vo.setCancellable(onHold || paidAndNotStarted);
         List<TicketVO> tickets = new ArrayList<>();
@@ -101,16 +100,14 @@ public class BookingVO {
         List<String> lines = new ArrayList<>();
         if (booking instanceof SeatBooking seats) {
             for (Seat seat : seats.getSeats()) {
-                lines.add("Seat " + seat.getLabel() + " (" + seat.getCategory().getDisplayName() + ")  "
-                        + dollars(seats.getPriceOf(seat)));
+                lines.add("Seat " + seat.getLabel() + " (" + seat.getCategory().getDisplayName() + ")  " + dollars(seats.getPriceOf(seat)));
             }
         } else if (booking instanceof ParkingBooking parking) {
             for (ParkingSpace space : parking.getParkingSpaces()) {
                 lines.add("Parking space " + space.getLabel() + "  " + dollars(parking.getPriceOf(space)));
             }
         } else if (booking instanceof AdmissionBooking admission) {
-            lines.add(admission.getLocationLabels().get(0) + " x " + dollars(admission.getPricePerPerson())
-                    + "  " + dollars(admission.calculateTotal()));
+            lines.add(admission.getLocationLabels().get(0) + " x " + dollars(admission.getPricePerPerson()) + "  " + dollars(admission.calculateTotal()));
         }
         if (booking.isDoubleFeature()) {
             lines.add("Second movie  included");

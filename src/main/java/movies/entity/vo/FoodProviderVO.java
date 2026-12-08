@@ -6,10 +6,7 @@ public final class FoodProviderVO {
     private final String fulfillmentType;
     private final String location;
 
-    public FoodProviderVO(String providerId,
-        String name,
-        String fulfillmentType,
-        String location) {
+    public FoodProviderVO(String providerId, String name, String fulfillmentType, String location) {
         this.providerId = providerId;
         this.name = name;
         this.fulfillmentType = fulfillmentType;

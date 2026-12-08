@@ -21,8 +21,7 @@ public class ParkingBooking extends Booking {
     // Space -> the price it was sold at, in the order the spaces were picked.
     private final Map<ParkingSpace, Money> spacePrices;
 
-    public ParkingBooking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
-                          Map<ParkingSpace, Money> spacePrices, LocalDateTime createdAt, LocalDateTime expiresAt) {
+    public ParkingBooking(String bookingId, String confirmationCode, String customerId, List<Show> shows, Map<ParkingSpace, Money> spacePrices, LocalDateTime createdAt, LocalDateTime expiresAt) {
         super(bookingId, confirmationCode, customerId, shows, createdAt, expiresAt);
         if (spacePrices == null || spacePrices.isEmpty()) {
             throw new IllegalArgumentException("A parking booking needs at least one space");

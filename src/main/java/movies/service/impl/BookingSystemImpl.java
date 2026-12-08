@@ -40,8 +40,7 @@ public class BookingSystemImpl implements BookingSystem {
     private final MemberServices memberServices;
     private final FoodService foodService;
 
-    public BookingSystemImpl(MovieCatalog movieCatalog, BookingManager bookingManager,
-                             MemberServices memberServices, FoodService foodService) {
+    public BookingSystemImpl(MovieCatalog movieCatalog, BookingManager bookingManager, MemberServices memberServices, FoodService foodService) {
         this.movieCatalog = Objects.requireNonNull(movieCatalog, "movieCatalog");
         this.bookingManager = Objects.requireNonNull(bookingManager, "bookingManager");
         this.memberServices = Objects.requireNonNull(memberServices, "memberServices");

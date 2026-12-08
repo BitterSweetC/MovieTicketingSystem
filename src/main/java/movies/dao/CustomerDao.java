@@ -10,6 +10,5 @@ public interface CustomerDao {
 
     Optional<CustomerVO> findMembership(Connection connection, String customerId, boolean lock) throws SQLException;
 
-    boolean upgradeMembership(Connection connection, String customerId, String paymentReference)
-            throws SQLException;
+    boolean upgradeMembership(Connection connection, String customerId, String paymentReference) throws SQLException;
 }

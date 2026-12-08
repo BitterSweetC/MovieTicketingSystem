@@ -60,13 +60,11 @@ public class LoginPanel extends JPanel {
                 JOptionPane.showMessageDialog(this, "Enter your email or username and password.");
                 return;
             }
-            submitAccountRequest(this, submit, register, secret,
-                    () -> accounts.login(new LoginDTO(identifier, secret)), signedIn);
+            submitAccountRequest(this, submit, register, secret, () -> accounts.login(new LoginDTO(identifier, secret)), signedIn);
         });
     }
 
-    static void submitAccountRequest(JPanel panel, JButton submit, JButton back, char[] secret,
-                                     Supplier<CustomerVO> request, Consumer<CustomerVO> success) {
+    static void submitAccountRequest(JPanel panel, JButton submit, JButton back, char[] secret, Supplier<CustomerVO> request, Consumer<CustomerVO> success) {
         submit.setEnabled(false);
         back.setEnabled(false);
         new SwingWorker<CustomerVO, Void>() {
@@ -89,8 +87,7 @@ public class LoginPanel extends JPanel {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException error) {
                     Throwable cause = error.getCause();
-                    String message = cause instanceof IllegalArgumentException || cause instanceof DataAccessException
-                            ? cause.getMessage() : "The account request could not be completed.";
+                    String message = cause instanceof IllegalArgumentException || cause instanceof DataAccessException ? cause.getMessage() : "The account request could not be completed.";
                     JOptionPane.showMessageDialog(panel, message, "Account", JOptionPane.ERROR_MESSAGE);
                 }
             }
