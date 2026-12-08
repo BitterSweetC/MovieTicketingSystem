@@ -182,7 +182,9 @@ public final class FoodOrderDialog extends JDialog {
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         MovieUiWork.run(menu, () -> system.orderFood(request), confirmation -> {
             if (confirmation != null) {
-                JOptionPane.showMessageDialog(this, confirmation);
+                JOptionPane.showOptionDialog(this, confirmation, "Order confirmation",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                null, new Object[]{"OK"}, "OK");
                 dispose();
                 return;
             }
