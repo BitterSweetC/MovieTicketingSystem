@@ -38,8 +38,7 @@ public final class DatabaseLoader {
         Path schema = sqlDir.resolve(SCHEMA_FILE);
         Path data = sqlDir.resolve(DATA_DIR);
         if (!Files.isRegularFile(schema) || !Files.isDirectory(data)) {
-            throw new DataAccessException("SQL files not found in " + sqlDir.toAbsolutePath()
-                    + ". Run the program from the project folder.");
+            throw new DataAccessException("SQL files not found in " + sqlDir.toAbsolutePath() + ". Run the program from the project folder.");
         }
         List<Path> files = new ArrayList<>();
         files.add(schema);
@@ -77,8 +76,7 @@ public final class DatabaseLoader {
     public void reload() {
         List<Path> files = scripts();
         try (Connection conn = connections.getServerConnection(); Statement st = conn.createStatement()) {
-            run(st, "DECLARE @now datetime2(0) = SYSDATETIME(); "
-                    + "EXEC sys.sp_set_session_context @key = N'seed_now', @value = @now;");
+            run(st, "DECLARE @now datetime2(0) = SYSDATETIME(); " + "EXEC sys.sp_set_session_context @key = N'seed_now', @value = @now;");
             for (Path file : files) {
                 for (String batch : batches(read(file))) {
                     try {

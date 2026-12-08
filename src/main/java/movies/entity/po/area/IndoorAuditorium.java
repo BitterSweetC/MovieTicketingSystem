@@ -12,10 +12,7 @@ import java.util.Optional;
 // An indoor room with its own seat layout and screen format.
 public class IndoorAuditorium extends ScreeningArea {
 
-    private static final Comparator<Seat> BY_POSITION =
-            Comparator.comparing((Seat s) -> s.getRow().length())
-                    .thenComparing(Seat::getRow)
-                    .thenComparingInt(Seat::getNumber);
+    private static final Comparator<Seat> BY_POSITION = Comparator.comparing((Seat s) -> s.getRow().length()).thenComparing(Seat::getRow).thenComparingInt(Seat::getNumber);
 
     private final List<Seat> seats = new ArrayList<>();
     private final ScreenFormat format;

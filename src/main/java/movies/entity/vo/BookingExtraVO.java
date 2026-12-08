@@ -15,17 +15,7 @@ public final class BookingExtraVO {
     private final String seatCategory;
     private final LocalDateTime startTime;
 
-    public BookingExtraVO(String bookingId,
-        String confirmationCode,
-        String ticketId,
-        String movieTitle,
-        String theaterId,
-        String theaterName,
-        String venueType,
-        String pickupPoint,
-        String location,
-        String seatCategory,
-        LocalDateTime startTime) {
+    public BookingExtraVO(String bookingId, String confirmationCode, String ticketId, String movieTitle, String theaterId, String theaterName, String venueType, String pickupPoint, String location, String seatCategory, LocalDateTime startTime) {
         this.bookingId = bookingId;
         this.confirmationCode = confirmationCode;
         this.ticketId = ticketId;

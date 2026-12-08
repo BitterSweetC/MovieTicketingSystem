@@ -66,9 +66,7 @@ public class TheaterDaoImpl implements TheaterDao {
     @Override
     public List<String> findCities() {
         List<String> cities = new ArrayList<>();
-        try (Connection conn = connections.getConnection();
-             PreparedStatement ps = conn.prepareStatement("SELECT DISTINCT city FROM dbo.theater ORDER BY city");
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = connections.getConnection(); PreparedStatement ps = conn.prepareStatement("SELECT DISTINCT city FROM dbo.theater ORDER BY city"); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 cities.add(rs.getString("city"));
             }
@@ -134,8 +132,7 @@ public class TheaterDaoImpl implements TheaterDao {
                     String name = rs.getString("display_name");
                     ScreeningArea area = switch (theater.getVenueType()) {
                         case INDOOR -> new IndoorAuditorium(id, name, ScreenFormat.fromDb(rs.getString("room_format")));
-                        case OUTDOOR -> new OutdoorScreeningArea(id, name,
-                                rs.getInt("admission_capacity"), rs.getString("pickup_point"));
+                        case OUTDOOR -> new OutdoorScreeningArea(id, name, rs.getInt("admission_capacity"), rs.getString("pickup_point"));
                         case DRIVE_IN -> new DriveInScreeningArea(id, name);
                     };
                     areas.add(area);
@@ -159,17 +156,14 @@ public class TheaterDaoImpl implements TheaterDao {
             ps.setString(1, room.getAreaId());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    room.addSeat(new Seat(rs.getString("seat_id"), rs.getString("row_label"),
-                            rs.getInt("column_number"), SeatCategory.valueOf(rs.getString("category")),
-                            AccessibilityType.fromDb(rs.getString("accessibility_type"))));
+                    room.addSeat(new Seat(rs.getString("seat_id"), rs.getString("row_label"), rs.getInt("column_number"), SeatCategory.valueOf(rs.getString("category")), AccessibilityType.fromDb(rs.getString("accessibility_type"))));
                 }
             }
         }
     }
 
     private void loadParkingSpaces(Connection conn, DriveInScreeningArea lot) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT space_id, label FROM dbo.parking_space WHERE area_id = ?")) {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT space_id, label FROM dbo.parking_space WHERE area_id = ?")) {
             ps.setString(1, lot.getAreaId());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -180,13 +174,11 @@ public class TheaterDaoImpl implements TheaterDao {
     }
 
     private void loadSurcharges(Connection conn, IndoorTheater theater) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT category, surcharge FROM dbo.theater_seat_price WHERE theater_id = ?")) {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT category, surcharge FROM dbo.theater_seat_price WHERE theater_id = ?")) {
             ps.setString(1, theater.getTheaterId());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    theater.setSeatSurcharge(SeatCategory.valueOf(rs.getString("category")),
-                            Money.of(rs.getBigDecimal("surcharge")));
+                    theater.setSeatSurcharge(SeatCategory.valueOf(rs.getString("category")), Money.of(rs.getBigDecimal("surcharge")));
                 }
             }
         }

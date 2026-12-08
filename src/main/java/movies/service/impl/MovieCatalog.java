@@ -63,8 +63,7 @@ public class MovieCatalog {
     private final ConnectionFactory connections;
     private final Clock clock;
 
-    public MovieCatalog(MovieDao movieDao, TheaterDao theaterDao, ShowDao showDao, BookingDao bookingDao,
-                        ConnectionFactory connections, Clock clock) {
+    public MovieCatalog(MovieDao movieDao, TheaterDao theaterDao, ShowDao showDao, BookingDao bookingDao, ConnectionFactory connections, Clock clock) {
         this.movieDao = movieDao;
         this.theaterDao = theaterDao;
         this.showDao = showDao;
@@ -94,15 +93,13 @@ public class MovieCatalog {
             }
             Offer offer = offerFor(show, lookup);
             if (isSellable(offer)) {
-                moviesByTheater.computeIfAbsent(offer.theater.getTheaterId(), id -> new LinkedHashMap<>())
-                        .put(movie.getMovieId(), MovieVO.from(movie));
+                moviesByTheater.computeIfAbsent(offer.theater.getTheaterId(), id -> new LinkedHashMap<>()).put(movie.getMovieId(), MovieVO.from(movie));
             }
         }
         List<TheaterMoviesVO> result = new ArrayList<>();
         for (Theater theater : theaters) {
             Map<String, MovieVO> movies = moviesByTheater.getOrDefault(theater.getTheaterId(), Map.of());
-            result.add(new TheaterMoviesVO(theater.getTheaterId(), theater.getName(), theater.getAddress(),
-                    theater.getVenueLabel(), List.copyOf(movies.values())));
+            result.add(new TheaterMoviesVO(theater.getTheaterId(), theater.getName(), theater.getAddress(), theater.getVenueLabel(), List.copyOf(movies.values())));
         }
         return result;
     }
@@ -120,17 +117,12 @@ public class MovieCatalog {
             Offer offer = offerFor(show, lookup);
             if (!movie.isAvailableOnDate(day) || !isSellable(offer)) continue;
             String id = offer.theater.getTheaterId();
-            titles.computeIfAbsent(id, k -> new LinkedHashMap<>())
-                    .computeIfAbsent(movie.getMovieId(), k -> MovieVO.from(movie));
-            List<LocalDate> days = dates.computeIfAbsent(id, k -> new HashMap<>())
-                    .computeIfAbsent(movie.getMovieId(), k -> new ArrayList<>());
+            titles.computeIfAbsent(id, k -> new LinkedHashMap<>()).computeIfAbsent(movie.getMovieId(), k -> MovieVO.from(movie));
+            List<LocalDate> days = dates.computeIfAbsent(id, k -> new HashMap<>()).computeIfAbsent(movie.getMovieId(), k -> new ArrayList<>());
             if (!days.contains(day)) days.add(day);
         }
-        List<CinemaProgram.Venue> venues = theaters.stream().map(t -> new CinemaProgram.Venue(
-                t.getTheaterId(), t.getName(), List.copyOf(titles.getOrDefault(t.getTheaterId(), Map.of()).values()),
-                dates.getOrDefault(t.getTheaterId(), Map.of()))).toList();
-        List<MovieVO> upcoming = movieDao.findAll().stream().filter(m -> m.getReleaseDate().isAfter(today))
-                .map(MovieVO::from).toList();
+        List<CinemaProgram.Venue> venues = theaters.stream().map(t -> new CinemaProgram.Venue(t.getTheaterId(), t.getName(), List.copyOf(titles.getOrDefault(t.getTheaterId(), Map.of()).values()), dates.getOrDefault(t.getTheaterId(), Map.of()))).toList();
+        List<MovieVO> upcoming = movieDao.findAll().stream().filter(m -> m.getReleaseDate().isAfter(today)).map(MovieVO::from).toList();
         return new CinemaProgram(venues, upcoming, today);
     }
 
@@ -156,16 +148,12 @@ public class MovieCatalog {
             throw new BookingException("Please enter what to search for.");
         }
         LocalDate date = search.getViewingDate();
-        List<Show> shows = date == null
-                ? showDao.findFromDate(search.getCity(), LocalDate.now(clock))
-                : showDao.findByCityDate(search.getCity(), date);
+        List<Show> shows = date == null ? showDao.findFromDate(search.getCity(), LocalDate.now(clock)) : showDao.findByCityDate(search.getCity(), date);
         Lookup lookup = new Lookup(theaterDao.findByCity(search.getCity()), shows);
         Map<String, Movie> found = new LinkedHashMap<>();
         for (Show show : shows) {
             Movie movie = show.getMovie();
-            if (found.containsKey(movie.getMovieId())
-                    || !movie.isAvailableOnDate(show.getStartTime().toLocalDate())
-                    || !movie.matches(search.getTitle(), search.getGenre(), search.getReleaseDate())) {
+            if (found.containsKey(movie.getMovieId()) || !movie.isAvailableOnDate(show.getStartTime().toLocalDate()) || !movie.matches(search.getTitle(), search.getGenre(), search.getReleaseDate())) {
                 continue;
             }
             if (isSellable(offerFor(show, lookup))) {
@@ -194,8 +182,7 @@ public class MovieCatalog {
         if (!movieDao.incrementViewCount(movieId)) {
             throw new BookingException("Movie not found.");
         }
-        return movieDao.findById(movieId).map(MovieVO::from)
-                .orElseThrow(() -> new BookingException("Movie not found."));
+        return movieDao.findById(movieId).map(MovieVO::from).orElseThrow(() -> new BookingException("Movie not found."));
     }
 
     // showtimes
@@ -222,17 +209,11 @@ public class MovieCatalog {
             }
             byTheater.computeIfAbsent(offer.theater, t -> new ArrayList<>()).add(toShowtimeVO(offer, now));
         }
-        return byTheater.entrySet().stream()
-                .sorted(Comparator.comparing((Map.Entry<Theater, List<ShowtimeVO>> e) -> e.getKey().getCity(),
-                                String.CASE_INSENSITIVE_ORDER)
-                        .thenComparing(e -> e.getKey().getName(), String.CASE_INSENSITIVE_ORDER))
-                .map(e -> {
-                    Theater t = e.getKey();
-                    List<ShowtimeVO> times = e.getValue().stream()
-                            .sorted(Comparator.comparing(ShowtimeVO::getStartTime)).toList();
-                    return TheaterShowtimesVO.from(t, times);
-                })
-                .toList();
+        return byTheater.entrySet().stream().sorted(Comparator.comparing((Map.Entry<Theater, List<ShowtimeVO>> e) -> e.getKey().getCity(), String.CASE_INSENSITIVE_ORDER).thenComparing(e -> e.getKey().getName(), String.CASE_INSENSITIVE_ORDER)).map(e -> {
+            Theater t = e.getKey();
+            List<ShowtimeVO> times = e.getValue().stream().sorted(Comparator.comparing(ShowtimeVO::getStartTime)).toList();
+            return TheaterShowtimesVO.from(t, times);
+        }).toList();
     }
 
     // One show (or the pair it belongs to), for the header of the selection screens.
@@ -354,8 +335,7 @@ public class MovieCatalog {
         }
 
         Theater theater(ScreeningArea area) {
-            return theaters.computeIfAbsent(area.getAreaId(), id -> theaterDao.findByAreaId(id)
-                    .orElseThrow(() -> new DataAccessException("No theater owns area " + id)));
+            return theaters.computeIfAbsent(area.getAreaId(), id -> theaterDao.findByAreaId(id).orElseThrow(() -> new DataAccessException("No theater owns area " + id)));
         }
 
         List<Show> pair(String pairId) {
@@ -428,8 +408,7 @@ public class MovieCatalog {
         if (membersFrom != null) {
             LocalDateTime everyoneFrom = membersFrom.plusHours(EARLY_BOOKING_HOURS);
             if (now.isBefore(everyoneFrom)) {
-                return "Early booking: members from " + WHEN.format(membersFrom)
-                        + ", everyone from " + WHEN.format(everyoneFrom) + ".";
+                return "Early booking: members from " + WHEN.format(membersFrom) + ", everyone from " + WHEN.format(everyoneFrom) + ".";
             }
         }
         return "";

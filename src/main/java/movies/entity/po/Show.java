@@ -23,8 +23,7 @@ public class Show {
     private final String pairId;
     private final LocalDateTime salesOpenAt;
 
-    public Show(String showId, Movie movie, ScreeningArea screeningArea, LocalDateTime startTime,
-                LocalDateTime endTime, Money basePrice, String pairId, LocalDateTime salesOpenAt) {
+    public Show(String showId, Movie movie, ScreeningArea screeningArea, LocalDateTime startTime, LocalDateTime endTime, Money basePrice, String pairId, LocalDateTime salesOpenAt) {
         this.showId = Objects.requireNonNull(showId, "showId");
         this.movie = Objects.requireNonNull(movie, "movie");
         this.screeningArea = Objects.requireNonNull(screeningArea, "screeningArea");
@@ -72,14 +71,7 @@ public class Show {
      * same area, same date, a different movie, and no overlap.
      */
     public boolean isValidPartner(Show other) {
-        return other != null
-                && isDoubleFeature()
-                && !other.showId.equals(showId)
-                && pairId.equals(other.pairId)
-                && screeningArea.getAreaId().equals(other.screeningArea.getAreaId())
-                && startTime.toLocalDate().equals(other.startTime.toLocalDate())
-                && !movie.equals(other.movie)
-                && !conflictsWith(other);
+        return other != null && isDoubleFeature() && !other.showId.equals(showId) && pairId.equals(other.pairId) && screeningArea.getAreaId().equals(other.screeningArea.getAreaId()) && startTime.toLocalDate().equals(other.startTime.toLocalDate()) && !movie.equals(other.movie) && !conflictsWith(other);
     }
 
     public String getShowId() { return showId; }

@@ -38,8 +38,7 @@ public abstract class Booking {
     private final List<Ticket> tickets = new ArrayList<>();
 
     // A new booking starts RESERVED. shows has 1 show, or 2 for a double feature (earliest first).
-    protected Booking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
-                      LocalDateTime createdAt, LocalDateTime expiresAt) {
+    protected Booking(String bookingId, String confirmationCode, String customerId, List<Show> shows, LocalDateTime createdAt, LocalDateTime expiresAt) {
         this.bookingId = Objects.requireNonNull(bookingId, "bookingId");
         this.confirmationCode = Objects.requireNonNull(confirmationCode, "confirmationCode");
         this.customerId = Objects.requireNonNull(customerId, "customerId");
@@ -154,8 +153,7 @@ public abstract class Booking {
      * Puts back what was saved in the database. Only BookingDao calls this when it reads a
      * booking back; the rules above are used for every change.
      */
-    public void restoreSavedState(BookingStatus status, LocalDateTime paidAt, LocalDateTime cancelledAt,
-                                  String paymentReference, String refundReference, List<Ticket> tickets) {
+    public void restoreSavedState(BookingStatus status, LocalDateTime paidAt, LocalDateTime cancelledAt, String paymentReference, String refundReference, List<Ticket> tickets) {
         this.status = Objects.requireNonNull(status, "status");
         this.paidAt = paidAt;
         this.cancelledAt = cancelledAt;

@@ -152,8 +152,7 @@ public final class MyBookingsPanel extends JPanel {
             for (BookingVO booking : list) {
                 bookings.addElement(booking);
             }
-            message.setText(list.isEmpty() ? "You have no bookings yet."
-                    : list.size() == 1 ? "1 booking" : list.size() + " bookings");
+            message.setText(list.isEmpty() ? "You have no bookings yet." : list.size() == 1 ? "1 booking" : list.size() + " bookings");
             if (!list.isEmpty()) {
                 bookingList.setSelectedIndex(0);
             }
@@ -188,8 +187,7 @@ public final class MyBookingsPanel extends JPanel {
     private JPanel topBar() {
         JPanel top = new JPanel(new BorderLayout());
         top.setBackground(Theme.BACKGROUND);
-        top.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)), new EmptyBorder(18, 28, 18, 28)));
+        top.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)), new EmptyBorder(18, 28, 18, 28)));
         JButton back = new JButton("←  Back to movies");
         back.setForeground(WHITE);
         back.setFont(back.getFont().deriveFont(Font.BOLD, 14f));
@@ -265,8 +263,7 @@ public final class MyBookingsPanel extends JPanel {
         details.add(Box.createVerticalStrut(16));
 
         if (booking.getTickets().isEmpty()) {
-            String none = booking.getStatus() == BookingStatus.RESERVED
-                    ? "Your e-tickets appear here after you pay." : "This booking has no tickets.";
+            String none = booking.getStatus() == BookingStatus.RESERVED ? "Your e-tickets appear here after you pay." : "This booking has no tickets.";
             details.add(label(none, 13, MUTED, Font.PLAIN));
         } else {
             details.add(label("E-TICKETS · double-click one to open it", 12, MUTED, Font.BOLD));
@@ -313,29 +310,24 @@ public final class MyBookingsPanel extends JPanel {
         if (booking == null) {
             return;
         }
-        String question = booking.getStatus() == BookingStatus.CONFIRMED
-                ? "Cancel this paid booking? Preferred members get the full "
-                + UiSupport.money(booking.getTotalPriceText()) + " back."
-                : "Cancel this booking? What it holds is released at once.";
+        String question = booking.getStatus() == BookingStatus.CONFIRMED ? "Cancel this paid booking? Preferred members get the full " + UiSupport.money(booking.getTotalPriceText()) + " back." : "Cancel this booking? What it holds is released at once.";
         int answer = JOptionPane.showConfirmDialog(this, question, "Cancel booking", JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
             return;
         }
-        MovieUiWork.run(this, () -> bookingSystem.cancelBooking(booking.getCustomerId(), booking.getBookingId()),
-                status -> {
-                    if (status == null) {
-                        return;
-                    }
-                    String done = "Booking cancelled.";
-                    if (status == BookingStatus.EXPIRED) {
-                        done = "The hold had already run out.";
-                    } else if (booking.getStatus() == BookingStatus.CONFIRMED) {
-                        done = "Booking cancelled. " + UiSupport.money(booking.getTotalPriceText())
-                                + " will be refunded.";
-                    }
-                    JOptionPane.showMessageDialog(this, done);
-                    refresh();
-                });
+        MovieUiWork.run(this, () -> bookingSystem.cancelBooking(booking.getCustomerId(), booking.getBookingId()), status -> {
+            if (status == null) {
+                return;
+            }
+            String done = "Booking cancelled.";
+            if (status == BookingStatus.EXPIRED) {
+                done = "The hold had already run out.";
+            } else if (booking.getStatus() == BookingStatus.CONFIRMED) {
+                done = "Booking cancelled. " + UiSupport.money(booking.getTotalPriceText()) + " will be refunded.";
+            }
+            JOptionPane.showMessageDialog(this, done);
+            refresh();
+        });
     }
 
     // Shows the chosen ticket as a full e-ticket, read fresh from the system.
@@ -393,11 +385,9 @@ public final class MyBookingsPanel extends JPanel {
     }
 
     private static String when(BookingVO booking) {
-        String text = UiSupport.day(booking.getStartTime().toLocalDate()) + "  ·  "
-                + UiSupport.time(booking.getStartTime()) + "-" + UiSupport.time(booking.getEndTime());
+        String text = UiSupport.day(booking.getStartTime().toLocalDate()) + "  ·  " + UiSupport.time(booking.getStartTime()) + "-" + UiSupport.time(booking.getEndTime());
         if (booking.isDoubleFeature()) {
-            text = text + ", then " + UiSupport.time(booking.getSecondStartTime())
-                    + "-" + UiSupport.time(booking.getSecondEndTime());
+            text = text + ", then " + UiSupport.time(booking.getSecondStartTime()) + "-" + UiSupport.time(booking.getSecondEndTime());
         }
         return text;
     }
@@ -431,24 +421,15 @@ public final class MyBookingsPanel extends JPanel {
         private static final long serialVersionUID = 1L;
 
         @Override
-        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                                                      boolean isSelected, boolean cellHasFocus) {
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
             super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
             BookingVO booking = (BookingVO) value;
-            String movies = escape(booking.getMovieTitle())
-                    + (booking.isDoubleFeature() ? " + " + escape(booking.getSecondMovieTitle()) : "");
+            String movies = escape(booking.getMovieTitle()) + (booking.isDoubleFeature() ? " + " + escape(booking.getSecondMovieTitle()) : "");
             String color = String.format("#%06x", statusColor(booking).getRGB() & 0xFFFFFF);
-            setText("<html><div style='width:330px'><b style='font-size:12px'>" + movies + "</b><br>"
-                    + "<span style='color:#abb0ba'>" + escape(booking.getTheaterName()) + " · "
-                    + UiSupport.day(booking.getStartTime().toLocalDate()) + " "
-                    + UiSupport.time(booking.getStartTime()) + "</span><br>"
-                    + "<span style='color:" + color + "'>" + statusText(booking) + "</span>"
-                    + "<span style='color:#abb0ba'> · " + UiSupport.money(booking.getTotalPriceText())
-                    + " · " + booking.getConfirmationCode() + "</span></div></html>");
+            setText("<html><div style='width:330px'><b style='font-size:12px'>" + movies + "</b><br>" + "<span style='color:#abb0ba'>" + escape(booking.getTheaterName()) + " · " + UiSupport.day(booking.getStartTime().toLocalDate()) + " " + UiSupport.time(booking.getStartTime()) + "</span><br>" + "<span style='color:" + color + "'>" + statusText(booking) + "</span>" + "<span style='color:#abb0ba'> · " + UiSupport.money(booking.getTotalPriceText()) + " · " + booking.getConfirmationCode() + "</span></div></html>");
             setForeground(WHITE);
             setBackground(isSelected ? SELECTED : Theme.BACKGROUND);
-            setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(40, 42, 48)), new EmptyBorder(10, 16, 10, 12)));
+            setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(40, 42, 48)), new EmptyBorder(10, 16, 10, 12)));
             return this;
         }
     }
@@ -458,13 +439,11 @@ public final class MyBookingsPanel extends JPanel {
         private static final long serialVersionUID = 1L;
 
         @Override
-        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                                                      boolean isSelected, boolean cellHasFocus) {
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
             super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
             TicketVO ticket = (TicketVO) value;
             String category = ticket.getSeatCategory() == null ? "" : " (" + ticket.getSeatCategory().getDisplayName() + ")";
-            setText("<html><b>" + escape(ticket.getLocationLabel()) + "</b>" + category
-                    + "<span style='color:#abb0ba'>  ·  " + escape(ticket.getTicketId()) + "</span></html>");
+            setText("<html><b>" + escape(ticket.getLocationLabel()) + "</b>" + category + "<span style='color:#abb0ba'>  ·  " + escape(ticket.getTicketId()) + "</span></html>");
             setForeground(WHITE);
             setBackground(isSelected ? SELECTED : Theme.SURFACE);
             setBorder(new EmptyBorder(7, 12, 7, 12));

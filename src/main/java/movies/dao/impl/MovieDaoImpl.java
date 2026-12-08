@@ -37,8 +37,7 @@ public class MovieDaoImpl implements MovieDao {
         private final int viewCount;
         private final String posterFile;
 
-        MovieRow(String id, String title, String description, String language, String ageRating,
-                 LocalDate releaseDate, LocalDate endDate, int durationMinutes, int viewCount, String posterFile) {
+        MovieRow(String id, String title, String description, String language, String ageRating, LocalDate releaseDate, LocalDate endDate, int durationMinutes, int viewCount, String posterFile) {
             this.id = id;
             this.title = title;
             this.description = description;
@@ -87,8 +86,7 @@ public class MovieDaoImpl implements MovieDao {
                 + " WHERE s.start_time >= ? AND s.start_time < ?"
                 + (isBlank(city) ? "" : " AND t.city = ?")
                 + " ORDER BY m.movie_id";
-        Object[] params = isBlank(city)
-                ? new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())}
+        Object[] params = isBlank(city) ? new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())}
                 : new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay()), city.trim()};
         return query(sql, params);
     }
@@ -101,8 +99,7 @@ public class MovieDaoImpl implements MovieDao {
     @Override
     public boolean incrementViewCount(String movieId) {
         String sql = "UPDATE dbo.movie SET view_count = view_count + 1 WHERE movie_id = ?";
-        try (Connection conn = connections.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = connections.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, movieId);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
@@ -114,9 +111,7 @@ public class MovieDaoImpl implements MovieDao {
     public List<String> findAllGenres() {
         String sql = "SELECT DISTINCT genre FROM dbo.movie_genre ORDER BY genre";
         List<String> genres = new ArrayList<>();
-        try (Connection conn = connections.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection conn = connections.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 genres.add(rs.getString("genre"));
             }
@@ -137,19 +132,14 @@ public class MovieDaoImpl implements MovieDao {
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         String id = rs.getString("movie_id");
-                        rows.put(id, new MovieRow(id, rs.getString("title"), rs.getString("description"),
-                                rs.getString("audio_language"), rs.getString("age_rating"),
-                                getDate(rs, "release_date"), getDate(rs, "end_date"),
-                                rs.getInt("duration_minutes"), rs.getInt("view_count"), rs.getString("poster_file")));
+                        rows.put(id, new MovieRow(id, rs.getString("title"), rs.getString("description"), rs.getString("audio_language"), rs.getString("age_rating"), getDate(rs, "release_date"), getDate(rs, "end_date"), rs.getInt("duration_minutes"), rs.getInt("view_count"), rs.getString("poster_file")));
                     }
                 }
             }
             Map<String, List<String>> genres = loadGenres(conn, new ArrayList<>(rows.keySet()));
             List<Movie> movies = new ArrayList<>();
             for (MovieRow row : rows.values()) {
-                movies.add(new Movie(row.getId(), row.getTitle(), row.getDescription(),
-                        genres.getOrDefault(row.getId(), List.of()), row.getLanguage(), row.getAgeRating(),
-                        row.getReleaseDate(), row.getEndDate(), row.getDurationMinutes(), row.getViewCount(), row.getPosterFile()));
+                movies.add(new Movie(row.getId(), row.getTitle(), row.getDescription(), genres.getOrDefault(row.getId(), List.of()), row.getLanguage(), row.getAgeRating(), row.getReleaseDate(), row.getEndDate(), row.getDurationMinutes(), row.getViewCount(), row.getPosterFile()));
             }
             return movies;
         } catch (SQLException e) {

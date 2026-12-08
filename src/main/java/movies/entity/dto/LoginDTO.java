@@ -4,8 +4,7 @@ public final class LoginDTO {
     private final String usernameOrEmail;
     private final char[] password;
 
-    public LoginDTO(String usernameOrEmail,
-        char[] password) {
+    public LoginDTO(String usernameOrEmail, char[] password) {
         this.usernameOrEmail = usernameOrEmail;
         this.password = password;
     }

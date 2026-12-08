@@ -84,9 +84,7 @@ public class ParkingSelectionPanel extends JPanel {
 
         JPanel navigation = new JPanel(new BorderLayout());
         navigation.setOpaque(false);
-        navigation.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(50, 52, 58)),
-                new EmptyBorder(18, 30, 18, 30)));
+        navigation.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(50, 52, 58)), new EmptyBorder(18, 30, 18, 30)));
         JButton back = new JButton("←  Back to showtimes");
         back.setContentAreaFilled(false);
         back.setFocusPainted(false);
@@ -108,8 +106,7 @@ public class ParkingSelectionPanel extends JPanel {
         page.add(Box.createVerticalStrut(36));
         page.add(left(label("THE PARKING AREA", 23, WHITE, Font.BOLD)));
         page.add(Box.createVerticalStrut(10));
-        page.add(left(label("Spaces face the screen. The highlighted spaces are the ones your cars will get.",
-                15, MUTED, Font.PLAIN)));
+        page.add(left(label("Spaces face the screen. The highlighted spaces are the ones your cars will get.", 15, MUTED, Font.PLAIN)));
         page.add(Box.createVerticalStrut(22));
         page.add(left(lot));
 
@@ -120,8 +117,7 @@ public class ParkingSelectionPanel extends JPanel {
         atTop.anchor = GridBagConstraints.NORTH;
         atTop.weighty = 1;
         centered.add(page, atTop);
-        JScrollPane scroll = new JScrollPane(centered,
-                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        JScrollPane scroll = new JScrollPane(centered, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         scroll.setBorder(null);
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
@@ -144,8 +140,7 @@ public class ParkingSelectionPanel extends JPanel {
             protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g.setPaint(new GradientPaint(0, 0, new Color(42, 44, 50),
-                        getWidth(), getHeight(), new Color(26, 31, 39)));
+                g.setPaint(new GradientPaint(0, 0, new Color(42, 44, 50), getWidth(), getHeight(), new Color(26, 31, 39)));
                 g.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
                 g.dispose();
                 super.paintComponent(graphics);
@@ -193,15 +188,11 @@ public class ParkingSelectionPanel extends JPanel {
         about.add(Box.createVerticalStrut(20));
         about.add(left(label("Two movies. One night out.", 19, WHITE, Font.BOLD)));
         about.add(Box.createVerticalStrut(10));
-        about.add(left(text("One ticket covers both movies for one car. "
-                + "Passengers are included.",
-                15, MUTED, Font.PLAIN, 500)));
+        about.add(left(text("One ticket covers both movies for one car. " + "Passengers are included.", 15, MUTED, Font.PLAIN, 500)));
         about.add(Box.createVerticalStrut(24));
         about.add(left(label("PARKING", 12, ACCENT, Font.BOLD)));
         about.add(Box.createVerticalStrut(9));
-        about.add(left(text("Choose how many cars are coming. An available space "
-                + "is assigned to each car when you continue.",
-                15, MUTED, Font.PLAIN, 500)));
+        about.add(left(text("Choose how many cars are coming. An available space " + "is assigned to each car when you continue.", 15, MUTED, Font.PLAIN, 500)));
         about.add(Box.createVerticalGlue());
         JButton change = new JButton("Choose another showtime  →");
         change.setContentAreaFilled(false);
@@ -224,9 +215,7 @@ public class ParkingSelectionPanel extends JPanel {
         JPanel event = new JPanel();
         event.setLayout(new BoxLayout(event, BoxLayout.Y_AXIS));
         event.setBackground(new Color(45, 48, 55));
-        event.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(78, 82, 91), 1, true),
-                new EmptyBorder(13, 14, 13, 14)));
+        event.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(78, 82, 91), 1, true), new EmptyBorder(13, 14, 13, 14)));
         event.setAlignmentX(Component.LEFT_ALIGNMENT);
         event.setMinimumSize(new Dimension(390, 76));
         event.setPreferredSize(new Dimension(390, 76));
@@ -287,13 +276,10 @@ public class ParkingSelectionPanel extends JPanel {
         backdrop.setPosterFile(posterFile);
         repaint();
         theater.setText(showtime.getTheaterName());
-        String title = showtime.getMovieTitle()
-                + (showtime.isDoubleFeature() ? "  +  " + showtime.getSecondMovieTitle() : "");
+        String title = showtime.getMovieTitle() + (showtime.isDoubleFeature() ? "  +  " + showtime.getSecondMovieTitle() : "");
         setText(feature, title, 680);
         posters.setPosters(showtime.getPosterFile(), showtime.getSecondPosterFile());
-        String time = UiSupport.day(showtime.getStartTime().toLocalDate()) + "  ·  "
-                + showtime.getAreaName() + "  ·  " + UiSupport.time(showtime.getStartTime())
-                + (showtime.isDoubleFeature() ? " / " + UiSupport.time(showtime.getSecondStartTime()) : "");
+        String time = UiSupport.day(showtime.getStartTime().toLocalDate()) + "  ·  " + showtime.getAreaName() + "  ·  " + UiSupport.time(showtime.getStartTime()) + (showtime.isDoubleFeature() ? " / " + UiSupport.time(showtime.getSecondStartTime()) : "");
         when.setText(time);
         selectedTime.setText(time);
         refresh();
@@ -312,9 +298,7 @@ public class ParkingSelectionPanel extends JPanel {
         MovieUiWork.run(this, () -> bookingSystem.getParkingMap(showId), spaces -> {
             if (request != mapRequest) return;
             available = spaces == null ? 0 : (int) spaces.stream().filter(ParkingSpaceVO::isFree).count();
-            availability.setText(spaces == null ? "Could not load parking availability."
-                    : available == 0 ? "Sold out for this double feature."
-                    : available + " car space" + (available == 1 ? "" : "s") + " left");
+            availability.setText(spaces == null ? "Could not load parking availability." : available == 0 ? "Sold out for this double feature." : available + " car space" + (available == 1 ? "" : "s") + " left");
             availability.setForeground(available == 0 ? WHITE : MUTED);
             lot.setSpaces(spaces, cars);
             updateControls();
@@ -331,8 +315,7 @@ public class ParkingSelectionPanel extends JPanel {
         lot.setCars(cars);
         minus.setEnabled(available > 0 && cars > 1);
         plus.setEnabled(available > 0 && cars < Math.min(available, MAX_CARS));
-        total.setText(showtime == null ? "$0.00" : UiSupport.money(
-                new BigDecimal(showtime.getPriceText()).multiply(BigDecimal.valueOf(cars))));
+        total.setText(showtime == null ? "$0.00" : UiSupport.money(new BigDecimal(showtime.getPriceText()).multiply(BigDecimal.valueOf(cars))));
         reserve.setEnabled(showtime != null && available > 0 && showtime.isSellable());
     }
 
@@ -344,9 +327,7 @@ public class ParkingSelectionPanel extends JPanel {
         String customerId = navigator.getCurrentCustomerId();
         MovieUiWork.run(this, () -> {
             // Refresh at the moment of booking; the booking service must also recheck in its transaction.
-            List<String> freeIds = bookingSystem.getParkingMap(showId).stream()
-                    .filter(ParkingSpaceVO::isFree).limit(requestedCars)
-                    .map(ParkingSpaceVO::getSpaceId).toList();
+            List<String> freeIds = bookingSystem.getParkingMap(showId).stream().filter(ParkingSpaceVO::isFree).limit(requestedCars).map(ParkingSpaceVO::getSpaceId).toList();
             if (freeIds.size() < requestedCars) {
                 throw new BookingException("Not enough parking spaces remain. Please choose fewer cars.");
             }
@@ -458,8 +439,7 @@ public class ParkingSelectionPanel extends JPanel {
                 double scale = Math.max((double) POSTER_WIDTH / width, (double) POSTER_HEIGHT / height);
                 int drawWidth = (int) Math.ceil(width * scale);
                 int drawHeight = (int) Math.ceil(height * scale);
-                g.drawImage(poster, x + (POSTER_WIDTH - drawWidth) / 2,
-                        y + (POSTER_HEIGHT - drawHeight) / 2, drawWidth, drawHeight, null);
+                g.drawImage(poster, x + (POSTER_WIDTH - drawWidth) / 2, y + (POSTER_HEIGHT - drawHeight) / 2, drawWidth, drawHeight, null);
             }
             g.setClip(oldClip);
             g.setColor(new Color(255, 255, 255, 55));

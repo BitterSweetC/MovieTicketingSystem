@@ -172,8 +172,7 @@ public class ParkingLotView extends JPanel {
         g.setColor(text);
         FontMetrics metrics = g.getFontMetrics();
         String label = space.getLabel();
-        g.drawString(label, x + (SPACE_WIDTH - metrics.stringWidth(label)) / 2,
-                y + (SPACE_HEIGHT + metrics.getAscent()) / 2 - 2);
+        g.drawString(label, x + (SPACE_WIDTH - metrics.stringWidth(label)) / 2, y + (SPACE_HEIGHT + metrics.getAscent()) / 2 - 2);
     }
 
     private void paintLegend(Graphics2D g, int y) {

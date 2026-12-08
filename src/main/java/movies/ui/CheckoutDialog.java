@@ -115,9 +115,8 @@ public final class CheckoutDialog extends JDialog {
     private JPanel topBar() {
         JPanel top = new JPanel(new BorderLayout());
         top.setBackground(Theme.BACKGROUND);
-        top.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)), new EmptyBorder(16, 24, 16, 24)));
-        top.add(label("STEP 4 OF 4 · PAYMENT", 13, MUTED, Font.BOLD), BorderLayout.WEST);
+        top.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(49, 51, 57)), new EmptyBorder(16, 24, 16, 24)));
+        top.add(label("PAYMENT", 13, MUTED, Font.BOLD), BorderLayout.WEST);
         top.add(countdown, BorderLayout.EAST);
         return top;
     }
@@ -151,8 +150,7 @@ public final class CheckoutDialog extends JDialog {
         }
         order.add(lines);
         order.add(Box.createVerticalStrut(14));
-        TicketStub total = new TicketStub("ADMIT · MOVIE TICKETING", "Confirmation code "
-                + booking.getConfirmationCode(), "TOTAL", UiSupport.money(booking.getTotalPriceText()));
+        TicketStub total = new TicketStub("ADMIT · MOVIE TICKETING", "Confirmation code " + booking.getConfirmationCode(), "TOTAL", UiSupport.money(booking.getTotalPriceText()));
         total.setAlignmentX(Component.LEFT_ALIGNMENT);
         total.setMaximumSize(new Dimension(Integer.MAX_VALUE, total.getPreferredSize().height));
         order.add(total);
@@ -235,25 +233,21 @@ public final class CheckoutDialog extends JDialog {
         if (busy) {
             return;
         }
-        int answer = JOptionPane.showConfirmDialog(this, "Cancel this booking? The " + what()
-                + " will be released at once.", "Cancel booking", JOptionPane.YES_NO_OPTION);
+        int answer = JOptionPane.showConfirmDialog(this, "Cancel this booking? The " + what() + " will be released at once.", "Cancel booking", JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
             return;
         }
         setBusy(true);
-        MovieUiWork.run(content, () -> bookingSystem.cancelBooking(booking.getCustomerId(), booking.getBookingId()),
-                status -> {
-                    setBusy(false);
-                    if (status == null) {
-                        updateCountdown();
-                        return;
-                    }
-                    String message = status == BookingStatus.EXPIRED
-                            ? "The hold had already run out, so the " + what() + " are free again."
-                            : "Booking cancelled. The " + what() + " are free again.";
-                    JOptionPane.showMessageDialog(this, message);
-                    dispose();
-                });
+        MovieUiWork.run(content, () -> bookingSystem.cancelBooking(booking.getCustomerId(), booking.getBookingId()), status -> {
+            setBusy(false);
+            if (status == null) {
+                updateCountdown();
+                return;
+            }
+            String message = status == BookingStatus.EXPIRED ? "The hold had already run out, so the " + what() + " are free again." : "Booking cancelled. The " + what() + " are free again.";
+            JOptionPane.showMessageDialog(this, message);
+            dispose();
+        });
     }
 
     // Closing the window keeps the hold; the customer can still pay in My Bookings until it runs out.
@@ -263,10 +257,7 @@ public final class CheckoutDialog extends JDialog {
         }
         boolean stillHeld = !paid && LocalDateTime.now().isBefore(booking.getExpiresAt());
         if (stillHeld) {
-            int answer = JOptionPane.showConfirmDialog(this, "Leave checkout? Your " + what()
-                    + " stay on hold until " + UiSupport.time(booking.getExpiresAt())
-                    + ".\nYou can still pay for them in My Bookings until then.",
-                    "Leave checkout", JOptionPane.YES_NO_OPTION);
+            int answer = JOptionPane.showConfirmDialog(this, "Leave checkout? Your " + what() + " stay on hold until " + UiSupport.time(booking.getExpiresAt()) + ".\nYou can still pay for them in My Bookings until then.", "Leave checkout", JOptionPane.YES_NO_OPTION);
             if (answer != JOptionPane.YES_OPTION) {
                 return;
             }
@@ -289,8 +280,7 @@ public final class CheckoutDialog extends JDialog {
         done.setBorder(new EmptyBorder(20, 24, 12, 24));
         done.add(label("Payment confirmed", 22, GREEN, Font.BOLD));
         done.add(Box.createVerticalStrut(6));
-        done.add(label("Confirmation code " + booking.getConfirmationCode() + "  ·  "
-                + tickets.size() + (tickets.size() == 1 ? " e-ticket" : " e-tickets"), 14, MUTED, Font.PLAIN));
+        done.add(label("Confirmation code " + booking.getConfirmationCode() + "  ·  " + tickets.size() + (tickets.size() == 1 ? " e-ticket" : " e-tickets"), 14, MUTED, Font.PLAIN));
         done.add(Box.createVerticalStrut(16));
         for (TicketVO ticket : tickets) {
             done.add(new TicketCard(ticket));
@@ -349,11 +339,9 @@ public final class CheckoutDialog extends JDialog {
     }
 
     private static String when(BookingVO booking) {
-        String text = UiSupport.day(booking.getStartTime().toLocalDate()) + "  ·  "
-                + UiSupport.time(booking.getStartTime()) + "-" + UiSupport.time(booking.getEndTime());
+        String text = UiSupport.day(booking.getStartTime().toLocalDate()) + "  ·  " + UiSupport.time(booking.getStartTime()) + "-" + UiSupport.time(booking.getEndTime());
         if (booking.isDoubleFeature()) {
-            text = text + ", then " + UiSupport.time(booking.getSecondStartTime())
-                    + "-" + UiSupport.time(booking.getSecondEndTime());
+            text = text + ", then " + UiSupport.time(booking.getSecondStartTime()) + "-" + UiSupport.time(booking.getSecondEndTime());
         }
         return text;
     }

@@ -82,20 +82,16 @@ public class MainFrame extends JFrame implements Navigator {
         JButton logOut = new JButton("Log out");
         logOut.addActionListener(event -> showLogin());
         accountBar.add(accountLabel, BorderLayout.CENTER);
-        upgradeButton.addActionListener(event ->
-                new UpgradeDialog(this, bookingSystem, currentCustomerId, this::refreshAccountBar)
-                        .setVisible(true));
+        upgradeButton.addActionListener(event -> new UpgradeDialog(this, bookingSystem, currentCustomerId, this::refreshAccountBar).setVisible(true));
         JButton myBookings = new JButton("My Bookings");
         myBookings.addActionListener(event -> showMyBookings());
 
         JButton accountCenter = new JButton("Account Center");
         accountCenter.addActionListener(event -> {
             try {
-                new AccountCenterDialog(this, accounts, accounts.getProfile(currentCustomerId),
-                        this::refreshAccountBar, this::showMyBookings).setVisible(true);
+                new AccountCenterDialog(this, accounts, accounts.getProfile(currentCustomerId), this::refreshAccountBar, this::showMyBookings).setVisible(true);
             } catch (RuntimeException error) {
-                javax.swing.JOptionPane.showMessageDialog(this, error.getMessage(), "Account Center",
-                        javax.swing.JOptionPane.ERROR_MESSAGE);
+                javax.swing.JOptionPane.showMessageDialog(this, error.getMessage(), "Account Center", javax.swing.JOptionPane.ERROR_MESSAGE);
             }
         });
 
@@ -211,9 +207,7 @@ public class MainFrame extends JFrame implements Navigator {
     // The poster of the movie the customer opened; for a double feature that is one of the two.
     private String posterOf(ShowtimeVO showtime) {
         MovieVO movie = detailsPanel.currentMovie();
-        if (movie != null && movie.getPosterFile() != null && !movie.getPosterFile().isBlank()
-                && (movie.getPosterFile().equals(showtime.getPosterFile())
-                || movie.getPosterFile().equals(showtime.getSecondPosterFile()))) {
+        if (movie != null && movie.getPosterFile() != null && !movie.getPosterFile().isBlank() && (movie.getPosterFile().equals(showtime.getPosterFile()) || movie.getPosterFile().equals(showtime.getSecondPosterFile()))) {
             return movie.getPosterFile();
         }
         return showtime.getPosterFile();
