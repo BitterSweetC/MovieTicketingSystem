@@ -1,5 +1,9 @@
 package movies.dao.impl;
 
+import java.time.LocalDateTime;
+import java.sql.Timestamp;
+import java.util.Optional;
+import movies.entity.Money;
 import movies.dao.BookingDao;
 import movies.exception.DataAccessException;
 
@@ -61,6 +65,55 @@ public class BookingDaoImpl implements BookingDao {
             return ids;
         } catch (SQLException e) {
             throw new DataAccessException("Could not read what is taken for show " + showId, e);
+        }
+    }
+
+    @Override
+    public boolean lockConfirmedBooking(Connection connection, String customerId, String bookingId)
+            throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT booking_id FROM dbo.booking WITH (UPDLOCK, ROWLOCK)
+                WHERE booking_id = ? AND customer_id = ? AND current_status = 'CONFIRMED'
+                """)) {
+            statement.setString(1, bookingId);
+            statement.setString(2, customerId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next();
+            }
+        }
+    }
+
+    @Override
+    public Optional<RefundDetails> findRefundDetails(Connection connection, String bookingId) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT b.payment_reference, b.total_price, MIN(ms.start_time)
+                FROM dbo.booking b JOIN dbo.booking_show bs ON bs.booking_id = b.booking_id
+                JOIN dbo.movie_show ms ON ms.show_id = bs.show_id
+                WHERE b.booking_id = ?
+                GROUP BY b.payment_reference, b.total_price
+                """)) {
+            statement.setString(1, bookingId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next()
+                        ? Optional.of(new RefundDetails(rows.getString(1), Money.of(rows.getBigDecimal(2)),
+                                rows.getTimestamp(3).toLocalDateTime()))
+                        : Optional.empty();
+            }
+        }
+    }
+
+    @Override
+    public void markRefunded(Connection connection, String bookingId, LocalDateTime cancelledAt, String refundReference)
+            throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                UPDATE dbo.booking SET current_status = 'CANCELLED',
+                    cancelled_at = ?, refund_reference = ?
+                WHERE booking_id = ?
+                """)) {
+            statement.setTimestamp(1, Timestamp.valueOf(cancelledAt));
+            statement.setString(2, refundReference);
+            statement.setString(3, bookingId);
+            statement.executeUpdate();
         }
     }
 }

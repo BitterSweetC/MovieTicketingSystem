@@ -6,6 +6,8 @@ import java.util.UUID;
 import movies.dao.AccountDao;
 import movies.dao.CustomerDao;
 import movies.db.ConnectionFactory;
+import movies.db.TransactionManager;
+import movies.entity.vo.AccountProfile;
 import movies.entity.dto.CustomerRegistrationDTO;
 import movies.entity.dto.LoginDTO;
 import movies.entity.vo.CustomerVO;
@@ -15,12 +17,14 @@ import movies.service.AccountService;
 public class AccountServiceImpl implements AccountService {
     private final ConnectionFactory connections;
     private final AccountDao accounts;
+    private final TransactionManager transactions;
     private final CustomerDao customers;
     private final PasswordHasher hasher = new PasswordHasher();
 
     public AccountServiceImpl(ConnectionFactory connections, AccountDao accounts, CustomerDao customers) {
         this.connections = connections;
         this.accounts = accounts;
+        this.transactions = new TransactionManager(connections);
         this.customers = customers;
     }
 
@@ -73,5 +77,49 @@ public class AccountServiceImpl implements AccountService {
             throw new DataAccessException("Could not create the account.", error);
         }
         return new CustomerVO(customerId, name, 0);
+    }
+
+    @Override
+    public AccountProfile getProfile(String customerId) {
+        try (var connection = connections.getConnection()) {
+            return accounts.findProfile(connection, customerId);
+        } catch (SQLException error) {
+            throw new DataAccessException("Could not load the account profile.", error);
+        }
+    }
+
+    @Override
+    public AccountProfile updateProfile(String customerId, String name, String email) {
+        String cleanedName = name.strip();
+        String cleanedEmail = email.strip().toLowerCase(Locale.ROOT);
+        if (cleanedName.isEmpty() || cleanedName.length() > 100 || cleanedEmail.length() > 200
+                || !cleanedEmail.matches("[^\\s@]+@[^\\s@]+")) {
+            throw new IllegalArgumentException("Enter a valid name and email address.");
+        }
+        return transactions.inTransaction(connection -> {
+            try {
+                accounts.updateProfile(connection, customerId, cleanedName, cleanedEmail);
+                return accounts.findProfile(connection, customerId);
+            } catch (SQLException error) {
+                if (error.getErrorCode() == 2601 || error.getErrorCode() == 2627) {
+                    throw new IllegalArgumentException("That email is already in use.");
+                }
+                throw new DataAccessException("Could not update the account profile.", error);
+            }
+        });
+    }
+
+    @Override
+    public AccountProfile cancelMembership(String customerId) {
+        return transactions.inTransaction(connection -> {
+            try {
+                if (accounts.cancelMembership(connection, customerId)) {
+                    accounts.addHistory(connection, customerId, "Preferred membership cancelled");
+                }
+                return accounts.findProfile(connection, customerId);
+            } catch (SQLException error) {
+                throw new DataAccessException("Could not cancel the Preferred membership.", error);
+            }
+        });
     }
 }

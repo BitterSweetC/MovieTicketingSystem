@@ -1,5 +1,6 @@
 package movies.dao.impl;
 
+
 import movies.dao.MovieDao;
 import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
@@ -221,5 +222,19 @@ public class ShowDaoImpl implements ShowDao {
                     r.pairId, r.salesOpenAt));
         }
         return shows;
+    }
+
+    @Override
+    public Optional<SalesWindow> findSalesWindow(Connection connection, String showId) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT start_time, sales_open_at FROM dbo.movie_show WHERE show_id = ?
+                """)) {
+            statement.setString(1, showId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next()
+                        ? Optional.of(new SalesWindow(getDateTime(rows, "start_time"), getDateTime(rows, "sales_open_at")))
+                        : Optional.empty();
+            }
+        }
     }
 }

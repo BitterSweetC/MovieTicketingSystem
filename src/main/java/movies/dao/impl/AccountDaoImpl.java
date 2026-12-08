@@ -3,6 +3,9 @@ package movies.dao.impl;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
+import movies.entity.vo.AccountProfile;
 import movies.dao.AccountDao;
 import movies.entity.vo.CustomerVO;
 
@@ -41,6 +44,100 @@ public class AccountDaoImpl implements AccountDao {
             statement.setString(3, username);
             statement.setString(4, hash);
             statement.setString(5, salt);
+            statement.executeUpdate();
+        }
+    }
+
+    @Override
+    public AccountProfile findProfile(Connection connection, String customerId) throws SQLException {
+        CustomerVO customer;
+        String email;
+        String username;
+        java.time.LocalDateTime joinedAt;
+        try (var statement = connection.prepareStatement("""
+                SELECT c.full_name, c.email, c.member_level, a.user_name, a.created_at
+                FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id
+                WHERE c.customer_id = ?
+                """)) {
+            statement.setString(1, customerId);
+            try (var rows = statement.executeQuery()) {
+                if (!rows.next()) {
+                    throw new IllegalArgumentException("Account not found.");
+                }
+                customer = new CustomerVO(customerId, rows.getString(1), rows.getInt(3));
+                email = rows.getString(2);
+                username = rows.getString(4);
+                joinedAt = rows.getTimestamp(5).toLocalDateTime();
+            }
+        }
+        return new AccountProfile(customer, email, username, joinedAt, findHistory(connection, customerId));
+    }
+
+    private List<String> findHistory(Connection connection, String customerId) throws SQLException {
+        List<String> history = new ArrayList<>();
+        try (var statement = connection.prepareStatement("""
+                SELECT changed_at, action_description FROM dbo.account_history
+                WHERE customer_id = ? ORDER BY history_id DESC
+                """)) {
+            statement.setString(1, customerId);
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    history.add(rows.getTimestamp(1).toLocalDateTime() + " UTC  |  " + rows.getString(2));
+                }
+            }
+        }
+        return history;
+    }
+
+    @Override
+    public void updateProfile(Connection connection, String customerId, String name, String email)
+            throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                UPDATE c SET full_name = ?, email = ?
+                OUTPUT deleted.full_name, deleted.email
+                FROM dbo.customer c JOIN dbo.account a ON a.customer_id = c.customer_id
+                WHERE c.customer_id = ?
+                """)) {
+            statement.setString(1, name);
+            statement.setString(2, email);
+            statement.setString(3, customerId);
+            String previousName;
+            String previousEmail;
+            try (var rows = statement.executeQuery()) {
+                if (!rows.next()) {
+                    throw new IllegalArgumentException("Account not found.");
+                }
+                previousName = rows.getString(1);
+                previousEmail = rows.getString(2);
+            }
+            if (!name.equals(previousName)) {
+                addHistory(connection, customerId, "Name updated");
+            }
+            if (!email.equals(previousEmail)) {
+                addHistory(connection, customerId, "Email updated");
+            }
+        }
+    }
+
+    @Override
+    public boolean cancelMembership(Connection connection, String customerId) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                UPDATE c SET member_level = 0, upgraded_at = NULL, upgrade_payment_reference = ''
+                FROM dbo.customer c JOIN dbo.account a ON a.customer_id = c.customer_id
+                WHERE c.customer_id = ? AND c.member_level = 1
+                """)) {
+            statement.setString(1, customerId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    @Override
+    public void addHistory(Connection connection, String customerId, String description) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                INSERT INTO dbo.account_history (customer_id, action_description) VALUES (?, ?)
+                """)) {
+            statement.setString(1, customerId);
+            statement.setString(2, description);
             statement.executeUpdate();
         }
     }

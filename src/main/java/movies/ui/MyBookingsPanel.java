@@ -2,6 +2,8 @@ package movies.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Frame;
+import java.awt.Color;
+import movies.ui.components.Theme;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -34,13 +36,31 @@ public final class MyBookingsPanel extends JPanel {
         this.owner = owner;
         this.system = system;
         this.customer = customer;
-        setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        setBackground(Theme.SURFACE);
+        setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.WHITE, 2),
+                BorderFactory.createEmptyBorder(16, 16, 16, 16)));
+        status.setForeground(Theme.ON_ACCENT);
+        tickets.setBackground(Theme.TOOLBAR);
+        tickets.setForeground(Theme.ON_ACCENT);
+        tickets.setSelectionBackground(Theme.ACCENT);
+        tickets.setSelectionForeground(Theme.ON_ACCENT);
         tickets.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tickets.addListSelectionListener(event -> updateButtons());
         add(status, BorderLayout.NORTH);
-        add(new JScrollPane(tickets), BorderLayout.CENTER);
+        JScrollPane ticketList = new JScrollPane(tickets);
+        ticketList.getViewport().setBackground(Theme.TOOLBAR);
+        ticketList.setBorder(BorderFactory.createLineBorder(Theme.ACCENT));
+        add(ticketList, BorderLayout.CENTER);
 
         JPanel actions = new JPanel();
+        actions.setOpaque(false);
+        AccountStyle.styleButton(food, Theme.ACCENT);
+        AccountStyle.styleButton(services, Theme.TOOLBAR);
+        AccountStyle.styleButton(refund, Theme.TOOLBAR);
+        food.setPreferredSize(null);
+        services.setPreferredSize(null);
+        refund.setPreferredSize(null);
         actions.add(food);
         actions.add(services);
         actions.add(refund);
