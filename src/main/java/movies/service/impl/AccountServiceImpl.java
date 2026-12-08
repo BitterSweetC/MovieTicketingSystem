@@ -15,6 +15,10 @@ import movies.exception.DataAccessException;
 import movies.service.AccountService;
 
 public class AccountServiceImpl implements AccountService {
+    private static final int MAX_NAME_LENGTH = 50;
+    private static final int MAX_EMAIL_LENGTH = 50;
+    private static final int MAX_USERNAME_LENGTH = 20;
+
     private final ConnectionFactory connections;
     private final AccountDao accounts;
     private final TransactionManager transactions;
@@ -30,7 +34,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public CustomerVO login(LoginDTO request) {
-        String login = request.usernameOrEmail().strip().toLowerCase(Locale.ROOT);
+        String login = request.usernameOrEmail().strip().toLowerCase(Locale.ENGLISH);
         try (var connection = connections.getConnection()) {
             AccountDao.Credentials account = accounts.findByLogin(connection, login).orElse(null);
             if (account == null || !hasher.matches(request.password(), account.salt(), account.hash())) {
@@ -45,12 +49,15 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public CustomerVO register(CustomerRegistrationDTO request) {
         String name = request.name().strip();
-        String email = request.email().strip().toLowerCase(Locale.ROOT);
-        String username = request.username().strip().toLowerCase(Locale.ROOT);
-        if (name.isEmpty() || name.length() > 100 || email.length() > 200
-                || !email.matches("[^\\s@]+@[^\\s@]+") || username.isEmpty()
-                || username.length() > 50 || username.contains("@") || request.password().length == 0) {
-            throw new IllegalArgumentException("Enter a valid name, email, username without @, and password.");
+        String email = request.email().strip().toLowerCase(Locale.ENGLISH);
+        String username = request.username().strip().toLowerCase(Locale.ENGLISH);
+        validateNameAndEmail(name, email);
+        if (username.isEmpty() || username.length() > MAX_USERNAME_LENGTH || username.contains("@")) {
+            throw new IllegalArgumentException(
+                    "Enter a username with 1 to " + MAX_USERNAME_LENGTH + " characters and no @.");
+        }
+        if (request.password().length == 0) {
+            throw new IllegalArgumentException("Enter a password.");
         }
 
         String customerId = UUID.randomUUID().toString();
@@ -91,11 +98,8 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountProfile updateProfile(String customerId, String name, String email) {
         String cleanedName = name.strip();
-        String cleanedEmail = email.strip().toLowerCase(Locale.ROOT);
-        if (cleanedName.isEmpty() || cleanedName.length() > 100 || cleanedEmail.length() > 200
-                || !cleanedEmail.matches("[^\\s@]+@[^\\s@]+")) {
-            throw new IllegalArgumentException("Enter a valid name and email address.");
-        }
+        String cleanedEmail = email.strip().toLowerCase(Locale.ENGLISH);
+        validateNameAndEmail(cleanedName, cleanedEmail);
         return transactions.inTransaction(connection -> {
             try {
                 accounts.updateProfile(connection, customerId, cleanedName, cleanedEmail);
@@ -107,6 +111,18 @@ public class AccountServiceImpl implements AccountService {
                 throw new DataAccessException("Could not update the account profile.", error);
             }
         });
+    }
+
+    private static void validateNameAndEmail(String name, String email) {
+        if (name.isEmpty() || name.length() > MAX_NAME_LENGTH) {
+            throw new IllegalArgumentException("Enter a name with 1 to " + MAX_NAME_LENGTH + " characters.");
+        }
+        if (email.length() > MAX_EMAIL_LENGTH) {
+            throw new IllegalArgumentException("Email can have at most " + MAX_EMAIL_LENGTH + " characters.");
+        }
+        if (!email.matches("[^\\s@]+@[^\\s@]+")) {
+            throw new IllegalArgumentException("Enter a valid email address.");
+        }
     }
 
     @Override
