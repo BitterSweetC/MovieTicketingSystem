@@ -1,12 +1,14 @@
 package movies.service.impl;
 
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.sql.Connection;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import movies.dao.BookingDao;
+import movies.dao.CustomerDao;
 import movies.dao.ServiceDao;
+import movies.dao.ShowDao;
 import movies.entity.enums.BookingStatus;
 import movies.entity.vo.BookingExtraVO;
 import movies.entity.vo.ServiceVO;
@@ -25,61 +27,34 @@ public final class MemberServices {
     private final PaymentService payments;
     private final ServiceDao services;
     private final Clock clock;
+    private final CustomerDao customers;
+    private final BookingDao bookings;
+    private final ShowDao shows;
 
-    public MemberServices(ConnectionFactory connections, PaymentService payments, ServiceDao services, Clock clock) {
+    public MemberServices(ConnectionFactory connections, PaymentService payments, ServiceDao services,
+                          CustomerDao customers, BookingDao bookings, ShowDao shows, Clock clock) {
         this.connections = connections;
         this.payments = payments;
         this.services = services;
+        this.customers = customers;
+        this.bookings = bookings;
+        this.shows = shows;
         this.clock = clock;
     }
 
     public CustomerVO purchaseUpgrade(String customerId, PaymentDTO payment) {
-        String select = """
-                SELECT full_name, member_level FROM dbo.customer WITH (UPDLOCK, ROWLOCK)
-                WHERE customer_id = ?
-                """;
-        String update = """
-                UPDATE dbo.customer
-                SET member_level = 1, upgraded_at = SYSUTCDATETIME(), upgrade_payment_reference = ?
-                WHERE customer_id = ? AND member_level = 0
-                """;
-        try (var connection = connections.getConnection()) {
-            connection.setAutoCommit(false);
-            try {
-                String name;
-                try (var statement = connection.prepareStatement(select)) {
-                    statement.setString(1, customerId);
-                    try (var rows = statement.executeQuery()) {
-                        if (!rows.next()) {
-                            throw new BookingException("Customer not found.");
-                        }
-                        if (rows.getInt("member_level") == 1) {
-                            throw new BookingException("You are already a Preferred member.");
-                        }
-                        name = rows.getString("full_name");
-                    }
-                }
-                String reference = payments.pay(UPGRADE_FEE, payment.getPaymentMethod());
-                try (var statement = connection.prepareStatement(update)) {
-                    statement.setString(1, reference);
-                    statement.setString(2, customerId);
-                    if (statement.executeUpdate() != 1) {
-                        throw new BookingException("The membership could not be updated.");
-                    }
-                }
-                connection.commit();
-                return new CustomerVO(customerId, name, 1);
-            } catch (SQLException | RuntimeException error) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackError) {
-                    error.addSuppressed(rollbackError);
-                }
-                throw error;
+        return inTransaction(connection -> {
+            CustomerVO customer = customers.findMembership(connection, customerId, true)
+                    .orElseThrow(() -> new BookingException("Customer not found."));
+            if (customer.level() == 1) {
+                throw new BookingException("You are already a Preferred member.");
             }
-        } catch (SQLException error) {
-            throw new DataAccessException("Could not save the membership upgrade.", error);
-        }
+            String reference = payments.pay(UPGRADE_FEE, payment.getPaymentMethod());
+            if (!customers.upgradeMembership(connection, customerId, reference)) {
+                throw new BookingException("The membership could not be updated.");
+            }
+            return new CustomerVO(customerId, customer.name(), 1);
+        }, "Could not save the membership upgrade.");
     }
 
     public CustomerVO getCustomer(String customerId) {
@@ -87,17 +62,8 @@ public final class MemberServices {
     }
 
     CustomerVO getCustomer(Connection connection, String customerId) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                SELECT full_name, member_level FROM dbo.customer WHERE customer_id = ?
-                """)) {
-            statement.setString(1, customerId);
-            try (var rows = statement.executeQuery()) {
-                if (!rows.next()) {
-                    throw new BookingException("Customer not found.");
-                }
-                return new CustomerVO(customerId, rows.getString(1), rows.getInt(2));
-            }
-        }
+        return customers.findMembership(connection, customerId, false)
+                .orElseThrow(() -> new BookingException("Customer not found."));
     }
 
     public List<BookingExtraVO> getConfirmedTickets(String customerId) {
@@ -154,45 +120,25 @@ public final class MemberServices {
     }
 
     void lockConfirmedBooking(Connection connection, String customerId, String bookingId) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                SELECT booking_id FROM dbo.booking WITH (UPDLOCK, ROWLOCK)
-                WHERE booking_id = ? AND customer_id = ? AND current_status = 'CONFIRMED'
-                """)) {
-            statement.setString(1, bookingId);
-            statement.setString(2, customerId);
-            try (var rows = statement.executeQuery()) {
-                if (!rows.next()) {
-                    throw new BookingException("The booking is no longer confirmed.");
-                }
-            }
+        if (!bookings.lockConfirmedBooking(connection, customerId, bookingId)) {
+            throw new BookingException("The booking is no longer confirmed.");
         }
     }
 
     public void requireBookingWindow(String customerId, String showId) {
         read(connection -> {
             CustomerVO customer = getCustomer(connection, customerId);
-            try (var statement = connection.prepareStatement("""
-                    SELECT start_time, sales_open_at FROM dbo.movie_show WHERE show_id = ?
-                    """)) {
-                statement.setString(1, showId);
-                try (var rows = statement.executeQuery()) {
-                    if (!rows.next()) {
-                        throw new BookingException("Show not found.");
-                    }
-                    LocalDateTime now = LocalDateTime.now(clock);
-                    if (!now.isBefore(rows.getTimestamp(1).toLocalDateTime())) {
-                        throw new BookingException("Sales are closed. The show has started.");
-                    }
-                    Timestamp salesOpenAt = rows.getTimestamp(2);
-                    if (salesOpenAt != null) {
-                        LocalDateTime opens = salesOpenAt.toLocalDateTime();
-                        if (customer.level() == 0) {
-                            opens = opens.plusHours(24);
-                        }
-                        if (now.isBefore(opens)) {
-                            throw new BookingException("Sales for your membership open at " + opens + ".");
-                        }
-                    }
+            ShowDao.SalesWindow window = shows.findSalesWindow(connection, showId)
+                    .orElseThrow(() -> new BookingException("Show not found."));
+            LocalDateTime now = LocalDateTime.now(clock);
+            if (!now.isBefore(window.startTime)) {
+                throw new BookingException("Sales are closed. The show has started.");
+            }
+            if (window.salesOpenAt != null) {
+                LocalDateTime opens = customer.level() == 0
+                        ? window.salesOpenAt.plusHours(24) : window.salesOpenAt;
+                if (now.isBefore(opens)) {
+                    throw new BookingException("Sales for your membership open at " + opens + ".");
                 }
             }
             return null;
@@ -205,32 +151,12 @@ public final class MemberServices {
                 throw new BookingException("Only Preferred members can refund paid bookings.");
             }
             lockConfirmedBooking(connection, customerId, bookingId);
-            String refundReference;
-            try (var statement = connection.prepareStatement("""
-                    SELECT b.payment_reference, b.total_price, MIN(ms.start_time)
-                    FROM dbo.booking b JOIN dbo.booking_show bs ON bs.booking_id = b.booking_id
-                    JOIN dbo.movie_show ms ON ms.show_id = bs.show_id
-                    WHERE b.booking_id = ?
-                    GROUP BY b.payment_reference, b.total_price
-                    """)) {
-                statement.setString(1, bookingId);
-                try (var rows = statement.executeQuery()) {
-                    if (!rows.next() || !LocalDateTime.now(clock).isBefore(rows.getTimestamp(3).toLocalDateTime())) {
-                        throw new BookingException("A paid booking can only be cancelled before the first show.");
-                    }
-                    refundReference = payments.refund(rows.getString(1), Money.of(rows.getBigDecimal(2)));
-                }
-            }
-            try (var statement = connection.prepareStatement("""
-                    UPDATE dbo.booking SET current_status = 'CANCELLED',
-                        cancelled_at = ?, refund_reference = ?
-                    WHERE booking_id = ?
-                    """)) {
-                statement.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now(clock)));
-                statement.setString(2, refundReference);
-                statement.setString(3, bookingId);
-                statement.executeUpdate();
-            }
+            BookingDao.RefundDetails details = bookings.findRefundDetails(connection, bookingId)
+                    .filter(refund -> LocalDateTime.now(clock).isBefore(refund.firstShowTime))
+                    .orElseThrow(() -> new BookingException(
+                            "A paid booking can only be cancelled before the first show."));
+            String reference = payments.refund(details.paymentReference, details.totalPrice);
+            bookings.markRefunded(connection, bookingId, LocalDateTime.now(clock), reference);
             return BookingStatus.CANCELLED;
         });
     }
@@ -249,6 +175,10 @@ public final class MemberServices {
     }
 
     <T> T inTransaction(SqlWork<T> work) {
+        return inTransaction(work, "Could not save the request.");
+    }
+
+    private <T> T inTransaction(SqlWork<T> work, String errorMessage) {
         try (var connection = connections.getConnection()) {
             connection.setAutoCommit(false);
             try {
@@ -264,7 +194,7 @@ public final class MemberServices {
                 throw error;
             }
         } catch (SQLException error) {
-            throw new DataAccessException("Could not save the request.", error);
+            throw new DataAccessException(errorMessage, error);
         }
     }
 }

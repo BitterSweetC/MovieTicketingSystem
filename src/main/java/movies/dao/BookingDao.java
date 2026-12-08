@@ -1,8 +1,10 @@
 package movies.dao;
 
+import movies.entity.Money;
 import movies.entity.po.booking.Booking;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -61,4 +63,22 @@ public interface BookingDao {
 
     // The booking a ticket belongs to.
     Optional<Booking> findByTicketId(String ticketId);
+    boolean lockConfirmedBooking(Connection connection, String customerId, String bookingId) throws SQLException;
+
+    Optional<RefundDetails> findRefundDetails(Connection connection, String bookingId) throws SQLException;
+
+    void markRefunded(Connection connection, String bookingId, LocalDateTime cancelledAt, String refundReference)
+            throws SQLException;
+
+    final class RefundDetails {
+        public final String paymentReference;
+        public final Money totalPrice;
+        public final LocalDateTime firstShowTime;
+
+        public RefundDetails(String paymentReference, Money totalPrice, LocalDateTime firstShowTime) {
+            this.paymentReference = paymentReference;
+            this.totalPrice = totalPrice;
+            this.firstShowTime = firstShowTime;
+        }
+    }
 }
