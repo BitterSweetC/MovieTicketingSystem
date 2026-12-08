@@ -80,8 +80,7 @@ public class BookingManager {
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    public BookingManager(ShowDao showDao, TheaterDao theaterDao, BookingDao bookingDao,
-                          TransactionManager transactions, PaymentService payments, Clock clock) {
+    public BookingManager(ShowDao showDao, TheaterDao theaterDao, BookingDao bookingDao, TransactionManager transactions, PaymentService payments, Clock clock) {
         this.showDao = Objects.requireNonNull(showDao, "showDao");
         this.theaterDao = Objects.requireNonNull(theaterDao, "theaterDao");
         this.bookingDao = Objects.requireNonNull(bookingDao, "bookingDao");
@@ -112,24 +111,21 @@ public class BookingManager {
         }
         Map<Seat, Money> prices = new LinkedHashMap<>();
         for (String seatId : seatIds) {
-            Seat seat = room.findSeat(seatId)
-                    .orElseThrow(() -> new BookingException("That seat is not in this auditorium."));
+            Seat seat = room.findSeat(seatId).orElseThrow(() -> new BookingException("That seat is not in this auditorium."));
             prices.put(seat, indoor.getSeatPrice(show, seat));
         }
 
         LocalDateTime now = now();
         Booking booking = transactions.inTransaction(conn -> {
-            checkCustomerMayBuy(conn, customerId, show, now);
+            checkCustomerMayBuy(conn, customerId, List.of(show), now);
             showDao.lockShows(conn, List.of(show.getShowId()));
             Set<String> taken = bookingDao.findTakenSeatIds(conn, show.getShowId());
             for (Seat seat : prices.keySet()) {
                 if (taken.contains(seat.getSeatId())) {
-                    throw new BookingException("Sorry, seat " + seat.getLabel()
-                            + " was just taken by someone else. Please choose another seat.");
+                    throw new BookingException("Sorry, seat " + seat.getLabel() + " was just taken by someone else. Please choose another seat.");
                 }
             }
-            SeatBooking created = new SeatBooking(newBookingId(), newConfirmationCode(conn), customerId, show,
-                    prices, now, Booking.holdUntil(now, show.getStartTime()));
+            SeatBooking created = new SeatBooking(newBookingId(), newConfirmationCode(conn), customerId, show, prices, now, Booking.holdUntil(now, show.getStartTime()));
             bookingDao.insert(conn, created);
             return created;
         });
@@ -155,14 +151,13 @@ public class BookingManager {
         Money pricePerSpace = pair.get(0).getBasePrice();
         Map<ParkingSpace, Money> prices = new LinkedHashMap<>();
         for (String spaceId : spaceIds) {
-            ParkingSpace space = lot.findParkingSpace(spaceId)
-                    .orElseThrow(() -> new BookingException("That parking space is not at this drive-in."));
+            ParkingSpace space = lot.findParkingSpace(spaceId).orElseThrow(() -> new BookingException("That parking space is not at this drive-in."));
             prices.put(space, pricePerSpace);
         }
 
         LocalDateTime now = now();
         Booking booking = transactions.inTransaction(conn -> {
-            checkCustomerMayBuy(conn, customerId, pair.get(0), now);
+            checkCustomerMayBuy(conn, customerId, pair, now);
             showDao.lockShows(conn, showIds(pair));
             // A space is free for the double feature only if it is free in both shows.
             Set<String> taken = new HashSet<>();
@@ -171,12 +166,10 @@ public class BookingManager {
             }
             for (ParkingSpace space : prices.keySet()) {
                 if (taken.contains(space.getSpaceId())) {
-                    throw new BookingException("Sorry, parking space " + space.getLabel()
-                            + " was just taken by someone else. Please choose another space.");
+                    throw new BookingException("Sorry, parking space " + space.getLabel() + " was just taken by someone else. Please choose another space.");
                 }
             }
-            ParkingBooking created = new ParkingBooking(newBookingId(), newConfirmationCode(conn), customerId, pair,
-                    prices, now, Booking.holdUntil(now, pair.get(0).getStartTime()));
+            ParkingBooking created = new ParkingBooking(newBookingId(), newConfirmationCode(conn), customerId, pair, prices, now, Booking.holdUntil(now, pair.get(0).getStartTime()));
             bookingDao.insert(conn, created);
             return created;
         });
@@ -199,7 +192,7 @@ public class BookingManager {
 
         LocalDateTime now = now();
         Booking booking = transactions.inTransaction(conn -> {
-            checkCustomerMayBuy(conn, customerId, pair.get(0), now);
+            checkCustomerMayBuy(conn, customerId, pair, now);
             showDao.lockShows(conn, showIds(pair));
             // Places left = the smaller of the two shows' remaining capacity.
             int left = field.getAdmissionCapacity();
@@ -212,8 +205,7 @@ public class BookingManager {
             if (people > left) {
                 throw new BookingException("Only " + left + (left == 1 ? " place is" : " places are") + " left.");
             }
-            AdmissionBooking created = new AdmissionBooking(newBookingId(), newConfirmationCode(conn), customerId,
-                    pair, people, pair.get(0).getBasePrice(), now, Booking.holdUntil(now, pair.get(0).getStartTime()));
+            AdmissionBooking created = new AdmissionBooking(newBookingId(), newConfirmationCode(conn), customerId, pair, people, pair.get(0).getBasePrice(), now, Booking.holdUntil(now, pair.get(0).getStartTime()));
             bookingDao.insert(conn, created);
             return created;
         });
@@ -241,15 +233,13 @@ public class BookingManager {
                 throw new BookingException("This booking was cancelled, so it can't be paid.");
             }
             if (found.getStatus() == BookingStatus.EXPIRED || found.isHoldOver(now)) {
-                throw new BookingException("Your hold ran out at " + TIME.format(found.getExpiresAt())
-                        + ", so nothing was charged. Please book again.");
+                throw new BookingException("Your hold ran out at " + TIME.format(found.getExpiresAt()) + ", so nothing was charged. Please book again.");
             }
             String reference;
             try {
                 reference = payments.pay(found.calculateTotal(), payment.getPaymentMethod());
             } catch (PaymentException e) {
-                throw new BookingException(e.getMessage() + " Nothing was charged. You can try again until "
-                        + TIME.format(found.getExpiresAt()) + ".", e);
+                throw new BookingException(e.getMessage() + " Nothing was charged. You can try again until " + TIME.format(found.getExpiresAt()) + ".", e);
             }
             found.confirmPayment(reference, now);
             found.issueTickets(now);
@@ -299,15 +289,13 @@ public class BookingManager {
                 throw new BookingException("The show has already started, so this booking can't be cancelled.");
             }
             if (bookingDao.findMemberLevel(conn, customer) != 1) {
-                throw new BookingException("Only Preferred members can cancel a paid booking (with a full refund). "
-                        + "Upgrade to Preferred to get free cancellation.");
+                throw new BookingException("Only Preferred members can cancel a paid booking (with a full refund). " + "Upgrade to Preferred to get free cancellation.");
             }
             String refund;
             try {
                 refund = payments.refund(booking.getPaymentReference(), booking.calculateTotal());
             } catch (PaymentException e) {
-                throw new BookingException("The refund failed: " + e.getMessage()
-                        + " Your booking was not changed.", e);
+                throw new BookingException("The refund failed: " + e.getMessage() + " Your booking was not changed.", e);
             }
             booking.cancelPaid(now, refund);
             bookingDao.updateStatus(conn, booking);
@@ -341,8 +329,7 @@ public class BookingManager {
         if (isBlank(ticketId)) {
             throw new BookingException("Ticket not found.");
         }
-        Booking booking = bookingDao.findByTicketId(ticketId.trim())
-                .orElseThrow(() -> new BookingException("Ticket not found."));
+        Booking booking = bookingDao.findByTicketId(ticketId.trim()).orElseThrow(() -> new BookingException("Ticket not found."));
         Ticket ticket = booking.findTicket(ticketId.trim());
         if (ticket == null) {
             throw new BookingException("Ticket not found.");
@@ -354,27 +341,34 @@ public class BookingManager {
 
     /**
      * Checks inside the transaction that the customer exists and may buy this show now: sales stop when
-     * the (first) show starts, and an early-booking show is for Preferred members during its first
-     * 24 hours on sale (B09).
+     * the (first) show starts. Preferred members alone may book during an early sales window
+     * or before any movie in the booking is released.
      */
-    private void checkCustomerMayBuy(Connection conn, String customerId, Show firstShow, LocalDateTime now) {
+    private void checkCustomerMayBuy(Connection conn, String customerId, List<Show> shows, LocalDateTime now) {
         int level = bookingDao.findMemberLevel(conn, customerId);
         if (level < 0) {
             throw new BookingException("Customer not found. Please sign in again.");
         }
+        Show firstShow = shows.get(0);
         if (!now.isBefore(firstShow.getStartTime())) {
             throw new BookingException("Sales for this show have closed: it has already started.");
         }
         LocalDateTime membersFrom = firstShow.getSalesOpenAt();
         if (membersFrom != null) {
             if (now.isBefore(membersFrom)) {
-                throw new BookingException("Sales for this show open on " + WHEN.format(membersFrom)
-                        + " for Preferred members.");
+                throw new BookingException("Sales for this show open on " + WHEN.format(membersFrom) + " for Preferred members.");
             }
             LocalDateTime everyoneFrom = membersFrom.plusHours(EARLY_BOOKING_HOURS);
             if (now.isBefore(everyoneFrom) && level != 1) {
-                throw new BookingException("Early booking: until " + WHEN.format(everyoneFrom)
-                        + " this show can only be booked by Preferred members.");
+                throw new BookingException("Early booking: until " + WHEN.format(everyoneFrom) + " this show can only be booked by Preferred members.");
+            }
+        }
+        if (level != 1) {
+            for (Show show : shows) {
+                if (now.toLocalDate().isBefore(show.getMovie().getReleaseDate())) {
+                    throw new BookingException("Only Preferred members can book " + show.getMovie().getTitle()
+                            + " before its release date, " + show.getMovie().getReleaseDate() + ".");
+                }
             }
         }
     }
@@ -394,8 +388,7 @@ public class BookingManager {
 
     // Reads and locks a booking, and checks that it belongs to the customer.
     private Booking lockOwnBooking(Connection conn, String bookingId, String customerId) {
-        Booking booking = bookingDao.lockById(conn, bookingId.trim())
-                .orElseThrow(() -> new BookingException("Booking not found."));
+        Booking booking = bookingDao.lockById(conn, bookingId.trim()).orElseThrow(() -> new BookingException("Booking not found."));
         if (!booking.belongsTo(customerId)) {
             throw new BookingException("This booking belongs to another customer.");
         }
@@ -429,8 +422,7 @@ public class BookingManager {
 
     private Theater theaterOf(Show show) {
         String areaId = show.getScreeningArea().getAreaId();
-        return theaterDao.findByAreaId(areaId)
-                .orElseThrow(() -> new DataAccessException("No theater owns area " + areaId));
+        return theaterDao.findByAreaId(areaId).orElseThrow(() -> new DataAccessException("No theater owns area " + areaId));
     }
 
     private static List<String> showIds(List<Show> shows) {

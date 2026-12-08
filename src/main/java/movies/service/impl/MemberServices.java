@@ -31,8 +31,7 @@ public final class MemberServices {
     private final BookingDao bookings;
     private final ShowDao shows;
 
-    public MemberServices(ConnectionFactory connections, PaymentService payments, ServiceDao services,
-                          CustomerDao customers, BookingDao bookings, ShowDao shows, Clock clock) {
+    public MemberServices(ConnectionFactory connections, PaymentService payments, ServiceDao services, CustomerDao customers, BookingDao bookings, ShowDao shows, Clock clock) {
         this.connections = connections;
         this.payments = payments;
         this.services = services;
@@ -44,8 +43,7 @@ public final class MemberServices {
 
     public CustomerVO purchaseUpgrade(String customerId, PaymentDTO payment) {
         return inTransaction(connection -> {
-            CustomerVO customer = customers.findMembership(connection, customerId, true)
-                    .orElseThrow(() -> new BookingException("Customer not found."));
+            CustomerVO customer = customers.findMembership(connection, customerId, true).orElseThrow(() -> new BookingException("Customer not found."));
             if (customer.level() == 1) {
                 throw new BookingException("You are already a Preferred member.");
             }
@@ -62,8 +60,7 @@ public final class MemberServices {
     }
 
     CustomerVO getCustomer(Connection connection, String customerId) throws SQLException {
-        return customers.findMembership(connection, customerId, false)
-                .orElseThrow(() -> new BookingException("Customer not found."));
+        return customers.findMembership(connection, customerId, false).orElseThrow(() -> new BookingException("Customer not found."));
     }
 
     public List<BookingExtraVO> getConfirmedTickets(String customerId) {
@@ -74,14 +71,12 @@ public final class MemberServices {
         if (ticketId == null || ticketId.isBlank()) {
             throw new BookingException("Select a confirmed ticket.");
         }
-        return services.findTickets(connection, customerId, ticketId).stream().findFirst()
-                .orElseThrow(() -> new BookingException("Select a confirmed ticket from your own account."));
+        return services.findTickets(connection, customerId, ticketId).stream().findFirst().orElseThrow(() -> new BookingException("Select a confirmed ticket from your own account."));
     }
 
     void requireSeatServiceWindow(BookingExtraVO ticket) {
         LocalDateTime now = LocalDateTime.now(clock);
-        if (!"LUXURY".equals(ticket.seatCategory()) || now.isBefore(ticket.startTime())
-                || !now.isBefore(ticket.startTime().plusMinutes(15))) {
+        if (!"LUXURY".equals(ticket.seatCategory()) || now.isBefore(ticket.startTime()) || !now.isBefore(ticket.startTime().plusMinutes(15))) {
             throw new BookingException("Seat services are available on Luxury tickets during the first 15 minutes.");
         }
     }
@@ -89,13 +84,11 @@ public final class MemberServices {
     public List<ServiceVO> getAvailableServices(String customerId, String ticketId) {
         return read(connection -> {
             if (ticketId == null) {
-                return getCustomer(connection, customerId).level() == 1
-                        ? services.findMembershipServices(connection) : List.of();
+                return getCustomer(connection, customerId).level() == 1 ? services.findMembershipServices(connection) : List.of();
             }
             BookingExtraVO ticket = requireTicket(connection, customerId, ticketId);
             LocalDateTime now = LocalDateTime.now(clock);
-            if (!"LUXURY".equals(ticket.seatCategory()) || now.isBefore(ticket.startTime())
-                    || !now.isBefore(ticket.startTime().plusMinutes(15))) {
+            if (!"LUXURY".equals(ticket.seatCategory()) || now.isBefore(ticket.startTime()) || !now.isBefore(ticket.startTime().plusMinutes(15))) {
                 return List.of();
             }
             return services.findSeatServices(connection, ticket.seatCategory(), ticketId);
@@ -110,8 +103,7 @@ public final class MemberServices {
             if ("SV002".equals(serviceId)) {
                 throw new BookingException("Use Order food and select seat delivery.");
             }
-            boolean eligible = services.findSeatServices(connection, ticket.seatCategory(), ticketId).stream()
-                    .anyMatch(service -> service.serviceId().equals(serviceId));
+            boolean eligible = services.findSeatServices(connection, ticket.seatCategory(), ticketId).stream().anyMatch(service -> service.serviceId().equals(serviceId));
             if (!eligible) {
                 throw new BookingException("That service is unavailable or has already been requested.");
             }
@@ -128,15 +120,13 @@ public final class MemberServices {
     public void requireBookingWindow(String customerId, String showId) {
         read(connection -> {
             CustomerVO customer = getCustomer(connection, customerId);
-            ShowDao.SalesWindow window = shows.findSalesWindow(connection, showId)
-                    .orElseThrow(() -> new BookingException("Show not found."));
+            ShowDao.SalesWindow window = shows.findSalesWindow(connection, showId).orElseThrow(() -> new BookingException("Show not found."));
             LocalDateTime now = LocalDateTime.now(clock);
             if (!now.isBefore(window.startTime)) {
                 throw new BookingException("Sales are closed. The show has started.");
             }
             if (window.salesOpenAt != null) {
-                LocalDateTime opens = customer.level() == 0
-                        ? window.salesOpenAt.plusHours(24) : window.salesOpenAt;
+                LocalDateTime opens = customer.level() == 0 ? window.salesOpenAt.plusHours(24) : window.salesOpenAt;
                 if (now.isBefore(opens)) {
                     throw new BookingException("Sales for your membership open at " + opens + ".");
                 }
@@ -151,10 +141,7 @@ public final class MemberServices {
                 throw new BookingException("Only Preferred members can refund paid bookings.");
             }
             lockConfirmedBooking(connection, customerId, bookingId);
-            BookingDao.RefundDetails details = bookings.findRefundDetails(connection, bookingId)
-                    .filter(refund -> LocalDateTime.now(clock).isBefore(refund.firstShowTime))
-                    .orElseThrow(() -> new BookingException(
-                            "A paid booking can only be cancelled before the first show."));
+            BookingDao.RefundDetails details = bookings.findRefundDetails(connection, bookingId).filter(refund -> LocalDateTime.now(clock).isBefore(refund.firstShowTime)).orElseThrow(() -> new BookingException("A paid booking can only be cancelled before the first show."));
             String reference = payments.refund(details.paymentReference, details.totalPrice);
             bookings.markRefunded(connection, bookingId, LocalDateTime.now(clock), reference);
             return BookingStatus.CANCELLED;

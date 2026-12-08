@@ -48,8 +48,7 @@ public abstract class Theater {
     public void addScreeningArea(ScreeningArea area) {
         Objects.requireNonNull(area, "area");
         if (!supportsArea(area)) {
-            throw new IllegalArgumentException(getVenueLabel() + " theater " + name
-                    + " cannot hold a " + area.getClass().getSimpleName());
+            throw new IllegalArgumentException(getVenueLabel() + " theater " + name + " cannot hold a " + area.getClass().getSimpleName());
         }
         if (findScreeningArea(area.getAreaId()).isPresent()) {
             throw new IllegalArgumentException("Area " + area.getAreaId() + " already exists in " + name);

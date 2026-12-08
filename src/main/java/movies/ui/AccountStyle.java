@@ -34,9 +34,7 @@ final class AccountStyle {
         input.setForeground(Theme.ON_ACCENT);
         input.setCaretColor(Theme.ON_ACCENT);
         input.setPreferredSize(new Dimension(320, 36));
-        input.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(89, 100, 118)),
-                BorderFactory.createEmptyBorder(0, 10, 0, 10)));
+        input.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(89, 100, 118)), BorderFactory.createEmptyBorder(0, 10, 0, 10)));
     }
 
     static void styleButton(JButton button, Color background) {

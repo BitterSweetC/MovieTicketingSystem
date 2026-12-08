@@ -62,8 +62,7 @@ public class CalendarPopup extends JPopupMenu {
      * selected: the current choice, or null. selectable: which days can be picked. marked: days that
      * get a dot. clearLabel: the link that picks "no date". choose receives the day, or null for clearLabel.
      */
-    public CalendarPopup(LocalDate selected, Predicate<LocalDate> selectable, Set<LocalDate> marked,
-                         String clearLabel, Consumer<LocalDate> choose) {
+    public CalendarPopup(LocalDate selected, Predicate<LocalDate> selectable, Set<LocalDate> marked, String clearLabel, Consumer<LocalDate> choose) {
         this.selected = selected;
         this.selectable = selectable;
         this.marked = marked;
@@ -135,8 +134,7 @@ public class CalendarPopup extends JPopupMenu {
         row.setOpaque(false);
         DayOfWeek day = DayOfWeek.SUNDAY;
         for (int i = 0; i < 7; i++) {
-            JLabel label = new JLabel(day.getDisplayName(TextStyle.SHORT, Locale.ENGLISH).substring(0, 2),
-                    SwingConstants.CENTER);
+            JLabel label = new JLabel(day.getDisplayName(TextStyle.SHORT, Locale.ENGLISH).substring(0, 2), SwingConstants.CENTER);
             label.setForeground(MUTED);
             label.setFont(label.getFont().deriveFont(Font.BOLD, 11f));
             row.add(label);

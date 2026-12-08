@@ -26,8 +26,7 @@ public final class FoodProviderDaoImpl implements FoodProviderDao {
             statement.setString(1, theaterId);
             try (var rows = statement.executeQuery()) {
                 while (rows.next()) {
-                    providers.add(new FoodProviderVO(rows.getString(1), rows.getString(2),
-                            rows.getString(3), rows.getString(4)));
+                    providers.add(new FoodProviderVO(rows.getString(1), rows.getString(2), rows.getString(3), rows.getString(4)));
                 }
             }
         }

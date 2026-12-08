@@ -82,9 +82,7 @@ public class MovieDetailsPanel extends JPanel {
 
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(new Color(16, 17, 20));
-        header.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(47, 49, 54)),
-                new EmptyBorder(14, 28, 14, 28)));
+        header.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(47, 49, 54)), new EmptyBorder(14, 28, 14, 28)));
         JButton brand = new JButton("<html><font color='#3177B7'>MOVIE</font> <font color='#FFFFFF'>TICKETING</font></html>");
         brand.setForeground(WHITE);
         brand.setFont(brand.getFont().deriveFont(Font.BOLD, 18f));
@@ -131,8 +129,7 @@ public class MovieDetailsPanel extends JPanel {
         this.movie = movie;
         this.city = city;
         this.dates = List.copyOf(dates);
-        selectedDate = initialDate != null && dates.contains(initialDate) ? initialDate
-                : dates.isEmpty() ? null : dates.get(0);
+        selectedDate = initialDate != null && dates.contains(initialDate) ? initialDate : dates.isEmpty() ? null : dates.get(0);
         selectedShowtime = null;
         page.removeAll();
         page.add(hero(movie), BorderLayout.NORTH);
@@ -210,14 +207,12 @@ public class MovieDetailsPanel extends JPanel {
                         int cropHeight = Math.min(imageHeight, Math.max(1, imageWidth * getHeight() / 500));
                         int cropTop = (imageHeight - cropHeight) / 2;
                         g.setComposite(AlphaComposite.SrcOver.derive(0.22f));
-                        g.drawImage(backdrop, getWidth() - 800, 0, getWidth() - 400, getHeight(),
-                                0, cropTop, imageWidth, cropTop + cropHeight, this);
+                        g.drawImage(backdrop, getWidth() - 800, 0, getWidth() - 400, getHeight(), 0, cropTop, imageWidth, cropTop + cropHeight, this);
                         g.setComposite(AlphaComposite.SrcOver);
                         // Below 1200 px the backdrop starts left of a third of the width; starting the fade
                         // at its edge keeps that edge from showing as a light strip behind the title.
                         int fadeStart = Math.min(getWidth() / 3, getWidth() - 800);
-                        g.setPaint(new GradientPaint(fadeStart, 0, new Color(28, 29, 34),
-                                getWidth(), 0, new Color(28, 29, 34, 40)));
+                        g.setPaint(new GradientPaint(fadeStart, 0, new Color(28, 29, 34), getWidth(), 0, new Color(28, 29, 34, 40)));
                         g.fillRect(fadeStart, 0, getWidth(), getHeight());
                     }
                 }
@@ -233,8 +228,7 @@ public class MovieDetailsPanel extends JPanel {
         facts.setOpaque(false);
         facts.add(wrapped(movie.getTitle(), 31, Font.BOLD, 2));
         facts.add(Box.createVerticalStrut(12));
-        facts.add(label(movie.getAgeRating() + "  ·  " + movie.getDurationMinutes() + " min  ·  "
-                + movie.getLanguage(), 15, WHITE, Font.PLAIN));
+        facts.add(label(movie.getAgeRating() + "  ·  " + movie.getDurationMinutes() + " min  ·  " + movie.getLanguage(), 15, WHITE, Font.PLAIN));
         facts.add(Box.createVerticalStrut(12));
         facts.add(label(String.join("  ·  ", movie.getGenres()), 14, MUTED, Font.PLAIN));
         facts.add(Box.createVerticalStrut(10));
@@ -259,8 +253,7 @@ public class MovieDetailsPanel extends JPanel {
 
         if (!dates.isEmpty()) {
             buildDateButtons();
-            JScrollPane dateStrip = new JScrollPane(dateRow, ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
-                    ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            JScrollPane dateStrip = new JScrollPane(dateRow, ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
             dateStrip.setBorder(null);
             dateStrip.setBackground(BACKGROUND);
             dateStrip.getViewport().setBackground(BACKGROUND);
@@ -282,8 +275,7 @@ public class MovieDetailsPanel extends JPanel {
         dateRow.removeAll();
         for (LocalDate day : dates) {
             String name = day.equals(LocalDate.now()) ? "TODAY" : day.getDayOfWeek().name().substring(0, 3);
-            JButton button = pill("<html><center>" + name + "<br>" + DATE_CHIP.format(day) + "</center></html>",
-                    day.equals(selectedDate) ? Theme.ACCENT : SURFACE);
+            JButton button = pill("<html><center>" + name + "<br>" + DATE_CHIP.format(day) + "</center></html>", day.equals(selectedDate) ? Theme.ACCENT : SURFACE);
             button.setPreferredSize(new Dimension(88, 62));
             button.getAccessibleContext().setAccessibleName(UiSupport.day(day));
             button.addActionListener(e -> {
@@ -341,11 +333,9 @@ public class MovieDetailsPanel extends JPanel {
             JPanel times = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
             times.setOpaque(false);
             for (ShowtimeVO show : entry.getValue()) {
-                JButton time = pill(UiSupport.time(show.getStartTime()) + "  ·  " + UiSupport.money(show.getPriceText()),
-                        new Color(50, 52, 58));
+                JButton time = pill(UiSupport.time(show.getStartTime()) + "  ·  " + UiSupport.money(show.getPriceText()), new Color(50, 52, 58));
                 time.setEnabled(show.isSellable());
-                time.setToolTipText(show.getNote() == null || show.getNote().isBlank()
-                        ? "Select showtime" : show.getNote());
+                time.setToolTipText(show.getNote() == null || show.getNote().isBlank() ? "Select showtime" : show.getNote());
                 time.addActionListener(e -> selectShowtime(show, time));
                 timeButtons.add(time);
                 times.add(time);
@@ -353,8 +343,7 @@ public class MovieDetailsPanel extends JPanel {
             group.add(times, BorderLayout.CENTER);
             if (entry.getValue().stream().anyMatch(ShowtimeVO::isDoubleFeature)) {
                 ShowtimeVO pair = entry.getValue().stream().filter(ShowtimeVO::isDoubleFeature).findFirst().orElseThrow();
-                group.add(label("Double feature with " + pair.getSecondMovieTitle() + " · one ticket covers both films",
-                        13, MUTED, Font.PLAIN), BorderLayout.SOUTH);
+                group.add(label("Double feature with " + pair.getSecondMovieTitle() + " · one ticket covers both films", 13, MUTED, Font.PLAIN), BorderLayout.SOUTH);
             }
             card.add(group);
         }
@@ -496,8 +485,7 @@ public class MovieDetailsPanel extends JPanel {
         int drawWidth = Math.max(1, (int) Math.ceil(image.getWidth(null) * scale));
         int drawHeight = Math.max(1, (int) Math.ceil(image.getHeight(null) * scale));
         // ImageIcon waits until the scaled image is fully loaded, so drawImage below draws all of it.
-        Image scaled = new javax.swing.ImageIcon(
-                image.getScaledInstance(drawWidth, drawHeight, Image.SCALE_SMOOTH)).getImage();
+        Image scaled = new javax.swing.ImageIcon(image.getScaledInstance(drawWidth, drawHeight, Image.SCALE_SMOOTH)).getImage();
         BufferedImage frame = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = frame.createGraphics();
         g.drawImage(scaled, (width - drawWidth) / 2, (height - drawHeight) / 2, null);

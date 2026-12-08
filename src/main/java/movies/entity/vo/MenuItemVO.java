@@ -6,8 +6,7 @@ public final class MenuItemVO {
     private final String name;
     private final Money price;
 
-    public MenuItemVO(String name,
-        Money price) {
+    public MenuItemVO(String name, Money price) {
         this.name = name;
         this.price = price;
     }

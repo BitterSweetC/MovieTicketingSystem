@@ -12,9 +12,7 @@ public interface AccountDao {
         private final String hash;
         private final String salt;
 
-        public Credentials(CustomerVO customer,
-            String hash,
-            String salt) {
+        public Credentials(CustomerVO customer, String hash, String salt) {
             this.customer = customer;
             this.hash = hash;
             this.salt = salt;
@@ -34,8 +32,7 @@ public interface AccountDao {
     }
 
     Optional<Credentials> findByLogin(Connection connection, String login) throws SQLException;
-    void insert(Connection connection, String accountId, String customerId,
-                String username, String hash, String salt) throws SQLException;
+    void insert(Connection connection, String accountId, String customerId, String username, String hash, String salt) throws SQLException;
 
     AccountProfile findProfile(Connection connection, String customerId) throws SQLException;
     void updateProfile(Connection connection, String customerId, String name, String email) throws SQLException;

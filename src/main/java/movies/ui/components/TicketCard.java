@@ -34,8 +34,7 @@ public final class TicketCard extends JPanel {
     public TicketCard(TicketVO ticket) {
         super(new BorderLayout(18, 0));
         setBackground(Theme.SURFACE);
-        setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(EDGE, 1, true), new EmptyBorder(14, 18, 14, 18)));
+        setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(EDGE, 1, true), new EmptyBorder(14, 18, 14, 18)));
         setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JPanel left = new JPanel();
@@ -104,11 +103,9 @@ public final class TicketCard extends JPanel {
 
     // The day and the time(s) of the show or both shows.
     private static String when(TicketVO ticket) {
-        String text = UiSupport.day(ticket.getStartTime().toLocalDate()) + "  ·  "
-                + UiSupport.time(ticket.getStartTime()) + "-" + UiSupport.time(ticket.getEndTime());
+        String text = UiSupport.day(ticket.getStartTime().toLocalDate()) + "  ·  " + UiSupport.time(ticket.getStartTime()) + "-" + UiSupport.time(ticket.getEndTime());
         if (ticket.isDoubleFeature()) {
-            text = text + ", then " + UiSupport.time(ticket.getSecondStartTime())
-                    + "-" + UiSupport.time(ticket.getSecondEndTime());
+            text = text + ", then " + UiSupport.time(ticket.getSecondStartTime()) + "-" + UiSupport.time(ticket.getSecondEndTime());
         }
         return text;
     }

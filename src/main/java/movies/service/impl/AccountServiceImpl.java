@@ -53,8 +53,7 @@ public class AccountServiceImpl implements AccountService {
         String username = request.username().strip().toLowerCase(Locale.ENGLISH);
         validateNameAndEmail(name, email);
         if (username.isEmpty() || username.length() > MAX_USERNAME_LENGTH || username.contains("@")) {
-            throw new IllegalArgumentException(
-                    "Enter a username with 1 to " + MAX_USERNAME_LENGTH + " characters and no @.");
+            throw new IllegalArgumentException("Enter a username with 1 to " + MAX_USERNAME_LENGTH + " characters and no @.");
         }
         if (request.password().length == 0) {
             throw new IllegalArgumentException("Enter a password.");

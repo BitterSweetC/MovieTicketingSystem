@@ -10,8 +10,7 @@ public final class AccountProfile {
     private final LocalDateTime joinedAt;
     private final List<String> history;
 
-    public AccountProfile(CustomerVO customer, String email, String username,
-                          LocalDateTime joinedAt, List<String> history) {
+    public AccountProfile(CustomerVO customer, String email, String username, LocalDateTime joinedAt, List<String> history) {
         this.customer = customer;
         this.email = email;
         this.username = username;

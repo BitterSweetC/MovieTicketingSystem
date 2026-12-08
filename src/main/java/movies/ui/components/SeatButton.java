@@ -43,11 +43,8 @@ public class SeatButton extends JToggleButton {
         setBorderPainted(false);
         setFocusPainted(false);
         setCursor(Cursor.getPredefinedCursor(seat.isFree() ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
-        String accessibility = seat.getAccessibilityType() == AccessibilityType.NONE ? ""
-                : ", " + seat.getAccessibilityType().getDisplayName();
-        String description = "Seat " + seat.getLabel() + ", " + seat.getCategory().getDisplayName()
-                + ", " + UiSupport.money(seat.getPriceText()) + accessibility
-                + (seat.isFree() ? ", available" : ", taken");
+        String accessibility = seat.getAccessibilityType() == AccessibilityType.NONE ? "" : ", " + seat.getAccessibilityType().getDisplayName();
+        String description = "Seat " + seat.getLabel() + ", " + seat.getCategory().getDisplayName() + ", " + UiSupport.money(seat.getPriceText()) + accessibility + (seat.isFree() ? ", available" : ", taken");
         setToolTipText(description);
         getAccessibleContext().setAccessibleName(description);
     }
@@ -93,8 +90,7 @@ public class SeatButton extends JToggleButton {
         // The number grows with the seat.
         g.setFont(getFont().deriveFont(Font.BOLD, isSelected() ? 12.5f : 11f));
         FontMetrics metrics = g.getFontMetrics();
-        g.drawString(text, (getWidth() - metrics.stringWidth(text)) / 2,
-                (getHeight() - metrics.getHeight()) / 2 + metrics.getAscent());
+        g.drawString(text, (getWidth() - metrics.stringWidth(text)) / 2, (getHeight() - metrics.getHeight()) / 2 + metrics.getAscent());
         g.dispose();
     }
 
