@@ -6,10 +6,7 @@ public final class ServiceVO {
     private final String description;
     private final boolean oncePerTicket;
 
-    public ServiceVO(String serviceId,
-        String name,
-        String description,
-        boolean oncePerTicket) {
+    public ServiceVO(String serviceId, String name, String description, boolean oncePerTicket) {
         this.serviceId = serviceId;
         this.name = name;
         this.description = description;

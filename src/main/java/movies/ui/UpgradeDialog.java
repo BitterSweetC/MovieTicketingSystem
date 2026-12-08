@@ -23,8 +23,7 @@ import movies.service.BookingSystem;
 import movies.service.impl.MemberServices;
 
 public class UpgradeDialog extends JDialog {
-    public UpgradeDialog(Frame owner, BookingSystem bookings, String customerId,
-                         Consumer<CustomerVO> onUpgraded) {
+    public UpgradeDialog(Frame owner, BookingSystem bookings, String customerId, Consumer<CustomerVO> onUpgraded) {
         super(owner, "Upgrade to Preferred", true);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -71,8 +70,7 @@ public class UpgradeDialog extends JDialog {
                     } catch (InterruptedException error) {
                         Thread.currentThread().interrupt();
                     } catch (ExecutionException error) {
-                        JOptionPane.showMessageDialog(UpgradeDialog.this, error.getCause().getMessage(),
-                                "Upgrade could not be completed", JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.showMessageDialog(UpgradeDialog.this, error.getCause().getMessage(), "Upgrade could not be completed", JOptionPane.ERROR_MESSAGE);
                     }
                 }
             }.execute();
@@ -88,9 +86,7 @@ public class UpgradeDialog extends JDialog {
         buttons.add(buy);
         JPanel content = new JPanel(new BorderLayout(0, 16));
         content.setBackground(Theme.SURFACE);
-        content.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Color.WHITE, 2),
-                BorderFactory.createEmptyBorder(20, 24, 16, 24)));
+        content.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.WHITE, 2), BorderFactory.createEmptyBorder(20, 24, 16, 24)));
         content.add(details, BorderLayout.CENTER);
         content.add(buttons, BorderLayout.SOUTH);
 

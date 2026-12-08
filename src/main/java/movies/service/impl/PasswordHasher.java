@@ -24,8 +24,7 @@ final class PasswordHasher {
     private String derive(char[] password, String salt, int iterations) {
         PBEKeySpec spec = new PBEKeySpec(password, Base64.getDecoder().decode(salt), iterations, 256);
         try {
-            byte[] key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                    .generateSecret(spec).getEncoded();
+            byte[] key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
             return Base64.getEncoder().encodeToString(key);
         } catch (GeneralSecurityException error) {
             throw new IllegalStateException("Password hashing is unavailable.", error);
@@ -43,8 +42,7 @@ final class PasswordHasher {
             boolean current = storedHash.startsWith("600000$");
             String expected = current ? storedHash.substring(7) : storedHash;
             int iterations = current ? ITERATIONS : 65_536;
-            return MessageDigest.isEqual(Base64.getDecoder().decode(expected),
-                    Base64.getDecoder().decode(derive(password, salt, iterations)));
+            return MessageDigest.isEqual(Base64.getDecoder().decode(expected), Base64.getDecoder().decode(derive(password, salt, iterations)));
         } catch (IllegalArgumentException invalidEncoding) {
             return false;
         }

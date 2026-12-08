@@ -160,18 +160,15 @@ public class BookingDaoImpl implements BookingDao {
             throw new DataAccessException("Could not save booking " + booking.getBookingId(), e);
         }
         for (Show show : booking.getShows()) {
-            update(conn, "INSERT INTO dbo.booking_show (booking_id, show_id) VALUES (?, ?)",
-                    booking.getBookingId(), show.getShowId());
+            update(conn, "INSERT INTO dbo.booking_show (booking_id, show_id) VALUES (?, ?)", booking.getBookingId(), show.getShowId());
         }
         if (booking instanceof SeatBooking seats) {
             for (Seat seat : seats.getSeats()) {
-                update(conn, "INSERT INTO dbo.booking_seat (booking_id, seat_id, unit_price) VALUES (?, ?, ?)",
-                        booking.getBookingId(), seat.getSeatId(), seats.getPriceOf(seat).getAmount());
+                update(conn, "INSERT INTO dbo.booking_seat (booking_id, seat_id, unit_price) VALUES (?, ?, ?)", booking.getBookingId(), seat.getSeatId(), seats.getPriceOf(seat).getAmount());
             }
         } else if (booking instanceof ParkingBooking parking) {
             for (ParkingSpace space : parking.getParkingSpaces()) {
-                update(conn, "INSERT INTO dbo.booking_parking (booking_id, space_id, unit_price) VALUES (?, ?, ?)",
-                        booking.getBookingId(), space.getSpaceId(), parking.getPriceOf(space).getAmount());
+                update(conn, "INSERT INTO dbo.booking_parking (booking_id, space_id, unit_price) VALUES (?, ?, ?)", booking.getBookingId(), space.getSpaceId(), parking.getPriceOf(space).getAmount());
             }
         }
     }
@@ -191,8 +188,7 @@ public class BookingDaoImpl implements BookingDao {
         for (Ticket ticket : booking.getTickets()) {
             String seatId = ticket.getSeat() == null ? null : ticket.getSeat().getSeatId();
             String spaceId = ticket.getParkingSpace() == null ? null : ticket.getParkingSpace().getSpaceId();
-            update(conn, sql, ticket.getTicketId(), booking.getBookingId(), seatId, spaceId,
-                    toTimestamp(ticket.getIssuedAt()));
+            update(conn, sql, ticket.getTicketId(), booking.getBookingId(), seatId, spaceId, toTimestamp(ticket.getIssuedAt()));
         }
     }
 
@@ -294,13 +290,10 @@ public class BookingDaoImpl implements BookingDao {
     // Builds the right kind of Booking from its row, its shows, its seats or spaces, and its tickets.
     private Booking load(Connection conn, Row row, Map<String, Show> showCache) {
         List<Show> shows = new ArrayList<>();
-        for (String showId : strings(conn, "SELECT show_id FROM dbo.booking_show WHERE booking_id = ?",
-                "show_id", row.bookingId)) {
+        for (String showId : strings(conn, "SELECT show_id FROM dbo.booking_show WHERE booking_id = ?", "show_id", row.bookingId)) {
             Show show = showCache.get(showId);
             if (show == null) {
-                show = showDao.findById(showId)
-                        .orElseThrow(() -> new DataAccessException("Show " + showId + " of booking "
-                                + row.bookingId + " not found"));
+                show = showDao.findById(showId).orElseThrow(() -> new DataAccessException("Show " + showId + " of booking " + row.bookingId + " not found"));
                 showCache.put(showId, show);
             }
             shows.add(show);
@@ -313,28 +306,23 @@ public class BookingDaoImpl implements BookingDao {
         Booking booking;
         ScreeningArea area = shows.get(0).getScreeningArea();
         if (area instanceof IndoorAuditorium room) {
-            booking = new SeatBooking(row.bookingId, row.confirmationCode, row.customerId, shows.get(0),
-                    seatPrices(conn, row.bookingId, room), row.createdAt, row.expiresAt);
+            booking = new SeatBooking(row.bookingId, row.confirmationCode, row.customerId, shows.get(0), seatPrices(conn, row.bookingId, room), row.createdAt, row.expiresAt);
         } else if (area instanceof DriveInScreeningArea lot) {
-            booking = new ParkingBooking(row.bookingId, row.confirmationCode, row.customerId, shows,
-                    spacePrices(conn, row.bookingId, lot), row.createdAt, row.expiresAt);
+            booking = new ParkingBooking(row.bookingId, row.confirmationCode, row.customerId, shows, spacePrices(conn, row.bookingId, lot), row.createdAt, row.expiresAt);
         } else {
             if (row.admissionCount <= 0) {
                 throw new DataAccessException("Outdoor booking " + row.bookingId + " has no admissions");
             }
             BigDecimal perPerson = row.totalPrice.divide(BigDecimal.valueOf(row.admissionCount), 2, RoundingMode.HALF_UP);
-            booking = new AdmissionBooking(row.bookingId, row.confirmationCode, row.customerId, shows,
-                    row.admissionCount, Money.of(perPerson), row.createdAt, row.expiresAt);
+            booking = new AdmissionBooking(row.bookingId, row.confirmationCode, row.customerId, shows, row.admissionCount, Money.of(perPerson), row.createdAt, row.expiresAt);
         }
-        booking.restoreSavedState(row.status, row.paidAt, row.cancelledAt, row.paymentReference,
-                row.refundReference, tickets(conn, row.bookingId, area));
+        booking.restoreSavedState(row.status, row.paidAt, row.cancelledAt, row.paymentReference, row.refundReference, tickets(conn, row.bookingId, area));
         return booking;
     }
 
     // The booked seats with their prices, in screen order (front row first).
     private Map<Seat, Money> seatPrices(Connection conn, String bookingId, IndoorAuditorium room) {
-        Map<String, BigDecimal> prices = pricesById(conn,
-                "SELECT seat_id AS id, unit_price FROM dbo.booking_seat WHERE booking_id = ?", bookingId);
+        Map<String, BigDecimal> prices = pricesById(conn, "SELECT seat_id AS id, unit_price FROM dbo.booking_seat WHERE booking_id = ?", bookingId);
         Map<Seat, Money> result = new LinkedHashMap<>();
         for (Seat seat : room.getSeats()) {
             if (prices.containsKey(seat.getSeatId())) {
@@ -349,8 +337,7 @@ public class BookingDaoImpl implements BookingDao {
 
     // The booked parking spaces with their prices, in label order.
     private Map<ParkingSpace, Money> spacePrices(Connection conn, String bookingId, DriveInScreeningArea lot) {
-        Map<String, BigDecimal> prices = pricesById(conn,
-                "SELECT space_id AS id, unit_price FROM dbo.booking_parking WHERE booking_id = ?", bookingId);
+        Map<String, BigDecimal> prices = pricesById(conn, "SELECT space_id AS id, unit_price FROM dbo.booking_parking WHERE booking_id = ?", bookingId);
         Map<ParkingSpace, Money> result = new LinkedHashMap<>();
         for (ParkingSpace space : lot.getParkingSpaces()) {
             if (prices.containsKey(space.getSpaceId())) {
@@ -462,8 +449,7 @@ public class BookingDaoImpl implements BookingDao {
     }
 
     @Override
-    public boolean lockConfirmedBooking(Connection connection, String customerId, String bookingId)
-            throws SQLException {
+    public boolean lockConfirmedBooking(Connection connection, String customerId, String bookingId) throws SQLException {
         try (var statement = connection.prepareStatement("""
                 SELECT booking_id FROM dbo.booking WITH (UPDLOCK, ROWLOCK)
                 WHERE booking_id = ? AND customer_id = ? AND current_status = 'CONFIRMED'
@@ -487,17 +473,13 @@ public class BookingDaoImpl implements BookingDao {
                 """)) {
             statement.setString(1, bookingId);
             try (var rows = statement.executeQuery()) {
-                return rows.next()
-                        ? Optional.of(new RefundDetails(rows.getString(1), Money.of(rows.getBigDecimal(2)),
-                                rows.getTimestamp(3).toLocalDateTime()))
-                        : Optional.empty();
+                return rows.next() ? Optional.of(new RefundDetails(rows.getString(1), Money.of(rows.getBigDecimal(2)), rows.getTimestamp(3).toLocalDateTime())) : Optional.empty();
             }
         }
     }
 
     @Override
-    public void markRefunded(Connection connection, String bookingId, LocalDateTime cancelledAt, String refundReference)
-            throws SQLException {
+    public void markRefunded(Connection connection, String bookingId, LocalDateTime cancelledAt, String refundReference) throws SQLException {
         try (var statement = connection.prepareStatement("""
                 UPDATE dbo.booking SET current_status = 'CANCELLED',
                     cancelled_at = ?, refund_reference = ?

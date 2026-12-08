@@ -32,8 +32,7 @@ final class AccountCenterDialog extends JDialog {
     private final DefaultListModel<String> history = new DefaultListModel<>();
     private final JButton cancel = new JButton("Cancel Preferred membership");
 
-    AccountCenterDialog(MainFrame owner, AccountService accounts, AccountProfile profile,
-                        Consumer<CustomerVO> onChange, Runnable showBookings) {
+    AccountCenterDialog(MainFrame owner, AccountService accounts, AccountProfile profile, Consumer<CustomerVO> onChange, Runnable showBookings) {
         super(owner, "Account Center", true);
         this.accounts = accounts;
         this.customerId = profile.customer().customerId();
@@ -131,9 +130,7 @@ final class AccountCenterDialog extends JDialog {
     }
 
     private void cancelMembership() {
-        int answer = JOptionPane.showConfirmDialog(this,
-                "Switch to Basic and end your Preferred benefits? Your account and bookings will be kept.",
-                "Cancel Preferred membership", JOptionPane.YES_NO_OPTION);
+        int answer = JOptionPane.showConfirmDialog(this, "Switch to Basic and end your Preferred benefits? Your account and bookings will be kept.", "Cancel Preferred membership", JOptionPane.YES_NO_OPTION);
         if (answer == JOptionPane.YES_OPTION) {
             try {
                 AccountProfile profile = accounts.cancelMembership(customerId);

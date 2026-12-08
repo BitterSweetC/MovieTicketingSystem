@@ -35,8 +35,7 @@ import static movies.dao.impl.JdbcSupport.toTimestamp;
 // Reads show rows, then attaches the Movie (MovieDao) and the ScreeningArea (TheaterDao).
 public class ShowDaoImpl implements ShowDao {
 
-    private static final String COLUMNS =
-            "s.show_id, s.movie_id, s.area_id, s.start_time, s.end_time, s.base_price, s.pair_id, s.sales_open_at";
+    private static final String COLUMNS = "s.show_id, s.movie_id, s.area_id, s.start_time, s.end_time, s.base_price, s.pair_id, s.sales_open_at";
 
     private final ConnectionFactory connections;
     private final MovieDao movieDao;
@@ -50,8 +49,7 @@ public class ShowDaoImpl implements ShowDao {
 
     @Override
     public Optional<Show> findById(String showId) {
-        return query("SELECT " + COLUMNS + " FROM dbo.movie_show s WHERE s.show_id = ?", showId)
-                .stream().findFirst();
+        return query("SELECT " + COLUMNS + " FROM dbo.movie_show s WHERE s.show_id = ?", showId).stream().findFirst();
     }
 
     @Override
@@ -62,8 +60,7 @@ public class ShowDaoImpl implements ShowDao {
                 + " WHERE s.start_time >= ? AND s.start_time < ?"
                 + (isBlank(city) ? "" : " AND t.city = ?")
                 + " ORDER BY s.start_time, s.show_id";
-        Object[] params = isBlank(city)
-                ? new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())}
+        Object[] params = isBlank(city) ? new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())}
                 : new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay()), city.trim()};
         return attach(readRows(sql, params), movieDao.findPlaying(city, date), city);
     }
@@ -76,8 +73,7 @@ public class ShowDaoImpl implements ShowDao {
                 + " WHERE s.start_time >= ?"
                 + (isBlank(city) ? "" : " AND t.city = ?")
                 + " ORDER BY s.start_time, s.show_id";
-        Object[] params = isBlank(city)
-                ? new Object[]{toTimestamp(from.atStartOfDay())}
+        Object[] params = isBlank(city) ? new Object[]{toTimestamp(from.atStartOfDay())}
                 : new Object[]{toTimestamp(from.atStartOfDay()), city.trim()};
         return attach(readRows(sql, params), movieDao.findAll(), city);
     }
@@ -107,8 +103,7 @@ public class ShowDaoImpl implements ShowDao {
                 + " WHERE s.movie_id = ? AND s.start_time >= ? AND s.start_time < ?"
                 + (isBlank(city) ? "" : " AND t.city = ?")
                 + " ORDER BY s.start_time, s.show_id";
-        List<Object> params = new ArrayList<>(List.of(movieId,
-                toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())));
+        List<Object> params = new ArrayList<>(List.of(movieId, toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())));
         if (!isBlank(city)) {
             params.add(city.trim());
         }
@@ -161,8 +156,7 @@ public class ShowDaoImpl implements ShowDao {
         private final String pairId;
         private final LocalDateTime salesOpenAt;
 
-        private Row(String showId, String movieId, String areaId, LocalDateTime start, LocalDateTime end,
-                    BigDecimal basePrice, String pairId, LocalDateTime salesOpenAt) {
+        private Row(String showId, String movieId, String areaId, LocalDateTime start, LocalDateTime end, BigDecimal basePrice, String pairId, LocalDateTime salesOpenAt) {
             this.showId = showId;
             this.movieId = movieId;
             this.areaId = areaId;
@@ -180,28 +174,21 @@ public class ShowDaoImpl implements ShowDao {
         Map<String, Movie> movies = new HashMap<>();
         Map<String, ScreeningArea> areas = new HashMap<>();
         for (Row row : rows) {
-            movies.computeIfAbsent(row.movieId, id -> movieDao.findById(id)
-                    .orElseThrow(() -> new DataAccessException("Movie " + id + " of show " + row.showId + " not found")));
-            areas.computeIfAbsent(row.areaId, id -> theaterDao.findByAreaId(id)
-                    .flatMap((Theater theater) -> theater.findScreeningArea(id))
-                    .orElseThrow(() -> new DataAccessException("Area " + id + " of show " + row.showId + " not found")));
+            movies.computeIfAbsent(row.movieId, id -> movieDao.findById(id).orElseThrow(() -> new DataAccessException("Movie " + id + " of show " + row.showId + " not found")));
+            areas.computeIfAbsent(row.areaId, id -> theaterDao.findByAreaId(id).flatMap((Theater theater) -> theater.findScreeningArea(id)).orElseThrow(() -> new DataAccessException("Area " + id + " of show " + row.showId + " not found")));
         }
         return assemble(rows, movies, areas);
     }
 
     private List<Row> readRows(String sql, Object... params) {
         List<Row> rows = new ArrayList<>();
-        try (Connection conn = connections.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = connections.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             for (int i = 0; i < params.length; i++) {
                 ps.setObject(i + 1, params[i]);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    rows.add(new Row(rs.getString("show_id"), rs.getString("movie_id"), rs.getString("area_id"),
-                            getDateTime(rs, "start_time"), getDateTime(rs, "end_time"),
-                            rs.getBigDecimal("base_price"), rs.getString("pair_id"),
-                            getDateTime(rs, "sales_open_at")));
+                    rows.add(new Row(rs.getString("show_id"), rs.getString("movie_id"), rs.getString("area_id"), getDateTime(rs, "start_time"), getDateTime(rs, "end_time"), rs.getBigDecimal("base_price"), rs.getString("pair_id"), getDateTime(rs, "sales_open_at")));
                 }
             }
         } catch (SQLException e) {
@@ -218,8 +205,7 @@ public class ShowDaoImpl implements ShowDao {
             if (movie == null || area == null) {
                 throw new DataAccessException("Missing movie or area for show " + r.showId);
             }
-            shows.add(new Show(r.showId, movie, area, r.start, r.end, Money.of(r.basePrice),
-                    r.pairId, r.salesOpenAt));
+            shows.add(new Show(r.showId, movie, area, r.start, r.end, Money.of(r.basePrice), r.pairId, r.salesOpenAt));
         }
         return shows;
     }
@@ -231,9 +217,7 @@ public class ShowDaoImpl implements ShowDao {
                 """)) {
             statement.setString(1, showId);
             try (var rows = statement.executeQuery()) {
-                return rows.next()
-                        ? Optional.of(new SalesWindow(getDateTime(rows, "start_time"), getDateTime(rows, "sales_open_at")))
-                        : Optional.empty();
+                return rows.next() ? Optional.of(new SalesWindow(getDateTime(rows, "start_time"), getDateTime(rows, "sales_open_at"))) : Optional.empty();
             }
         }
     }

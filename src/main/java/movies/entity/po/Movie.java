@@ -20,9 +20,7 @@ public class Movie {
     private int viewCount;
     private final String posterFile;
 
-    public Movie(String movieId, String title, String description, List<String> genres, String language,
-                 String ageRating, LocalDate releaseDate, LocalDate endDate, int durationMinutes,
-                 int viewCount, String posterFile) {
+    public Movie(String movieId, String title, String description, List<String> genres, String language, String ageRating, LocalDate releaseDate, LocalDate endDate, int durationMinutes, int viewCount, String posterFile) {
         this.movieId = Objects.requireNonNull(movieId, "movieId");
         this.title = Objects.requireNonNull(title, "title");
         this.description = description == null ? "" : description;

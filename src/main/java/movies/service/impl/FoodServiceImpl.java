@@ -48,8 +48,7 @@ public final class FoodServiceImpl implements FoodService {
             FoodProviderVO provider = requireProvider(connection, ticket.theaterId(), request.providerId());
             String destination = destination(ticket, provider, request.seatDelivery());
 
-            Map<String, Money> prices = providers.findMenu(connection, provider.providerId()).stream()
-                    .collect(Collectors.toMap(MenuItemVO::name, MenuItemVO::price));
+            Map<String, Money> prices = providers.findMenu(connection, provider.providerId()).stream().collect(Collectors.toMap(MenuItemVO::name, MenuItemVO::price));
             if (request.quantities().isEmpty()) {
                 throw new BookingException("Select at least one menu item.");
             }
@@ -74,11 +73,8 @@ public final class FoodServiceImpl implements FoodService {
         return preferred ? Money.of(subtotal.getAmount().multiply(new BigDecimal("0.95"))) : subtotal;
     }
 
-    private FoodProviderVO requireProvider(Connection connection, String theaterId, String providerId)
-            throws SQLException {
-        return providers.findByTheater(connection, theaterId).stream()
-                .filter(provider -> provider.providerId().equals(providerId)).findFirst()
-                .orElseThrow(() -> new BookingException("That food provider does not serve this theater."));
+    private FoodProviderVO requireProvider(Connection connection, String theaterId, String providerId) throws SQLException {
+        return providers.findByTheater(connection, theaterId).stream().filter(provider -> provider.providerId().equals(providerId)).findFirst().orElseThrow(() -> new BookingException("That food provider does not serve this theater."));
     }
 
     private String destination(BookingExtraVO ticket, FoodProviderVO provider, boolean seatDelivery) {

@@ -66,8 +66,7 @@ public class ConnectionFactory {
                 throw new DataAccessException("Could not read " + FALLBACK, e);
             }
         }
-        throw new DataAccessException(RESOURCE + " not found. Copy src/main/resources/db.properties.example "
-                + "to db.properties and fill in the database password.");
+        throw new DataAccessException(RESOURCE + " not found. Copy src/main/resources/db.properties.example " + "to db.properties and fill in the database password.");
     }
 
     // A new connection; the caller closes it.

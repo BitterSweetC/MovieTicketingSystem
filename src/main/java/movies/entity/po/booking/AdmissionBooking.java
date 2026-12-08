@@ -18,9 +18,7 @@ public class AdmissionBooking extends Booking {
     private final int admissionCount;
     private final Money pricePerPerson;
 
-    public AdmissionBooking(String bookingId, String confirmationCode, String customerId, List<Show> shows,
-                            int admissionCount, Money pricePerPerson,
-                            LocalDateTime createdAt, LocalDateTime expiresAt) {
+    public AdmissionBooking(String bookingId, String confirmationCode, String customerId, List<Show> shows, int admissionCount, Money pricePerPerson, LocalDateTime createdAt, LocalDateTime expiresAt) {
         super(bookingId, confirmationCode, customerId, shows, createdAt, expiresAt);
         if (admissionCount <= 0) {
             throw new IllegalArgumentException("An admission booking is for at least one person");

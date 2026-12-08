@@ -10,12 +10,7 @@ public final class FoodOrderDTO {
     private final boolean seatDelivery;
     private final String paymentMethod;
 
-    public FoodOrderDTO(String customerId,
-        String ticketId,
-        String providerId,
-        Map<String, Integer> quantities,
-        boolean seatDelivery,
-        String paymentMethod) {
+    public FoodOrderDTO(String customerId, String ticketId, String providerId, Map<String, Integer> quantities, boolean seatDelivery, String paymentMethod) {
         this.customerId = customerId;
         this.ticketId = ticketId;
         this.providerId = providerId;

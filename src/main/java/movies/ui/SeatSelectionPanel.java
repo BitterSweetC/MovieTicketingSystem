@@ -75,9 +75,7 @@ public class SeatSelectionPanel extends JPanel {
 
         JPanel header = new JPanel(new BorderLayout(18, 0));
         header.setBackground(BACKGROUND);
-        header.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(51, 53, 59)),
-                new EmptyBorder(16, 26, 16, 24)));
+        header.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(51, 53, 59)), new EmptyBorder(16, 26, 16, 24)));
         JPanel heading = new JPanel();
         heading.setOpaque(false);
         heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
@@ -112,8 +110,7 @@ public class SeatSelectionPanel extends JPanel {
         right.setBackground(SURFACE);
         right.setBorder(BorderFactory.createLineBorder(new Color(53, 56, 63)));
         mapHolder.setBackground(SURFACE);
-        JScrollPane mapScroll = new JScrollPane(mapHolder,
-                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        JScrollPane mapScroll = new JScrollPane(mapHolder, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         mapScroll.setBorder(null);
         mapScroll.getViewport().setBackground(SURFACE);
         BrowsePanel.darkScrollBar(mapScroll.getVerticalScrollBar(), JScrollBar.VERTICAL);
@@ -127,9 +124,7 @@ public class SeatSelectionPanel extends JPanel {
 
         JPanel bottom = new JPanel(new BorderLayout(20, 0));
         bottom.setBackground(BACKGROUND);
-        bottom.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(51, 53, 59)),
-                new EmptyBorder(14, 26, 14, 26)));
+        bottom.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(51, 53, 59)), new EmptyBorder(14, 26, 14, 26)));
         bottom.add(selection, BorderLayout.CENTER);
         reserve.setBackground(DISABLED_BUTTON);
         reserve.setForeground(WHITE);
@@ -206,10 +201,7 @@ public class SeatSelectionPanel extends JPanel {
     public void show(ShowtimeVO showtime, MovieVO movie) {
         this.showtime = showtime;
         theaterTitle.setText(showtime.getTheaterName());
-        showSummary.setText(showtime.getAreaName() + "  ·  " + UiSupport.day(showtime.getStartTime().toLocalDate())
-                + "  ·  " + UiSupport.time(showtime.getStartTime())
-                + (showtime.getFormatLabel() == null || showtime.getFormatLabel().isBlank()
-                    ? "" : "  ·  " + showtime.getFormatLabel()));
+        showSummary.setText(showtime.getAreaName() + "  ·  " + UiSupport.day(showtime.getStartTime().toLocalDate()) + "  ·  " + UiSupport.time(showtime.getStartTime()) + (showtime.getFormatLabel() == null || showtime.getFormatLabel().isBlank() ? "" : "  ·  " + showtime.getFormatLabel()));
         movieInfo.removeAll();
         // Opened from the showtimes list there is no MovieVO, but the show still knows its poster.
         String posterFile = movie != null ? movie.getPosterFile() : showtime.getPosterFile();
@@ -238,8 +230,7 @@ public class SeatSelectionPanel extends JPanel {
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         movieInfo.add(title);
         movieInfo.add(Box.createVerticalStrut(8));
-        movieInfo.add(label(UiSupport.time(showtime.getStartTime()) + "  ·  "
-                + UiSupport.day(showtime.getStartTime().toLocalDate()), 13, MUTED, Font.PLAIN));
+        movieInfo.add(label(UiSupport.time(showtime.getStartTime()) + "  ·  " + UiSupport.day(showtime.getStartTime().toLocalDate()), 13, MUTED, Font.PLAIN));
         if (showtime.isDoubleFeature()) {
             movieInfo.add(Box.createVerticalStrut(12));
             movieInfo.add(label("Double feature with " + showtime.getSecondMovieTitle(), 12, MUTED, Font.PLAIN));
@@ -284,8 +275,7 @@ public class SeatSelectionPanel extends JPanel {
                 public Dimension getPreferredSize() {
                     Dimension seatSize = grid.getPreferredSize();
                     int sideSpace = legend.getPreferredSize().width + 12;
-                    return new Dimension(seatSize.width + sideSpace * 2,
-                            Math.max(seatSize.height, legend.getPreferredSize().height));
+                    return new Dimension(seatSize.width + sideSpace * 2, Math.max(seatSize.height, legend.getPreferredSize().height));
                 }
 
                 @Override
@@ -293,8 +283,7 @@ public class SeatSelectionPanel extends JPanel {
                     Dimension seatSize = grid.getPreferredSize();
                     int seatWidth = seatSize.width;
                     int seatX = (getWidth() - seatWidth) / 2;
-                    grid.setBounds(seatX, Math.max(0, (getHeight() - seatSize.height) / 2),
-                            seatWidth, seatSize.height);
+                    grid.setBounds(seatX, Math.max(0, (getHeight() - seatSize.height) / 2), seatWidth, seatSize.height);
                     int legendWidth = legend.getPreferredSize().width;
                     legend.setBounds(seatX - legendWidth - 12, 0, legendWidth, getHeight());
                 }
@@ -423,13 +412,10 @@ public class SeatSelectionPanel extends JPanel {
             reserve.setBackground(DISABLED_BUTTON);
             return;
         }
-        BigDecimal total = picked.stream().map(s -> new BigDecimal(s.getPriceText()))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        selection.setText(picked.size() + " seat" + (picked.size() == 1 ? "" : "s") + "  ·  "
-                + String.join(", ", picked.stream().map(SeatVO::getLabel).toList()));
+        BigDecimal total = picked.stream().map(s -> new BigDecimal(s.getPriceText())).reduce(BigDecimal.ZERO, BigDecimal::add);
+        selection.setText(picked.size() + " seat" + (picked.size() == 1 ? "" : "s") + "  ·  " + String.join(", ", picked.stream().map(SeatVO::getLabel).toList()));
         boolean sellable = showtime != null && showtime.isSellable();
-        reserve.setText(sellable ? "Continue to checkout · " + UiSupport.money(total) + "  →"
-                : "Booking unavailable");
+        reserve.setText(sellable ? "Continue to checkout · " + UiSupport.money(total) + "  →" : "Booking unavailable");
         reserve.setEnabled(sellable);
         reserve.setBackground(sellable ? Theme.ACCENT : DISABLED_BUTTON);
         reserve.setForeground(sellable ? Theme.ON_ACCENT : WHITE);

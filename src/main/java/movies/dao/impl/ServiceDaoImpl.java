@@ -11,8 +11,7 @@ import movies.entity.vo.ServiceVO;
 
 public final class ServiceDaoImpl implements ServiceDao {
     @Override
-    public List<BookingExtraVO> findTickets(Connection connection, String customerId, String ticketId)
-            throws SQLException {
+    public List<BookingExtraVO> findTickets(Connection connection, String customerId, String ticketId) throws SQLException {
         String sql = """
                 SELECT b.booking_id, b.confirmation_code, t.ticket_id, mv.title, th.theater_id,
                        th.display_name, th.venue_type, a.pickup_point,
@@ -46,10 +45,7 @@ public final class ServiceDaoImpl implements ServiceDao {
             }
             try (var rows = statement.executeQuery()) {
                 while (rows.next()) {
-                    tickets.add(new BookingExtraVO(rows.getString(1), rows.getString(2), rows.getString(3),
-                            rows.getString(4), rows.getString(5), rows.getString(6), rows.getString(7),
-                            rows.getString(8), rows.getString(9), rows.getString(10),
-                            rows.getTimestamp(11).toLocalDateTime()));
+                    tickets.add(new BookingExtraVO(rows.getString(1), rows.getString(2), rows.getString(3), rows.getString(4), rows.getString(5), rows.getString(6), rows.getString(7), rows.getString(8), rows.getString(9), rows.getString(10), rows.getTimestamp(11).toLocalDateTime()));
                 }
             }
         }
@@ -57,8 +53,7 @@ public final class ServiceDaoImpl implements ServiceDao {
     }
 
     @Override
-    public List<ServiceVO> findSeatServices(Connection connection, String category, String ticketId)
-            throws SQLException {
+    public List<ServiceVO> findSeatServices(Connection connection, String category, String ticketId) throws SQLException {
         String sql = """
                 SELECT s.service_id, s.display_name, s.description, s.is_once_per_ticket
                 FROM dbo.service s JOIN dbo.service_category sc ON sc.service_id = s.service_id
@@ -90,16 +85,14 @@ public final class ServiceDaoImpl implements ServiceDao {
         List<ServiceVO> services = new ArrayList<>();
         try (var rows = statement.executeQuery()) {
             while (rows.next()) {
-                services.add(new ServiceVO(rows.getString(1), rows.getString(2), rows.getString(3),
-                        rows.getBoolean(4)));
+                services.add(new ServiceVO(rows.getString(1), rows.getString(2), rows.getString(3), rows.getBoolean(4)));
             }
         }
         return List.copyOf(services);
     }
 
     @Override
-    public String insertRequest(Connection connection, String customerId, String serviceId, String ticketId)
-            throws SQLException {
+    public String insertRequest(Connection connection, String customerId, String serviceId, String ticketId) throws SQLException {
         String id = UUID.randomUUID().toString();
         try (var statement = connection.prepareStatement("""
                 INSERT INTO dbo.service_request (request_id, customer_id, service_id, ticket_id, requested_at)
