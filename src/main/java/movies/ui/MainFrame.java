@@ -77,8 +77,8 @@ public class MainFrame extends JFrame implements Navigator {
         // Adds the food and seat service buttons to My Bookings.
         new TicketExtras(this, bookingSystem, myBookingsPanel, this::isPreferred);
 
-        content.add(centered(new LoginPanel(accounts, this::onSignedIn, () -> cards.show(content, REGISTER))), LOGIN);
-        content.add(centered(new RegisterPanel(accounts, this::showLogin)), REGISTER);
+        content.add(new LoginPanel(accounts, this::onSignedIn, () -> cards.show(content, REGISTER)), LOGIN);
+        content.add(new RegisterPanel(accounts, this::showLogin), REGISTER);
 
         JButton logOut = new JButton("Log out");
         logOut.addActionListener(event -> showLogin());
@@ -89,7 +89,19 @@ public class MainFrame extends JFrame implements Navigator {
         JButton myBookings = new JButton("My Bookings");
         myBookings.addActionListener(event -> showMyBookings());
 
+        JButton accountCenter = new JButton("Account Center");
+        accountCenter.addActionListener(event -> {
+            try {
+                new AccountCenterDialog(this, accounts, accounts.getProfile(currentCustomerId),
+                        this::refreshAccountBar, this::showMyBookings).setVisible(true);
+            } catch (RuntimeException error) {
+                javax.swing.JOptionPane.showMessageDialog(this, error.getMessage(), "Account Center",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
         JPanel accountActions = new JPanel();
+        accountActions.add(accountCenter);
         accountActions.add(myBookings);
         accountActions.add(upgradeButton);
         accountActions.add(logOut);
@@ -98,12 +110,6 @@ public class MainFrame extends JFrame implements Navigator {
         getContentPane().add(content, BorderLayout.CENTER);
         setLocationRelativeTo(null);
         showLogin();
-    }
-
-    private static JPanel centered(JPanel form) {
-        JPanel page = new JPanel(new java.awt.GridBagLayout());
-        page.add(form);
-        return page;
     }
 
     private void showLogin() {

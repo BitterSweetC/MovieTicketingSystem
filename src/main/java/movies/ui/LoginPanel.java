@@ -1,6 +1,10 @@
 package movies.ui;
 
+import java.awt.BorderLayout;
+import java.awt.Font;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import movies.ui.components.Theme;
 import java.util.Arrays;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
@@ -13,19 +17,36 @@ import movies.service.AccountService;
 
 public class LoginPanel extends JPanel {
     public LoginPanel(AccountService accounts, Consumer<CustomerVO> signedIn, Runnable showRegister) {
-        setLayout(new GridLayout(0, 1, 0, 8));
+        setLayout(new GridBagLayout());
+        setBackground(Theme.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
         JTextField login = new JTextField(24);
         JPasswordField password = new JPasswordField(24);
         JButton submit = new JButton("Sign in");
         JButton register = new JButton("Create account");
 
-        add(new JLabel("Email or username"));
-        add(login);
-        add(new JLabel("Password"));
-        add(password);
-        add(submit);
-        add(register);
+        JPanel card = new JPanel(new BorderLayout(0, 22));
+        card.setBackground(Theme.SURFACE);
+        card.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
+        JLabel title = new JLabel("Sign in");
+        title.setForeground(Theme.ON_ACCENT);
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
+        card.add(title, BorderLayout.NORTH);
+
+        JPanel fields = new JPanel(new GridLayout(0, 1, 0, 12));
+        fields.setOpaque(false);
+        AccountStyle.addField(fields, "Email or username", login);
+        AccountStyle.addField(fields, "Password", password);
+        card.add(fields, BorderLayout.CENTER);
+
+        AccountStyle.styleButton(submit, Theme.ACCENT);
+        AccountStyle.styleButton(register, Theme.TOOLBAR);
+        JPanel actions = new JPanel(new GridLayout(0, 1, 0, 8));
+        actions.setOpaque(false);
+        actions.add(submit);
+        actions.add(register);
+        card.add(actions, BorderLayout.SOUTH);
+        add(card);
         register.addActionListener(event -> {
             password.setText("");
             showRegister.run();

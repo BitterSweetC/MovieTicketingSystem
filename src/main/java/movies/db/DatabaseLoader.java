@@ -22,7 +22,7 @@ public final class DatabaseLoader {
 
     public static final Path DEFAULT_DIR = Path.of("sql");
     private static final String SCHEMA_FILE = "01_schema.sql";
-    private static final List<String> STARTUP_FILES = List.of("02_repeat_showtimes.sql", "03_sample_bookings.sql");
+    private static final List<String> STARTUP_FILES = List.of("02_repeat_showtimes.sql", "03_sample_bookings.sql", "04_account_history.sql");
     private static final String DATA_DIR = "data";
 
     private final ConnectionFactory connections;

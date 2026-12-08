@@ -1,5 +1,7 @@
 package movies.dao;
 
+import java.sql.SQLException;
+import java.time.LocalDateTime;
 import movies.entity.po.Show;
 
 import java.sql.Connection;
@@ -30,4 +32,16 @@ public interface ShowDao {
      * so two bookings for the same show wait in line.
      */
     void lockShows(Connection conn, Collection<String> showIds);
+
+    Optional<SalesWindow> findSalesWindow(Connection connection, String showId) throws SQLException;
+
+    final class SalesWindow {
+        public final LocalDateTime startTime;
+        public final LocalDateTime salesOpenAt;
+
+        public SalesWindow(LocalDateTime startTime, LocalDateTime salesOpenAt) {
+            this.startTime = startTime;
+            this.salesOpenAt = salesOpenAt;
+        }
+    }
 }
