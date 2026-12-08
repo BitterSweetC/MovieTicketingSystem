@@ -18,8 +18,11 @@ import movies.dao.impl.ShowDaoImpl;
 import movies.dao.impl.TheaterDaoImpl;
 import movies.db.ConnectionFactory;
 import movies.db.DatabaseLoader;
+import movies.db.TransactionManager;
 import movies.exception.DataAccessException;
 import movies.service.BookingSystem;
+import movies.service.PaymentService;
+import movies.service.impl.BookingManager;
 import movies.service.impl.BookingSystemImpl;
 import movies.service.impl.MovieCatalog;
 import movies.service.impl.MemberServices;
@@ -58,14 +61,16 @@ public final class Main {
         MovieDao movieDao = new MovieDaoImpl(connections);
         TheaterDao theaterDao = new TheaterDaoImpl(connections);
         ShowDao showDao = new ShowDaoImpl(connections, movieDao, theaterDao);
-        BookingDao bookingDao = new BookingDaoImpl();
+        BookingDao bookingDao = new BookingDaoImpl(connections, showDao, clock);
+        TransactionManager transactions = new TransactionManager(connections);
+        PaymentService payments = new MockPaymentServiceImpl();
 
         MovieCatalog movieCatalog = new MovieCatalog(movieDao, theaterDao, showDao, bookingDao, connections, clock);
-        MockPaymentServiceImpl payments = new MockPaymentServiceImpl();
+        BookingManager bookingManager = new BookingManager(showDao, theaterDao, bookingDao, transactions, payments, clock);
         CustomerDao customerDao = new CustomerDaoImpl();
         MemberServices members = new MemberServices(connections, payments, new ServiceDaoImpl(),
                 customerDao, bookingDao, showDao, clock);
-        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog, members,
+        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog, bookingManager, members,
                 new FoodServiceImpl(new FoodProviderDaoImpl(), members, payments));
 
         AccountService accounts = new AccountServiceImpl(connections, new AccountDaoImpl(), customerDao);
