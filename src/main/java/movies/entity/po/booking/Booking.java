@@ -17,12 +17,14 @@ import java.util.UUID;
  * Each subclass says what was booked, how it is priced and what each ticket points to.
  *
  * States: RESERVED (held, unpaid) -> CONFIRMED (paid), EXPIRED (hold ran out) or CANCELLED.
- * A CONFIRMED booking can still become CANCELLED when a member cancels it with a refund.
+ * A CONFIRMED booking can still become CANCELLED before the show, with a refund: in full for a
+ * Preferred member, half for a Basic customer.
  */
 public abstract class Booking {
 
     // How long an unpaid booking holds its seats, spaces or admissions.
     public static final int HOLD_MINUTES = 10;
+    public static final int BASIC_REFUND_PERCENT = 50;
 
     private final String bookingId;
     private final String confirmationCode;
@@ -130,6 +132,11 @@ public abstract class Booking {
         }
         status = BookingStatus.CANCELLED;
         cancelledAt = now;
+    }
+
+    // How much of a paid booking comes back on cancelling: all of it for a Preferred member (level 1), half for Basic.
+    public static Money refundFor(Money paid, int memberLevel) {
+        return memberLevel == 1 ? paid : paid.percent(BASIC_REFUND_PERCENT);
     }
 
     // A paid booking -> CANCELLED, after the money was given back (refundReference).

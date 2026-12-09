@@ -33,7 +33,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Frame;
+import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.time.Duration;
@@ -72,8 +72,8 @@ public final class CheckoutDialog extends JDialog {
     private boolean paid;
     private boolean busy;
 
-    public CheckoutDialog(Frame owner, Navigator navigator, BookingSystem bookingSystem, BookingVO booking) {
-        super(owner, "Checkout", true);
+    public CheckoutDialog(Window owner, Navigator navigator, BookingSystem bookingSystem, BookingVO booking) {
+        super(owner, "Checkout", ModalityType.APPLICATION_MODAL);
         this.bookingSystem = bookingSystem;
         this.navigator = navigator;
         this.booking = booking;
@@ -95,7 +95,7 @@ public final class CheckoutDialog extends JDialog {
         timer.start();
         updateCountdown();
 
-        setSize(new Dimension(620, 640));
+        setSize(new Dimension(700, 640));
         setLocationRelativeTo(owner);
     }
 
@@ -233,9 +233,12 @@ public final class CheckoutDialog extends JDialog {
         if (busy) {
             return;
         }
-        int answer = JOptionPane.showConfirmDialog(this, "Cancel this booking? The " + what() + " will be released at once.", "Cancel booking", JOptionPane.YES_NO_OPTION);
-        if (answer != JOptionPane.YES_OPTION) {
-            return;
+        boolean returnToSeats = getOwner() instanceof JDialog;
+        if (!returnToSeats) {
+            int answer = JOptionPane.showConfirmDialog(this, "Cancel this booking? The " + what() + " will be released at once.", "Cancel booking", JOptionPane.YES_NO_OPTION);
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
         }
         setBusy(true);
         MovieUiWork.run(content, () -> bookingSystem.cancelBooking(booking.getCustomerId(), booking.getBookingId()), status -> {
@@ -244,8 +247,10 @@ public final class CheckoutDialog extends JDialog {
                 updateCountdown();
                 return;
             }
-            String message = status == BookingStatus.EXPIRED ? "The hold had already run out, so the " + what() + " are free again." : "Booking cancelled. The " + what() + " are free again.";
-            JOptionPane.showMessageDialog(this, message);
+            if (!returnToSeats) {
+                String message = status == BookingStatus.EXPIRED ? "The hold had already run out, so the " + what() + " are free again." : "Booking cancelled. The " + what() + " are free again.";
+                JOptionPane.showMessageDialog(this, message);
+            }
             dispose();
         });
     }

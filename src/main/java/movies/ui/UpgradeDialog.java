@@ -18,6 +18,7 @@ import javax.swing.SwingWorker;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import movies.ui.components.Theme;
 import movies.entity.dto.PaymentDTO;
+import movies.entity.po.booking.Booking;
 import movies.entity.vo.CustomerVO;
 import movies.service.BookingSystem;
 import movies.service.impl.MemberServices;
@@ -31,7 +32,7 @@ public class UpgradeDialog extends JDialog {
         details.setOpaque(false);
         details.add(new JLabel("One-time upgrade fee: $" + MemberServices.UPGRADE_FEE));
         details.add(new JLabel("Book eligible showtimes 24 hours earlier"));
-        details.add(new JLabel("Cancel eligible paid bookings for a full refund"));
+        details.add(new JLabel("Full refund (not " + Booking.BASIC_REFUND_PERCENT + "%) when you cancel a paid booking"));
         JComboBox<String> method = new JComboBox<>(new String[]{"Approve simulated payment", "Decline simulated payment"});
         for (java.awt.Component detail : details.getComponents()) {
             detail.setForeground(Theme.ON_ACCENT);

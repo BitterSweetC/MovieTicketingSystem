@@ -14,6 +14,7 @@ import movies.entity.vo.BookingExtraVO;
 import movies.entity.vo.ServiceVO;
 import movies.db.ConnectionFactory;
 import movies.entity.Money;
+import movies.entity.po.booking.Booking;
 import movies.entity.dto.PaymentDTO;
 import movies.entity.vo.CustomerVO;
 import movies.exception.BookingException;
@@ -141,12 +142,10 @@ public final class MemberServices {
 
     public BookingStatus cancelConfirmedBooking(String customerId, String bookingId) {
         return inTransaction(connection -> {
-            if (getCustomer(connection, customerId).level() != 1) {
-                throw new BookingException("Only Preferred members can refund paid bookings.");
-            }
+            int level = getCustomer(connection, customerId).level();
             lockConfirmedBooking(connection, customerId, bookingId);
             BookingDao.RefundDetails details = bookings.findRefundDetails(connection, bookingId).filter(refund -> LocalDateTime.now(clock).isBefore(refund.firstShowTime)).orElseThrow(() -> new BookingException("A paid booking can only be cancelled before the first show."));
-            String reference = payments.refund(details.paymentReference, details.totalPrice);
+            String reference = payments.refund(details.paymentReference, Booking.refundFor(details.totalPrice, level));
             bookings.markRefunded(connection, bookingId, LocalDateTime.now(clock), reference);
             return BookingStatus.CANCELLED;
         });

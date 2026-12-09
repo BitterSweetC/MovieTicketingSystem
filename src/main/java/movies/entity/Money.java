@@ -40,6 +40,10 @@ public final class Money implements Comparable<Money> {
     public Money times(int quantity) {
         return new Money(amount.multiply(BigDecimal.valueOf(quantity)));
     }
+    // This percent of the amount, rounded to the cent (for example 50 for half).
+    public Money percent(int percent) {
+        return new Money(amount.multiply(BigDecimal.valueOf(percent)).divide(BigDecimal.valueOf(100)));
+    }
 
     public boolean isNegative() {
         return amount.signum() < 0;

@@ -84,19 +84,20 @@ public final class FoodServiceImpl implements FoodService {
         return providers.findByTheater(connection, theaterId).stream().filter(provider -> provider.providerId().equals(providerId)).findFirst().orElseThrow(() -> new BookingException("That food provider does not serve this theater."));
     }
 
+    // Seat Delivery is a seat service, so it has the same window as the others: from the start of the show up to, not including, start + 15 minutes.
     public static boolean canDeliverToSeat(BookingExtraVO ticket, FoodProviderVO provider, LocalDateTime now) {
-        return "CONCESSION".equals(provider.fulfillmentType())
-                && "INDOOR".equals(ticket.venueType())
-                && "LUXURY".equals(ticket.seatCategory())
-                && now.isBefore(ticket.startTime().plusMinutes(15));
+        boolean indoorConcession = "INDOOR".equals(ticket.venueType()) && "CONCESSION".equals(provider.fulfillmentType());
+        boolean luxurySeat = "LUXURY".equals(ticket.seatCategory());
+        boolean showHasStarted = !now.isBefore(ticket.startTime());
+        boolean beforeDeliveryCloses = now.isBefore(ticket.startTime().plusMinutes(15));
+        return indoorConcession && luxurySeat && showHasStarted && beforeDeliveryCloses;
     }
 
     private String destination(BookingExtraVO ticket, FoodProviderVO provider, boolean seatDelivery) {
         boolean concession = "CONCESSION".equals(provider.fulfillmentType());
         if (seatDelivery) {
             if (!canDeliverToSeat(ticket, provider, members.currentTime())) {
-                throw new BookingException(
-                        "Seat delivery requires an indoor Luxury ticket and closes 15 minutes after the show starts.");
+                throw new BookingException("Seat delivery is available for indoor Luxury tickets during the first 15 minutes of the show.");
             }
             return "Delivery to " + ticket.location();
         }

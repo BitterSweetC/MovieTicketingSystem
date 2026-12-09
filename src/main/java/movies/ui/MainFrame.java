@@ -224,12 +224,15 @@ public class MainFrame extends JFrame implements Navigator {
 
     @Override
     public void showCheckout(BookingVO booking) {
-        if (seatDialog != null) {
-            seatDialog.dispose();
-            seatDialog = null;
+        JDialog selection = seatDialog;
+        CheckoutDialog checkout = new CheckoutDialog(selection == null ? this : selection, this, bookingSystem, booking);
+        checkout.setVisible(true);
+        if (selection != null) {
+            if (checkout.isPaid() && selection.isDisplayable()) {
+                selection.dispose();
+            }
             detailsPanel.refreshShowtimes();
         }
-        new CheckoutDialog(this, this, bookingSystem, booking).setVisible(true);
     }
 
     @Override

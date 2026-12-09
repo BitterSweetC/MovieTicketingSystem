@@ -262,7 +262,7 @@ public class BookingManager {
     /**
      * Cancels a booking of this customer and returns its new status.
      * On hold: cancelled at once and its places are free again (B02).
-     * Paid: only a Preferred member, before the first show starts, with a full refund.
+     * Paid: before the first show starts, with a full refund for a Preferred member and half for Basic.
      * Returns EXPIRED if the hold had already run out, and CANCELLED if it was already cancelled.
      */
     public BookingStatus cancelBooking(String customerId, String bookingId) {
@@ -286,16 +286,14 @@ public class BookingManager {
                 bookingDao.updateStatus(conn, booking);
                 return BookingStatus.CANCELLED;
             }
-            // Paid: free cancellation is a Preferred member benefit.
+            // Paid: a Preferred member gets everything back, a Basic customer half.
             if (!now.isBefore(booking.getFirstShow().getStartTime())) {
                 throw new BookingException("The show has already started, so this booking can't be cancelled.");
             }
-            if (bookingDao.findMemberLevel(conn, customer) != 1) {
-                throw new BookingException("Only Preferred members can cancel a paid booking (with a full refund). " + "Upgrade to Preferred to get free cancellation.");
-            }
+            Money amount = Booking.refundFor(booking.calculateTotal(), bookingDao.findMemberLevel(conn, customer));
             String refund;
             try {
-                refund = payments.refund(booking.getPaymentReference(), booking.calculateTotal());
+                refund = payments.refund(booking.getPaymentReference(), amount);
             } catch (PaymentException e) {
                 throw new BookingException("The refund failed: " + e.getMessage() + " Your booking was not changed.", e);
             }

@@ -1,5 +1,7 @@
 package movies.ui;
 
+import movies.entity.Money;
+import movies.entity.po.booking.Booking;
 import movies.entity.vo.FoodOrderHistoryVO;
 import movies.entity.enums.BookingStatus;
 import movies.entity.vo.BookingVO;
@@ -38,8 +40,8 @@ import java.util.function.Consumer;
 
 /**
  * My Bookings: every booking of the signed-in customer, newest first, with its status. A booking on
- * hold can be paid or cancelled here (B02); a paid one shows its e-tickets (B07), and a Preferred
- * member can cancel it with a refund before the show. TicketExtras adds the food and seat service
+ * hold can be paid or cancelled here (B02); a paid one shows its e-tickets (B07) and can be cancelled
+ * before the show, with a full refund for a Preferred member and half for Basic. TicketExtras adds the food and seat service
  * buttons with addExtraButton and follows the chosen e-ticket with onTicketChosen.
  */
 public final class MyBookingsPanel extends JPanel {
@@ -353,13 +355,31 @@ public final class MyBookingsPanel extends JPanel {
         refresh();
     }
 
-    // Cancels the chosen booking: a hold at once, a paid booking only for members (with a refund).
+    // Cancels the chosen booking: a hold at once, a paid booking with a refund (full for Preferred, half for Basic).
     private void cancelSelected() {
         BookingVO booking = bookingList.getSelectedValue();
         if (booking == null) {
             return;
         }
-        String question = booking.getStatus() == BookingStatus.CONFIRMED ? "Cancel this paid booking? Preferred members get the full " + UiSupport.money(booking.getTotalPriceText()) + " back." : "Cancel this booking? What it holds is released at once.";
+        if (booking.getStatus() != BookingStatus.CONFIRMED) {
+            confirmCancel(booking, "Cancel this booking? What it holds is released at once.", null);
+            return;
+        }
+        MovieUiWork.run(this, () -> bookingSystem.getCustomer(booking.getCustomerId()), customer -> {
+            if (customer == null) {
+                return;
+            }
+            String refund = UiSupport.money(Booking.refundFor(Money.of(booking.getTotalPriceText()), customer.level()).toString());
+            if (customer.level() == 1) {
+                confirmCancel(booking, "Do you confirm that you want to cancel this booking?", "Congratulations, you get a full refund of " + refund + ".");
+            } else {
+                confirmCancel(booking, "As a Basic customer you only get " + Booking.BASIC_REFUND_PERCENT + "% back (" + refund + ").\nIf you upgrade to Preferred, you get a full refund.\nDo you still want to cancel this paid booking?", "Booking cancelled. " + refund + " will be refunded.");
+            }
+        });
+    }
+
+    // Asks once, then cancels. paidDone is the message after a paid booking is cancelled, or null for a hold.
+    private void confirmCancel(BookingVO booking, String question, String paidDone) {
         int answer = JOptionPane.showConfirmDialog(this, question, "Cancel booking", JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
             return;
@@ -371,8 +391,8 @@ public final class MyBookingsPanel extends JPanel {
             String done = "Booking cancelled.";
             if (status == BookingStatus.EXPIRED) {
                 done = "The hold had already run out.";
-            } else if (booking.getStatus() == BookingStatus.CONFIRMED) {
-                done = "Booking cancelled. " + UiSupport.money(booking.getTotalPriceText()) + " will be refunded.";
+            } else if (paidDone != null) {
+                done = paidDone;
             }
             JOptionPane.showMessageDialog(this, done);
             refresh();
