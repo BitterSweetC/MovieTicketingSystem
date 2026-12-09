@@ -1,8 +1,3 @@
-/*
- * 16_service.sql: 6 rows for table service.
- * The extra services the cinemas offer.
- */
-
 USE movie_ticketing;
 GO
 

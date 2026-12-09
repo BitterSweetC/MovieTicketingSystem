@@ -2,6 +2,9 @@ package movies.dao.impl;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -10,6 +13,17 @@ import movies.entity.vo.BookingExtraVO;
 import movies.entity.vo.ServiceVO;
 
 public final class ServiceDaoImpl implements ServiceDao {
+    // Times are written in the program's local time, like every other time the program saves.
+    private final Clock clock;
+
+    public ServiceDaoImpl() {
+        this(Clock.systemDefaultZone());
+    }
+
+    public ServiceDaoImpl(Clock clock) {
+        this.clock = clock;
+    }
+
     @Override
     public List<BookingExtraVO> findTickets(Connection connection, String customerId, String ticketId) throws SQLException {
         String sql = """
@@ -96,12 +110,13 @@ public final class ServiceDaoImpl implements ServiceDao {
         String id = UUID.randomUUID().toString();
         try (var statement = connection.prepareStatement("""
                 INSERT INTO dbo.service_request (request_id, customer_id, service_id, ticket_id, requested_at)
-                VALUES (?, ?, ?, ?, SYSUTCDATETIME())
+                VALUES (?, ?, ?, ?, ?)
                 """)) {
             statement.setString(1, id);
             statement.setString(2, customerId);
             statement.setString(3, serviceId);
             statement.setString(4, ticketId);
+            statement.setTimestamp(5, Timestamp.valueOf(LocalDateTime.now(clock)));
             statement.executeUpdate();
         }
         return id;

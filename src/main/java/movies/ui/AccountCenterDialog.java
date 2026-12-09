@@ -55,7 +55,7 @@ final class AccountCenterDialog extends JDialog {
         joined.setForeground(Theme.ON_ACCENT);
         membership.setForeground(Theme.ON_ACCENT);
         fields.add(username);
-        fields.add(lightLabel("Joined (UTC)"));
+        fields.add(lightLabel("Joined"));
         fields.add(joined);
         fields.add(lightLabel("Membership"));
         fields.add(membership);

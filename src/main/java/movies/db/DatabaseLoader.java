@@ -22,7 +22,6 @@ public final class DatabaseLoader {
 
     public static final Path DEFAULT_DIR = Path.of("sql");
     private static final String SCHEMA_FILE = "01_schema.sql";
-    private static final List<String> STARTUP_FILES = List.of("02_repeat_showtimes.sql", "03_sample_bookings.sql", "04_account_history.sql");
     private static final String DATA_DIR = "data";
 
     private final ConnectionFactory connections;
@@ -51,8 +50,8 @@ public final class DatabaseLoader {
     }
 
     /**
-     * Creates the sample data for a missing or empty database. For an existing one it only adds
-     * showtimes and box-office bookings, never replacing customer data.
+     * Creates the sample data for a missing or empty database. An existing one is left as it is,
+     * so customer data is never replaced.
      */
     public void initializeIfEmpty() {
         try (Connection conn = connections.getServerConnection(); Statement st = conn.createStatement()) {
@@ -62,9 +61,7 @@ public final class DatabaseLoader {
                 rs.next();
                 hasTables = rs.getObject(1) != null;
             }
-            if (hasTables) {
-                runStartupScripts(st);
-            } else {
+            if (!hasTables) {
                 reload();
             }
         } catch (SQLException e) {
@@ -86,23 +83,8 @@ public final class DatabaseLoader {
                     }
                 }
             }
-            runStartupScripts(st);
         } catch (SQLException e) {
             throw new DataAccessException("Could not load the database: " + e.getMessage(), e);
-        }
-    }
-
-    // Existing bookings and show IDs remain untouched.
-    private void runStartupScripts(Statement st) {
-        for (String name : STARTUP_FILES) {
-            Path script = sqlDir.resolve(name);
-            try {
-                for (String batch : batches(read(script))) {
-                    run(st, batch);
-                }
-            } catch (SQLException e) {
-                throw new DataAccessException("Error in " + script.getFileName() + ": " + e.getMessage(), e);
-            }
         }
     }
 
