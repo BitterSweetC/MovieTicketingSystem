@@ -172,7 +172,7 @@ public final class UiSupport {
         return strip;
     }
 
-    private static void darkScrollBar(JScrollBar bar) {
+    public static void darkScrollBar(JScrollBar bar) {
         bar.setUI(new BasicScrollBarUI() {
             @Override
             protected void configureScrollBarColors() {
