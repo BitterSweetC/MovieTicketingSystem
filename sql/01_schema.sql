@@ -1,18 +1,3 @@
-/*
- * 01_schema.sql
- * Creates the movie_ticketing database and all of its tables for the Movie Ticketing System.
- * Target: Microsoft SQL Server 2022. Safe to run again: it drops and recreates every table,
- * so all data is lost. The data is in sql/data, one file per table, run in name order after
- * this file. The program runs it only for a new or empty database (DatabaseLoader).
- *
- * Naming rules: lower case with underscores, singular table names, no reserved words,
- * columns never start with their table name (except the table's own *_id key), booleans
- * start with is_. Constraints: pk_ primary key, fk_ foreign key, uq_ unique, ck_ check,
- * df_ default, idx_ nonclustered index.
- * Text and number columns default to '' and 0; NULL is used only for optional foreign keys
- * and optional date/times, so the Java code treats '' as "not set".
- */
-
 IF DB_ID(N'movie_ticketing') IS NULL
     CREATE DATABASE movie_ticketing;
 GO
