@@ -184,11 +184,15 @@ the hold ends.
 | Booking | Who can cancel | When | What happens |
 |---|---|---|---|
 | On hold (unpaid) | the customer who made it | any time before the hold ends | its places are free again at once; for a double feature, both shows are freed together |
-| Paid | the customer who made it | before the (first) show starts | refund through PaymentService (all of it for a Preferred member, half for Basic), then CANCELLED with the refund reference |
+| Paid | the customer who made it | before the (first) show starts | refund through PaymentService (all of it for a Preferred member, half for Basic), then CANCELLED with the refund reference; food ordered for the booking is refunded in full |
 
 The amount comes from `Booking.refundFor(paid, memberLevel)`, so the rule lives in one place, and the
 cancel screen tells a Basic customer how much they get back before they confirm. A cancelled booking is kept with its cancel time, so
 My Bookings still shows it.
+
+Food orders are refunded in full whatever the membership, because a booking can only be cancelled before the
+show starts, so nothing has been picked up yet. The food refunds run in the same transaction as the ticket
+refund, and each one is saved in `food_order_history.refund_reference`, so a food order is never refunded twice.
 
 ## How the objects map to the tables
 
