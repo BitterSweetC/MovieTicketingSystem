@@ -3,11 +3,11 @@ package movies.ui;
 import java.awt.BorderLayout;
 import java.awt.Frame;
 import java.awt.GridLayout;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -25,27 +25,36 @@ import movies.service.BookingSystem;
 import movies.service.impl.FoodServiceImpl;
 
 public final class FoodOrderDialog extends JDialog {
+    private static final String PICKUP = "Counter pickup";
+    private static final String SEAT_DELIVERY = "Delivery to my seat";
+    private static final String SEAT_DELIVERY_DEADLINE = "Seat delivery orders close 15 minutes after showtime.";
+
     private final BookingSystem system;
     private final String customerId;
     private final BookingExtraVO ticket;
     private final boolean preferred;
+    private final Runnable onOrderConfirmed;
     private boolean seatDeliveryRequested;
 
     private final JComboBox<FoodProviderVO> providers = new JComboBox<>();
     private final JPanel menu = new JPanel(new GridLayout(0, 2, 12, 6));
-    private final JCheckBox seatDelivery = new JCheckBox("Deliver to my Luxury seat");
+    private final JPanel fulfillmentRow = new JPanel(new BorderLayout(8, 0));
+    private final JComboBox<String> fulfillmentOptions = new JComboBox<>();
     private final JLabel fulfillment = new JLabel("Loading providers…");
     private final JLabel total = new JLabel();
     private final JButton confirm = new JButton("Confirm order");
     private final JButton close = new JButton("Close");
     private final Map<MenuItemVO, JSpinner> quantities = new LinkedHashMap<>();
 
-    public FoodOrderDialog(Frame owner, BookingSystem system, String customerId, BookingExtraVO ticket, boolean preferred, boolean seatDeliveryRequested) {
+    public FoodOrderDialog(Frame owner, BookingSystem system, String customerId,
+                           BookingExtraVO ticket, boolean preferred, boolean seatDeliveryRequested,
+                           Runnable onOrderConfirmed) {
         super(owner, "Order food", true);
         this.system = system;
         this.customerId = customerId;
         this.ticket = ticket;
         this.preferred = preferred;
+        this.onOrderConfirmed = onOrderConfirmed;
         this.seatDeliveryRequested = seatDeliveryRequested;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -54,9 +63,14 @@ public final class FoodOrderDialog extends JDialog {
         JPanel heading = new JPanel(new GridLayout(0, 1, 0, 6));
         heading.add(new JLabel(ticket.theaterName()));
         heading.add(providers);
+        JLabel fulfillmentLabel = new JLabel("Fulfillment");
+        fulfillmentLabel.setLabelFor(fulfillmentOptions);
+        fulfillmentRow.add(fulfillmentLabel, BorderLayout.WEST);
+        fulfillmentRow.add(fulfillmentOptions, BorderLayout.CENTER);
+        fulfillmentOptions.setEnabled(false);
+        fulfillmentRow.setVisible(false);
+        heading.add(fulfillmentRow);
         heading.add(fulfillment);
-        heading.add(seatDelivery);
-        seatDelivery.setVisible(false);
         page.add(heading, BorderLayout.NORTH);
         page.add(new JScrollPane(menu), BorderLayout.CENTER);
 
@@ -69,7 +83,7 @@ public final class FoodOrderDialog extends JDialog {
         setSize(560, 420);
         setLocationRelativeTo(owner);
 
-        seatDelivery.addActionListener(event -> updateFulfillment());
+        fulfillmentOptions.addActionListener(event -> updateFulfillment());
         close.addActionListener(event -> dispose());
         confirm.addActionListener(event -> order());
         confirm.setEnabled(false);
@@ -82,7 +96,8 @@ public final class FoodOrderDialog extends JDialog {
             // Install the whole model before firing a selection event.
             providers.setModel(new javax.swing.DefaultComboBoxModel<>(result.toArray(FoodProviderVO[]::new)));
             if (seatDeliveryRequested) {
-                result.stream().filter(provider -> "CONCESSION".equals(provider.fulfillmentType())).findFirst().ifPresent(providers::setSelectedItem);
+                result.stream().filter(provider -> "CONCESSION".equals(provider.fulfillmentType()))
+                        .findFirst().ifPresent(providers::setSelectedItem);
             }
             providers.addActionListener(event -> loadMenu());
             loadMenu();
@@ -94,12 +109,7 @@ public final class FoodOrderDialog extends JDialog {
         if (provider == null) {
             return;
         }
-        boolean indoorConcession = "INDOOR".equals(ticket.venueType()) && "CONCESSION".equals(provider.fulfillmentType());
-        boolean canSelectDelivery = indoorConcession && "LUXURY".equals(ticket.seatCategory());
-        seatDelivery.setSelected(seatDeliveryRequested && canSelectDelivery);
-        seatDelivery.setVisible(canSelectDelivery);
-        seatDeliveryRequested = false;
-        updateFulfillment();
+        loadFulfillmentOptions(provider);
         quantities.clear();
         menu.removeAll();
         menu.revalidate();
@@ -128,13 +138,30 @@ public final class FoodOrderDialog extends JDialog {
         });
     }
 
+    private void loadFulfillmentOptions(FoodProviderVO provider) {
+        boolean canChooseDelivery = FoodServiceImpl.canDeliverToSeat(ticket, provider, LocalDateTime.now());
+        String[] options = canChooseDelivery ? new String[]{PICKUP, SEAT_DELIVERY} : new String[]{PICKUP};
+        fulfillmentOptions.setModel(new javax.swing.DefaultComboBoxModel<>(options));
+        if (seatDeliveryRequested && canChooseDelivery) {
+            fulfillmentOptions.setSelectedItem(SEAT_DELIVERY);
+        }
+        fulfillmentRow.setVisible(canChooseDelivery);
+        seatDeliveryRequested = false;
+        fulfillmentOptions.setEnabled(options.length > 1);
+        updateFulfillment();
+    }
+
+    private boolean isSeatDeliverySelected() {
+        return SEAT_DELIVERY.equals(fulfillmentOptions.getSelectedItem());
+    }
+
     private void updateFulfillment() {
         FoodProviderVO provider = (FoodProviderVO) providers.getSelectedItem();
         if (provider == null) {
             return;
         }
-        if (seatDelivery.isSelected()) {
-            fulfillment.setText("Delivery to " + ticket.location());
+        if (isSeatDeliverySelected()) {
+            fulfillment.setText("Delivery to " + ticket.location() + " · " + SEAT_DELIVERY_DEADLINE);
         } else if ("CONCESSION".equals(provider.fulfillmentType())) {
             fulfillment.setText("Pickup at " + (provider.location().isBlank() ? provider.name() : provider.location()));
         } else if ("DRIVE_IN".equals(ticket.venueType())) {
@@ -149,7 +176,8 @@ public final class FoodOrderDialog extends JDialog {
         for (var entry : quantities.entrySet()) {
             subtotal = subtotal.plus(entry.getKey().price().times((Integer) entry.getValue().getValue()));
         }
-        total.setText("Total: $" + FoodServiceImpl.applyDiscount(subtotal, preferred) + (preferred ? " (5% member discount)" : ""));
+        total.setText("Total: $" + FoodServiceImpl.applyDiscount(subtotal, preferred)
+                + (preferred ? " (5% member discount)" : ""));
         confirm.setEnabled(quantities.values().stream().anyMatch(spinner -> (Integer) spinner.getValue() > 0));
     }
 
@@ -168,22 +196,28 @@ public final class FoodOrderDialog extends JDialog {
         if (selected.isEmpty()) {
             return;
         }
-        FoodOrderDTO request = new FoodOrderDTO(customerId, ticket.ticketId(), provider.providerId(), selected, seatDelivery.isSelected(), "CARD");
+        FoodOrderDTO request = new FoodOrderDTO(
+                customerId, ticket.ticketId(), provider.providerId(), selected, isSeatDeliverySelected(), "CARD");
         confirm.setEnabled(false);
         close.setEnabled(false);
         providers.setEnabled(false);
-        seatDelivery.setEnabled(false);
+        fulfillmentOptions.setEnabled(false);
         quantities.values().forEach(spinner -> spinner.setEnabled(false));
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         MovieUiWork.run(menu, () -> system.orderFood(request), confirmation -> {
             if (confirmation != null) {
-                JOptionPane.showOptionDialog(this, confirmation, "Order confirmation", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, new Object[]{"OK"}, "OK");
+                String message = request.seatDelivery()
+                        ? confirmation + "\n" + SEAT_DELIVERY_DEADLINE : confirmation;
+                JOptionPane.showOptionDialog(this, message, "Order confirmation",
+                        JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                        null, new Object[]{"OK"}, "OK");
                 dispose();
+                onOrderConfirmed.run();
                 return;
             }
             close.setEnabled(true);
             providers.setEnabled(true);
-            seatDelivery.setEnabled(true);
+            fulfillmentOptions.setEnabled(fulfillmentOptions.getItemCount() > 1);
             quantities.values().forEach(spinner -> spinner.setEnabled(true));
             setDefaultCloseOperation(DISPOSE_ON_CLOSE);
             updateTotal();

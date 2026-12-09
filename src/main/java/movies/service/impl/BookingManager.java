@@ -235,6 +235,7 @@ public class BookingManager {
             if (found.getStatus() == BookingStatus.EXPIRED || found.isHoldOver(now)) {
                 throw new BookingException("Your hold ran out at " + TIME.format(found.getExpiresAt()) + ", so nothing was charged. Please book again.");
             }
+            int purchaseMemberLevel = bookingDao.findMemberLevel(conn, customerId);
             String reference;
             try {
                 reference = payments.pay(found.calculateTotal(), payment.getPaymentMethod());
@@ -242,6 +243,7 @@ public class BookingManager {
                 throw new BookingException(e.getMessage() + " Nothing was charged. You can try again until " + TIME.format(found.getExpiresAt()) + ".", e);
             }
             found.confirmPayment(reference, now);
+            found.setPurchaseMemberLevel(purchaseMemberLevel);
             found.issueTickets(now);
             bookingDao.updateStatus(conn, found);
             bookingDao.insertTickets(conn, found);

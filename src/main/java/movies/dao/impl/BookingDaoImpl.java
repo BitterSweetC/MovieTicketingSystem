@@ -54,7 +54,7 @@ public class BookingDaoImpl implements BookingDao {
             + " OR (b.current_status = 'RESERVED' AND b.expires_at > ?))";
 
     private static final String COLUMNS = "b.booking_id, b.confirmation_code, b.customer_id, b.current_status,"
-            + " b.admission_count, b.total_price, b.created_at, b.expires_at, b.paid_at, b.cancelled_at,"
+            + " b.admission_count, b.total_price, b.created_at, b.expires_at, b.paid_at, b.cancelled_at, b.purchase_member_level,"
             + " b.payment_reference, b.refund_reference";
 
     private final ConnectionFactory connections;
@@ -176,9 +176,9 @@ public class BookingDaoImpl implements BookingDao {
     @Override
     public void updateStatus(Connection conn, Booking booking) {
         update(conn, "UPDATE dbo.booking SET current_status = ?, paid_at = ?, cancelled_at = ?,"
-                        + " payment_reference = ?, refund_reference = ? WHERE booking_id = ?",
+                        + " payment_reference = ?, refund_reference = ?, purchase_member_level = ? WHERE booking_id = ?",
                 booking.getStatus().name(), toTimestamp(booking.getPaidAt()), toTimestamp(booking.getCancelledAt()),
-                booking.getPaymentReference(), booking.getRefundReference(), booking.getBookingId());
+                booking.getPaymentReference(), booking.getRefundReference(), booking.getPurchaseMemberLevel(), booking.getBookingId());
     }
 
     @Override
@@ -254,6 +254,7 @@ public class BookingDaoImpl implements BookingDao {
         private LocalDateTime createdAt;
         private LocalDateTime expiresAt;
         private LocalDateTime paidAt;
+        private Integer purchaseMemberLevel;
         private LocalDateTime cancelledAt;
         private String paymentReference;
         private String refundReference;
@@ -275,6 +276,7 @@ public class BookingDaoImpl implements BookingDao {
                     row.createdAt = getDateTime(rs, "created_at");
                     row.expiresAt = getDateTime(rs, "expires_at");
                     row.paidAt = getDateTime(rs, "paid_at");
+                    row.purchaseMemberLevel = rs.getObject("purchase_member_level", Integer.class);
                     row.cancelledAt = getDateTime(rs, "cancelled_at");
                     row.paymentReference = rs.getString("payment_reference");
                     row.refundReference = rs.getString("refund_reference");
@@ -316,6 +318,7 @@ public class BookingDaoImpl implements BookingDao {
             BigDecimal perPerson = row.totalPrice.divide(BigDecimal.valueOf(row.admissionCount), 2, RoundingMode.HALF_UP);
             booking = new AdmissionBooking(row.bookingId, row.confirmationCode, row.customerId, shows, row.admissionCount, Money.of(perPerson), row.createdAt, row.expiresAt);
         }
+        booking.setPurchaseMemberLevel(row.purchaseMemberLevel);
         booking.restoreSavedState(row.status, row.paidAt, row.cancelledAt, row.paymentReference, row.refundReference, tickets(conn, row.bookingId, area));
         return booking;
     }

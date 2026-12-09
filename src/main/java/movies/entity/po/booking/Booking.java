@@ -32,6 +32,15 @@ public abstract class Booking {
     private final LocalDateTime expiresAt;
     private BookingStatus status = BookingStatus.RESERVED;
     private LocalDateTime paidAt;
+    private Integer purchaseMemberLevel;
+
+    public Integer getPurchaseMemberLevel() {
+        return purchaseMemberLevel;
+    }
+
+    public void setPurchaseMemberLevel(Integer purchaseMemberLevel) {
+        this.purchaseMemberLevel = purchaseMemberLevel;
+    }
     private LocalDateTime cancelledAt;
     private String paymentReference = "";
     private String refundReference = "";

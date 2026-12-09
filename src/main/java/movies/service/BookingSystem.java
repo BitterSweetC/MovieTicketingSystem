@@ -1,5 +1,6 @@
 package movies.service;
 
+import movies.entity.vo.FoodOrderHistoryVO;
 import movies.entity.dto.AdmissionReservationDTO;
 import movies.entity.dto.FoodOrderDTO;
 import movies.entity.dto.MovieSearchDTO;
@@ -112,4 +113,6 @@ public interface BookingSystem {
 
     // One show (or its pair) for the header of the seat, parking and admission screens.
     ShowtimeVO getShowtime(String showId);
+
+    List<FoodOrderHistoryVO> findFoodOrders(String customerId, String bookingId);
 }

@@ -1,8 +1,10 @@
 package movies.service.impl;
 
+import movies.entity.vo.FoodOrderHistoryVO;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -53,6 +55,7 @@ public final class FoodServiceImpl implements FoodService {
                 throw new BookingException("Select at least one menu item.");
             }
             Money subtotal = Money.ZERO;
+            var items = new java.util.StringJoiner("\n");
             for (var item : request.quantities().entrySet()) {
                 Money price = prices.get(item.getKey());
                 int quantity = item.getValue();
@@ -60,11 +63,15 @@ public final class FoodServiceImpl implements FoodService {
                     throw new BookingException("Invalid menu item or quantity.");
                 }
                 subtotal = subtotal.plus(price.times(quantity));
+                items.add(quantity + " x " + item.getKey());
             }
 
             boolean preferred = members.getCustomer(connection, request.customerId()).level() == 1;
             Money total = applyDiscount(subtotal, preferred);
             String reference = payments.pay(total, request.paymentMethod());
+            providers.insertOrder(connection, ticket.bookingId(),
+                    new FoodOrderHistoryVO(items.toString(), total, destination, reference,
+                            preferred ? subtotal.minus(total) : null));
             return "Order confirmed (" + reference + ")\nTotal: $" + total + "\n" + destination;
         });
     }
@@ -77,13 +84,20 @@ public final class FoodServiceImpl implements FoodService {
         return providers.findByTheater(connection, theaterId).stream().filter(provider -> provider.providerId().equals(providerId)).findFirst().orElseThrow(() -> new BookingException("That food provider does not serve this theater."));
     }
 
+    public static boolean canDeliverToSeat(BookingExtraVO ticket, FoodProviderVO provider, LocalDateTime now) {
+        return "CONCESSION".equals(provider.fulfillmentType())
+                && "INDOOR".equals(ticket.venueType())
+                && "LUXURY".equals(ticket.seatCategory())
+                && now.isBefore(ticket.startTime().plusMinutes(15));
+    }
+
     private String destination(BookingExtraVO ticket, FoodProviderVO provider, boolean seatDelivery) {
         boolean concession = "CONCESSION".equals(provider.fulfillmentType());
         if (seatDelivery) {
-            if (!concession || !"INDOOR".equals(ticket.venueType())) {
-                throw new BookingException("Seat delivery is only available from indoor concession stands.");
+            if (!canDeliverToSeat(ticket, provider, members.currentTime())) {
+                throw new BookingException(
+                        "Seat delivery requires an indoor Luxury ticket and closes 15 minutes after the show starts.");
             }
-            members.requireSeatServiceWindow(ticket);
             return "Delivery to " + ticket.location();
         }
         if (concession) {
@@ -96,5 +110,10 @@ public final class FoodServiceImpl implements FoodService {
             return "Delivery to " + ticket.pickupPoint();
         }
         throw new BookingException("This screening area has no food pickup point.");
+    }
+
+    @Override
+    public List<FoodOrderHistoryVO> findFoodOrders(String customerId, String bookingId) {
+        return members.read(connection -> providers.findOrders(connection, customerId, bookingId));
     }
 }

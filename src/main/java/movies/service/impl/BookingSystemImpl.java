@@ -1,5 +1,6 @@
 package movies.service.impl;
 
+import movies.entity.vo.FoodOrderHistoryVO;
 import movies.entity.dto.AdmissionReservationDTO;
 import movies.entity.dto.FoodOrderDTO;
 import movies.entity.dto.MovieSearchDTO;
@@ -194,5 +195,10 @@ public class BookingSystemImpl implements BookingSystem {
     @Override
     public String orderFood(FoodOrderDTO order) {
         return foodService.order(order);
+    }
+
+    @Override
+    public List<FoodOrderHistoryVO> findFoodOrders(String customerId, String bookingId) {
+        return foodService.findFoodOrders(customerId, bookingId);
     }
 }

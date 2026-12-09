@@ -26,6 +26,11 @@ import java.util.List;
 public class BookingVO {
 
     private String bookingId;
+    private Integer purchaseMemberLevel;
+
+    public Integer getPurchaseMemberLevel() {
+        return purchaseMemberLevel;
+    }
     private String confirmationCode;
     private String customerId;
     private BookingStatus status;
@@ -57,6 +62,7 @@ public class BookingVO {
         Show first = booking.getFirstShow();
         BookingVO vo = new BookingVO();
         vo.setBookingId(booking.getBookingId());
+        vo.purchaseMemberLevel = booking.getPurchaseMemberLevel();
         vo.setConfirmationCode(booking.getConfirmationCode());
         vo.setCustomerId(booking.getCustomerId());
         vo.setStatus(booking.getStatus());

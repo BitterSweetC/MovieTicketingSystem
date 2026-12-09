@@ -74,6 +74,10 @@ public final class MemberServices {
         return services.findTickets(connection, customerId, ticketId).stream().findFirst().orElseThrow(() -> new BookingException("Select a confirmed ticket from your own account."));
     }
 
+    LocalDateTime currentTime() {
+        return LocalDateTime.now(clock);
+    }
+
     void requireSeatServiceWindow(BookingExtraVO ticket) {
         LocalDateTime now = LocalDateTime.now(clock);
         if (!"LUXURY".equals(ticket.seatCategory()) || now.isBefore(ticket.startTime()) || !now.isBefore(ticket.startTime().plusMinutes(15))) {
