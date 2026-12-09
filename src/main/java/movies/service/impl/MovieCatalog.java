@@ -161,20 +161,12 @@ public class MovieCatalog {
             }
         }
         List<Movie> sorted = new ArrayList<>(found.values());
-        sorted.sort(comparator(search.getSortBy()));
+        sorted.sort(MovieSortStrategy.forSortBy(search.getSortBy()));
         List<MovieVO> result = new ArrayList<>();
         for (Movie movie : sorted) {
             result.add(MovieVO.from(movie));
         }
         return result;
-    }
-
-    static Comparator<Movie> comparator(SortBy sortBy) {
-        Comparator<Movie> byTitle = Comparator.comparing(Movie::getTitle, String.CASE_INSENSITIVE_ORDER);
-        if (sortBy == SortBy.RELEASE_DATE) {
-            return Comparator.comparing(Movie::getReleaseDate).reversed().thenComparing(byTitle);
-        }
-        return Comparator.comparingInt(Movie::getViewCount).reversed().thenComparing(byTitle);
     }
 
     // Opens the details of a movie and adds 1 to its view count.

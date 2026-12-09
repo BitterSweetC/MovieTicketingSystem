@@ -4,18 +4,14 @@ import movies.dao.TheaterDao;
 import movies.db.ConnectionFactory;
 import movies.entity.Money;
 import movies.entity.enums.AccessibilityType;
-import movies.entity.enums.ScreenFormat;
 import movies.entity.enums.SeatCategory;
 import movies.entity.enums.VenueType;
 import movies.entity.po.area.DriveInScreeningArea;
 import movies.entity.po.area.IndoorAuditorium;
-import movies.entity.po.area.OutdoorScreeningArea;
 import movies.entity.po.area.ParkingSpace;
 import movies.entity.po.area.ScreeningArea;
 import movies.entity.po.area.Seat;
-import movies.entity.po.theater.DriveInTheater;
 import movies.entity.po.theater.IndoorTheater;
-import movies.entity.po.theater.OutdoorTheater;
 import movies.entity.po.theater.Theater;
 import movies.exception.DataAccessException;
 
@@ -113,29 +109,19 @@ public class TheaterDaoImpl implements TheaterDao {
         } catch (IllegalArgumentException e) {
             throw new DataAccessException("Unknown venue_type '" + typeText + "' for theater " + id, e);
         }
-        return switch (type) {
-            case INDOOR -> new IndoorTheater(id, name, city, address);
-            case OUTDOOR -> new OutdoorTheater(id, name, city, address);
-            case DRIVE_IN -> new DriveInTheater(id, name, city, address);
-        };
+        return TheaterFamilyFactory.forType(type).createTheater(id, name, city, address);
     }
 
     private void loadAreas(Connection conn, Theater theater) throws SQLException {
         String sql = "SELECT area_id, display_name, room_format, admission_capacity, pickup_point"
                 + " FROM dbo.screening_area WHERE theater_id = ? ORDER BY display_name";
         List<ScreeningArea> areas = new ArrayList<>();
+        TheaterFamilyFactory factory = TheaterFamilyFactory.forType(theater.getVenueType());
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, theater.getTheaterId());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    String id = rs.getString("area_id");
-                    String name = rs.getString("display_name");
-                    ScreeningArea area = switch (theater.getVenueType()) {
-                        case INDOOR -> new IndoorAuditorium(id, name, ScreenFormat.fromDb(rs.getString("room_format")));
-                        case OUTDOOR -> new OutdoorScreeningArea(id, name, rs.getInt("admission_capacity"), rs.getString("pickup_point"));
-                        case DRIVE_IN -> new DriveInScreeningArea(id, name);
-                    };
-                    areas.add(area);
+                    areas.add(factory.createArea(rs));
                 }
             }
         }
