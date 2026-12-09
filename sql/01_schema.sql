@@ -227,6 +227,21 @@ CREATE TABLE dbo.account (
 GO
 
 /*
+ * Table account_history
+ * Changes a customer made to their account (name or e-mail), listed in the Account Center.
+ */
+CREATE TABLE dbo.account_history (
+    history_id         bigint        IDENTITY(1, 1) NOT NULL,
+    customer_id        nvarchar(40)  NOT NULL,
+    action_description nvarchar(100) NOT NULL,
+    changed_at         datetime2(0)  NOT NULL,
+    CONSTRAINT pk_account_history PRIMARY KEY CLUSTERED (history_id),
+    CONSTRAINT fk_account_history_customer_id FOREIGN KEY (customer_id) REFERENCES dbo.customer (customer_id)
+);
+CREATE NONCLUSTERED INDEX idx_account_history_customer_id ON dbo.account_history (customer_id);
+GO
+
+/*
  * Table booking
  * One purchase. A double feature is one booking with two shows, paid once (R05).
  */
@@ -612,6 +627,21 @@ EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'Random 16-
 EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'When the account was registered',
     @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'account',
     @level2type = N'COLUMN', @level2name = N'created_at';
+GO
+EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'Changes a customer made to their account (name or e-mail), listed in the Account Center.',
+    @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'account_history';
+EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'Primary key, numbered by the database',
+    @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'account_history',
+    @level2type = N'COLUMN', @level2name = N'history_id';
+EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'Customer whose account changed; references customer',
+    @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'account_history',
+    @level2type = N'COLUMN', @level2name = N'customer_id';
+EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'What changed, for example Name updated',
+    @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'account_history',
+    @level2type = N'COLUMN', @level2name = N'action_description';
+EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'When the change was made, in local time',
+    @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'account_history',
+    @level2type = N'COLUMN', @level2name = N'changed_at';
 GO
 EXEC sys.sp_addextendedproperty @name = N'MS_Description', @value = N'One purchase. A double feature is one booking with two shows, paid once (R05).',
     @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'booking';

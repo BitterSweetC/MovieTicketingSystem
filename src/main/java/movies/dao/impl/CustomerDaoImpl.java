@@ -4,9 +4,23 @@ import java.util.Optional;
 import movies.entity.vo.CustomerVO;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import movies.dao.CustomerDao;
 
 public class CustomerDaoImpl implements CustomerDao {
+    // Times are written in the program's local time, like every other time the program saves.
+    private final Clock clock;
+
+    public CustomerDaoImpl() {
+        this(Clock.systemDefaultZone());
+    }
+
+    public CustomerDaoImpl(Clock clock) {
+        this.clock = clock;
+    }
+
     @Override
     public void insert(Connection connection, String customerId, String name, String email) throws SQLException {
         String sql = "INSERT INTO dbo.customer (customer_id, full_name, email) VALUES (?, ?, ?)";
@@ -34,11 +48,12 @@ public class CustomerDaoImpl implements CustomerDao {
     public boolean upgradeMembership(Connection connection, String customerId, String paymentReference) throws SQLException {
         try (var statement = connection.prepareStatement("""
                 UPDATE dbo.customer
-                SET member_level = 1, upgraded_at = SYSUTCDATETIME(), upgrade_payment_reference = ?
+                SET member_level = 1, upgraded_at = ?, upgrade_payment_reference = ?
                 WHERE customer_id = ? AND member_level = 0
                 """)) {
-            statement.setString(1, paymentReference);
-            statement.setString(2, customerId);
+            statement.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now(clock)));
+            statement.setString(2, paymentReference);
+            statement.setString(3, customerId);
             return statement.executeUpdate() == 1;
         }
     }

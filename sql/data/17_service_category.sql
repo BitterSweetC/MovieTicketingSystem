@@ -1,8 +1,3 @@
-/*
- * 17_service_category.sql: 3 rows for table service_category.
- * Seat services are for LUXURY seats only.
- */
-
 USE movie_ticketing;
 GO
 

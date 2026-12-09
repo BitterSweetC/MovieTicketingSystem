@@ -67,11 +67,11 @@ public final class Main {
 
         MovieCatalog movieCatalog = new MovieCatalog(movieDao, theaterDao, showDao, bookingDao, connections, clock);
         BookingManager bookingManager = new BookingManager(showDao, theaterDao, bookingDao, transactions, payments, clock);
-        CustomerDao customerDao = new CustomerDaoImpl();
-        MemberServices members = new MemberServices(connections, payments, new ServiceDaoImpl(), customerDao, bookingDao, showDao, clock);
+        CustomerDao customerDao = new CustomerDaoImpl(clock);
+        MemberServices members = new MemberServices(connections, payments, new ServiceDaoImpl(clock), customerDao, bookingDao, showDao, clock);
         BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog, bookingManager, members, new FoodServiceImpl(new FoodProviderDaoImpl(), members, payments));
 
-        AccountService accounts = new AccountServiceImpl(connections, new AccountDaoImpl(), customerDao);
+        AccountService accounts = new AccountServiceImpl(connections, new AccountDaoImpl(clock), customerDao);
         SwingUtilities.invokeLater(() -> new MainFrame(bookingSystem, accounts).setVisible(true));
     }
 }
