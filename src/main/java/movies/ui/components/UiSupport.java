@@ -3,7 +3,6 @@ package movies.ui.components;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -20,9 +19,6 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics2D;
-import java.awt.Image;
-import java.awt.image.BufferedImage;
 import java.math.BigDecimal;
 import java.net.URL;
 import java.time.LocalDate;
@@ -211,26 +207,12 @@ public final class UiSupport {
         poster.setForeground(Theme.MUTED);
         fixSize(poster, width, height);
         poster.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // getResource only finds the file; PosterIcon reads it the first time the label is painted.
         URL url = file == null || file.isBlank() ? null : UiSupport.class.getResource("/posters/" + file);
-        Image image = url == null ? null : new ImageIcon(url).getImage();
-        if (image != null && image.getWidth(null) > 0 && image.getHeight(null) > 0) {
-            poster.setIcon(new ImageIcon(fillFrame(image, width, height)));
+        if (url != null) {
+            poster.setIcon(new PosterIcon(url, width, height));
             poster.setText("");
         }
         return poster;
-    }
-
-    // Scales the image to cover the whole frame and trims what overflows, centred.
-    private static BufferedImage fillFrame(Image image, int width, int height) {
-        double scale = Math.max((double) width / image.getWidth(null), (double) height / image.getHeight(null));
-        int drawWidth = Math.max(1, (int) Math.ceil(image.getWidth(null) * scale));
-        int drawHeight = Math.max(1, (int) Math.ceil(image.getHeight(null) * scale));
-        // ImageIcon waits until the scaled image is fully loaded, so drawImage below draws all of it.
-        Image scaled = new ImageIcon(image.getScaledInstance(drawWidth, drawHeight, Image.SCALE_SMOOTH)).getImage();
-        BufferedImage frame = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = frame.createGraphics();
-        g.drawImage(scaled, (width - drawWidth) / 2, (height - drawHeight) / 2, null);
-        g.dispose();
-        return frame;
     }
 }
