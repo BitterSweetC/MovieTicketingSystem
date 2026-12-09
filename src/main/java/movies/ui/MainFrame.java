@@ -199,29 +199,20 @@ public class MainFrame extends JFrame implements Navigator {
         Rectangle screen = getGraphicsConfiguration().getBounds();
         dialog.setSize(Math.min(1160, screen.width - 80), Math.min(820, screen.height - 100));
         dialog.setLocationRelativeTo(this);
-        selection.show(showtime, detailsPanel.currentMovie());
+        selection.show(showtime);
         dialog.setVisible(true);
         if (seatDialog == dialog) seatDialog = null;
-    }
-
-    // The poster of the movie the customer opened; for a double feature that is one of the two.
-    private String posterOf(ShowtimeVO showtime) {
-        MovieVO movie = detailsPanel.currentMovie();
-        if (movie != null && movie.getPosterFile() != null && !movie.getPosterFile().isBlank() && (movie.getPosterFile().equals(showtime.getPosterFile()) || movie.getPosterFile().equals(showtime.getSecondPosterFile()))) {
-            return movie.getPosterFile();
-        }
-        return showtime.getPosterFile();
     }
 
     @Override
     public void showSelection(ShowtimeVO showtime) {
         switch (showtime.getVenueType()) {
             case DRIVE_IN -> {
-                parkingPanel.show(showtime, posterOf(showtime));
+                parkingPanel.show(showtime);
                 cards.show(content, PARKING);
             }
             case OUTDOOR -> {
-                admissionPanel.show(showtime, posterOf(showtime));
+                admissionPanel.show(showtime);
                 cards.show(content, ADMISSION);
             }
             case INDOOR -> {
