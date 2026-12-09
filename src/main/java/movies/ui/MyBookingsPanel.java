@@ -5,6 +5,7 @@ import movies.entity.po.booking.Booking;
 import movies.entity.vo.FoodOrderHistoryVO;
 import movies.entity.enums.BookingStatus;
 import movies.entity.vo.BookingVO;
+import movies.entity.vo.CustomerVO;
 import movies.entity.vo.TicketVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
@@ -327,6 +328,9 @@ public final class MyBookingsPanel extends JPanel {
                         foodHistory.add(label("Food total  $" + order.total(), 14, WHITE, Font.BOLD));
                         foodHistory.add(label(order.fulfillment(), 14, MUTED, Font.PLAIN));
                         foodHistory.add(label("Payment reference " + order.paymentReference(), 12, MUTED, Font.PLAIN));
+                        if (order.isRefunded()) {
+                            foodHistory.add(label("Refunded in full · " + order.refundReference(), 12, GREEN, Font.PLAIN));
+                        }
                     }
                     foodHistory.revalidate();
                     foodHistory.repaint();
@@ -355,7 +359,12 @@ public final class MyBookingsPanel extends JPanel {
         refresh();
     }
 
+    // The customer and the food still to refund, read together before a paid booking is cancelled.
+    private record CancelInfo(CustomerVO customer, Money food) {
+    }
+
     // Cancels the chosen booking: a hold at once, a paid booking with a refund (full for Preferred, half for Basic).
+    // Food ordered for a paid booking is always refunded in full.
     private void cancelSelected() {
         BookingVO booking = bookingList.getSelectedValue();
         if (booking == null) {
@@ -365,17 +374,31 @@ public final class MyBookingsPanel extends JPanel {
             confirmCancel(booking, "Cancel this booking? What it holds is released at once.", null);
             return;
         }
-        MovieUiWork.run(this, () -> bookingSystem.getCustomer(booking.getCustomerId()), customer -> {
-            if (customer == null) {
+        MovieUiWork.run(this, () -> new CancelInfo(bookingSystem.getCustomer(booking.getCustomerId()),
+                foodToRefund(bookingSystem.findFoodOrders(booking.getCustomerId(), booking.getBookingId()))), info -> {
+            if (info == null || info.customer() == null) {
                 return;
             }
-            String refund = UiSupport.money(Booking.refundFor(Money.of(booking.getTotalPriceText()), customer.level()).toString());
-            if (customer.level() == 1) {
-                confirmCancel(booking, "Do you confirm that you want to cancel this booking?", "Congratulations, you get a full refund of " + refund + ".");
+            String refund = UiSupport.money(Booking.refundFor(Money.of(booking.getTotalPriceText()), info.customer().level()).toString());
+            String food = info.food().compareTo(Money.ZERO) > 0
+                    ? "\nYour food order (" + UiSupport.money(info.food().getAmount()) + ") is refunded in full." : "";
+            if (info.customer().level() == 1) {
+                confirmCancel(booking, "Do you confirm that you want to cancel this booking?" + food, "Congratulations, you get a full refund of " + refund + "." + food);
             } else {
-                confirmCancel(booking, "As a Basic customer you only get " + Booking.BASIC_REFUND_PERCENT + "% back (" + refund + ").\nIf you upgrade to Preferred, you get a full refund.\nDo you still want to cancel this paid booking?", "Booking cancelled. " + refund + " will be refunded.");
+                confirmCancel(booking, "As a Basic customer you only get " + Booking.BASIC_REFUND_PERCENT + "% back on the tickets (" + refund + ")." + food + "\nIf you upgrade to Preferred, you get a full refund.\nDo you still want to cancel this paid booking?", "Booking cancelled. " + refund + " will be refunded for the tickets." + food);
             }
         });
+    }
+
+    // The total of the food orders that are not refunded yet.
+    private static Money foodToRefund(List<FoodOrderHistoryVO> orders) {
+        Money total = Money.ZERO;
+        for (FoodOrderHistoryVO order : orders) {
+            if (!order.isRefunded()) {
+                total = total.plus(order.total());
+            }
+        }
+        return total;
     }
 
     // Asks once, then cancels. paidDone is the message after a paid booking is cancelled, or null for a hold.

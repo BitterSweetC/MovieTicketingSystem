@@ -2,6 +2,7 @@ package movies;
 
 import movies.dao.BookingDao;
 import movies.dao.CustomerDao;
+import movies.dao.FoodProviderDao;
 import movies.dao.MovieDao;
 import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
@@ -55,12 +56,13 @@ public final class Main {
         BookingDao bookingDao = new BookingDaoImpl(connections, showDao, clock);
         TransactionManager transactions = new TransactionManager(connections);
         PaymentService payments = new MockPaymentServiceImpl();
+        FoodProviderDao foodProviderDao = new FoodProviderDaoImpl();
 
         MovieCatalog movieCatalog = new MovieCatalog(movieDao, theaterDao, showDao, bookingDao, connections, clock);
-        BookingManager bookingManager = new BookingManager(showDao, theaterDao, bookingDao, transactions, payments, clock);
+        BookingManager bookingManager = new BookingManager(showDao, theaterDao, bookingDao, foodProviderDao, transactions, payments, clock);
         CustomerDao customerDao = new CustomerDaoImpl(clock);
         MemberServices members = new MemberServices(connections, payments, new ServiceDaoImpl(clock), customerDao, bookingDao, showDao, clock);
-        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog, bookingManager, members, new FoodServiceImpl(new FoodProviderDaoImpl(), members, payments));
+        BookingSystem bookingSystem = new BookingSystemImpl(movieCatalog, bookingManager, members, new FoodServiceImpl(foodProviderDao, members, payments));
 
         AccountService accounts = new AccountServiceImpl(connections, new AccountDaoImpl(clock), customerDao);
         SwingUtilities.invokeLater(() -> new MainFrame(bookingSystem, accounts).setVisible(true));

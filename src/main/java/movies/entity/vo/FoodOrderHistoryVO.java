@@ -8,14 +8,22 @@ public final class FoodOrderHistoryVO {
     private final Money preferredDiscount;
     private final String fulfillment;
     private final String paymentReference;
+    private final String refundReference;
 
     public FoodOrderHistoryVO(String items, Money total, String fulfillment, String paymentReference,
                               Money preferredDiscount) {
+        this(items, total, fulfillment, paymentReference, preferredDiscount, null);
+    }
+
+    // refundReference is null until the booking is cancelled and the food is refunded.
+    public FoodOrderHistoryVO(String items, Money total, String fulfillment, String paymentReference,
+                              Money preferredDiscount, String refundReference) {
         this.items = items;
         this.total = total;
         this.preferredDiscount = preferredDiscount;
         this.fulfillment = fulfillment;
         this.paymentReference = paymentReference;
+        this.refundReference = refundReference;
     }
 
     public String items() {
@@ -36,5 +44,13 @@ public final class FoodOrderHistoryVO {
 
     public String paymentReference() {
         return paymentReference;
+    }
+
+    public String refundReference() {
+        return refundReference;
+    }
+
+    public boolean isRefunded() {
+        return refundReference != null;
     }
 }

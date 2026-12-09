@@ -1,6 +1,7 @@
 package movies.service.impl;
 
 import movies.dao.BookingDao;
+import movies.dao.FoodProviderDao;
 import movies.dao.ShowDao;
 import movies.dao.TheaterDao;
 import movies.db.TransactionManager;
@@ -34,6 +35,7 @@ import movies.service.PaymentService;
 
 import java.security.SecureRandom;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -75,15 +77,18 @@ public class BookingManager {
     private final ShowDao showDao;
     private final TheaterDao theaterDao;
     private final BookingDao bookingDao;
+    private final FoodProviderDao foodOrders;
     private final TransactionManager transactions;
     private final PaymentService payments;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    public BookingManager(ShowDao showDao, TheaterDao theaterDao, BookingDao bookingDao, TransactionManager transactions, PaymentService payments, Clock clock) {
+    public BookingManager(ShowDao showDao, TheaterDao theaterDao, BookingDao bookingDao, FoodProviderDao foodOrders,
+                          TransactionManager transactions, PaymentService payments, Clock clock) {
         this.showDao = Objects.requireNonNull(showDao, "showDao");
         this.theaterDao = Objects.requireNonNull(theaterDao, "theaterDao");
         this.bookingDao = Objects.requireNonNull(bookingDao, "bookingDao");
+        this.foodOrders = Objects.requireNonNull(foodOrders, "foodOrders");
         this.transactions = Objects.requireNonNull(transactions, "transactions");
         this.payments = Objects.requireNonNull(payments, "payments");
         this.clock = Objects.requireNonNull(clock, "clock");
@@ -263,6 +268,7 @@ public class BookingManager {
      * Cancels a booking of this customer and returns its new status.
      * On hold: cancelled at once and its places are free again (B02).
      * Paid: before the first show starts, with a full refund for a Preferred member and half for Basic.
+     * Food ordered for the booking is refunded in full, since nothing has been picked up before the show.
      * Returns EXPIRED if the hold had already run out, and CANCELLED if it was already cancelled.
      */
     public BookingStatus cancelBooking(String customerId, String bookingId) {
@@ -286,21 +292,36 @@ public class BookingManager {
                 bookingDao.updateStatus(conn, booking);
                 return BookingStatus.CANCELLED;
             }
-            // Paid: a Preferred member gets everything back, a Basic customer half.
+            // Paid: a Preferred member gets everything back for the tickets, a Basic customer half. Food is refunded in full.
             if (!now.isBefore(booking.getFirstShow().getStartTime())) {
                 throw new BookingException("The show has already started, so this booking can't be cancelled.");
             }
             Money amount = Booking.refundFor(booking.calculateTotal(), bookingDao.findMemberLevel(conn, customer));
-            String refund;
-            try {
-                refund = payments.refund(booking.getPaymentReference(), amount);
-            } catch (PaymentException e) {
-                throw new BookingException("The refund failed: " + e.getMessage() + " Your booking was not changed.", e);
-            }
+            refundFoodOrders(conn, booking.getBookingId());
+            String refund = refund(booking.getPaymentReference(), amount);
             booking.cancelPaid(now, refund);
             bookingDao.updateStatus(conn, booking);
             return BookingStatus.CANCELLED;
         });
+    }
+
+    // Refunds every food order of the booking that is not refunded yet and records the refund reference.
+    private void refundFoodOrders(Connection conn, String bookingId) {
+        try {
+            for (FoodProviderDao.UnrefundedOrder order : foodOrders.lockUnrefundedOrders(conn, bookingId)) {
+                foodOrders.markRefunded(conn, order.foodOrderId(), refund(order.paymentReference(), order.total()));
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not refund the food orders: " + e.getMessage(), e);
+        }
+    }
+
+    private String refund(String paymentReference, Money amount) {
+        try {
+            return payments.refund(paymentReference, amount);
+        } catch (PaymentException e) {
+            throw new BookingException("The refund failed: " + e.getMessage() + " Your booking was not changed.", e);
+        }
     }
 
     // ----- My Bookings and e-tickets -----
