@@ -11,5 +11,6 @@ public interface AccountService {
 
     AccountProfile getProfile(String customerId);
     AccountProfile updateProfile(String customerId, String name, String email);
+    AccountProfile changePassword(String customerId, char[] currentPassword, char[] newPassword, char[] confirmPassword);
     AccountProfile cancelMembership(String customerId);
 }

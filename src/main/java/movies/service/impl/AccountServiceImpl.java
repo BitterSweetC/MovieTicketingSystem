@@ -1,6 +1,7 @@
 package movies.service.impl;
 
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.UUID;
 import movies.dao.AccountDao;
@@ -127,6 +128,31 @@ public class AccountServiceImpl implements AccountService {
         if (!email.matches("[^\\s@]+@[^\\s@]+")) {
             throw new IllegalArgumentException("Enter a valid email address.");
         }
+    }
+
+    @Override
+    public AccountProfile changePassword(String customerId, char[] currentPassword, char[] newPassword, char[] confirmPassword) {
+        return transactions.inTransaction(connection -> {
+            try {
+                AccountDao.Credentials account = accounts.findCredentials(connection, customerId).orElse(null);
+                if (account == null || !hasher.matches(currentPassword, account.salt(), account.hash())) {
+                    throw new IllegalArgumentException("Current password is incorrect.");
+                }
+                if (!Arrays.equals(newPassword, confirmPassword)) {
+                    throw new IllegalArgumentException("The new passwords do not match.");
+                }
+                if (newPassword.length < MIN_PASSWORD_LENGTH) {
+                    throw new IllegalArgumentException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
+                }
+                String salt = hasher.newSalt();
+                String hash = hasher.hash(newPassword, salt);
+                accounts.updatePassword(connection, customerId, hash, salt);
+                accounts.addHistory(connection, customerId, "Password changed");
+                return accounts.findProfile(connection, customerId);
+            } catch (SQLException error) {
+                throw new DataAccessException("Could not change the password.", error);
+            }
+        });
     }
 
     @Override

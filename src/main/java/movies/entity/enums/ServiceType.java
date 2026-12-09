@@ -1,5 +1,6 @@
 package movies.entity.enums;
 
 public enum ServiceType {
-    SEAT_SERVICE, MEMBERSHIP_SERVICE
+    SEAT_SERVICE,
+    MEMBERSHIP_SERVICE
 }

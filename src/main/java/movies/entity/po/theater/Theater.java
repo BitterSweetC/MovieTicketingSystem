@@ -2,16 +2,14 @@ package movies.entity.po.theater;
 
 import movies.entity.enums.VenueType;
 import movies.entity.po.area.ScreeningArea;
-import movies.service.FoodProvider;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 /**
- * A theater of one kind. It holds its screening areas and food providers; an area does
+ * A theater of one kind. It holds its screening areas; an area does
  * not point back to its theater. Each subclass says which areas it accepts and how many shows
  * one booking covers.
  */
@@ -22,7 +20,6 @@ public abstract class Theater {
     private final String city;
     private final String address;
     private final List<ScreeningArea> screeningAreas = new ArrayList<>();
-    private final List<FoodProvider> foodProviders = new ArrayList<>();
 
     protected Theater(String theaterId, String name, String city, String address) {
         this.theaterId = Objects.requireNonNull(theaterId, "theaterId");
@@ -66,19 +63,6 @@ public abstract class Theater {
 
     public List<ScreeningArea> getScreeningAreas() {
         return List.copyOf(screeningAreas);
-    }
-
-    public void addFoodProvider(FoodProvider provider) {
-        foodProviders.add(Objects.requireNonNull(provider, "provider"));
-    }
-
-    // The first provider that passes the test, for example a check on its id or its class.
-    public Optional<FoodProvider> findFoodProvider(Predicate<FoodProvider> test) {
-        return foodProviders.stream().filter(test).findFirst();
-    }
-
-    public List<FoodProvider> getFoodProviders() {
-        return List.copyOf(foodProviders);
     }
 
     public String getTheaterId() { return theaterId; }

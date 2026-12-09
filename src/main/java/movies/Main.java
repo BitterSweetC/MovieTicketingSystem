@@ -31,8 +31,6 @@ import movies.ui.MainFrame;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import javax.swing.JComponent;
-import javax.swing.UIManager;
 import java.util.Locale;
 import java.time.Clock;
 
@@ -43,30 +41,12 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+        start();
+    }
+
+    private static void start() {
         Locale.setDefault(Locale.ENGLISH);
-        JComponent.setDefaultLocale(Locale.ENGLISH);
-        UIManager.put("OptionPane.okButtonText", "OK");
-        UIManager.put("OptionPane.cancelButtonText", "Cancel");
-        UIManager.put("OptionPane.yesButtonText", "Yes");
-        UIManager.put("OptionPane.noButtonText", "No");
-        UIManager.put("OptionPane.messageDialogTitle", "Message");
-        UIManager.put("OptionPane.titleText", "Select an option");
-        ConnectionFactory connections;
-        try {
-            connections = ConnectionFactory.fromProperties();
-            new DatabaseLoader(connections, DatabaseLoader.DEFAULT_DIR).initializeIfEmpty();
-            try (java.sql.Connection ignored = connections.getConnection()) {
-                // Confirm that the application's database can be opened after first-time setup.
-            }
-        } catch (DataAccessException e) {
-            JOptionPane.showMessageDialog(null, e.getMessage(), "Database not available", JOptionPane.ERROR_MESSAGE);
-            System.exit(1);
-            return;
-        } catch (java.sql.SQLException e) {
-            JOptionPane.showMessageDialog(null, e.getMessage(), "Database not available", JOptionPane.ERROR_MESSAGE);
-            System.exit(1);
-            return;
-        }
+        ConnectionFactory connections = openDatabase();
 
         Clock clock = Clock.systemDefaultZone();
         MovieDao movieDao = new MovieDaoImpl(connections);
@@ -84,5 +64,20 @@ public final class Main {
 
         AccountService accounts = new AccountServiceImpl(connections, new AccountDaoImpl(clock), customerDao);
         SwingUtilities.invokeLater(() -> new MainFrame(bookingSystem, accounts).setVisible(true));
+    }
+
+    private static ConnectionFactory openDatabase() {
+        try {
+            ConnectionFactory connections = ConnectionFactory.fromProperties();
+            new DatabaseLoader(connections, DatabaseLoader.DEFAULT_DIR).initializeIfEmpty();
+            try (java.sql.Connection ignored = connections.getConnection()) {
+                // Confirm that the application's database can be opened after first-time setup.
+            }
+            return connections;
+        } catch (DataAccessException | java.sql.SQLException e) {
+            JOptionPane.showMessageDialog(null, e.getMessage(), "Database not available", JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
+            return null;
+        }
     }
 }

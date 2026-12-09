@@ -27,7 +27,7 @@ import static movies.dao.impl.JdbcSupport.isBlank;
 
 /**
  * Builds the Java theater subclass from theater.venue_type, and each area's subclass from its
- * theater Food providers are added by FoodProviderDao.
+ * theater's type.
  */
 public class TheaterDaoImpl implements TheaterDao {
 

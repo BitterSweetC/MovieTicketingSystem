@@ -73,6 +73,8 @@ final class AccountCenterDialog extends JDialog {
 
         JButton save = new JButton("Save changes");
         save.addActionListener(event -> saveProfile());
+        JButton changePassword = new JButton("Change password");
+        changePassword.addActionListener(event -> new ChangePasswordDialog(this, accounts, customerId, this::showProfile).setVisible(true));
         JButton bookings = new JButton("Booking history");
         bookings.addActionListener(event -> {
             dispose();
@@ -82,12 +84,14 @@ final class AccountCenterDialog extends JDialog {
         JPanel actions = new JPanel();
         actions.setOpaque(false);
         AccountStyle.styleButton(save, Theme.ACCENT);
+        AccountStyle.styleButton(changePassword, Theme.TOOLBAR);
         AccountStyle.styleButton(bookings, Theme.TOOLBAR);
         AccountStyle.styleButton(cancel, Theme.TOOLBAR);
-        for (JButton button : new JButton[]{save, bookings, cancel}) {
+        for (JButton button : new JButton[]{save, changePassword, bookings, cancel}) {
             button.setPreferredSize(null);
         }
         actions.add(save);
+        actions.add(changePassword);
         actions.add(bookings);
         actions.add(cancel);
         page.add(actions, BorderLayout.SOUTH);

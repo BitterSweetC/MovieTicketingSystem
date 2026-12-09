@@ -1,5 +1,8 @@
 package movies.entity.enums;
 
 public enum BookingStatus {
-    RESERVED, CONFIRMED, EXPIRED, CANCELLED
+    RESERVED,
+    CONFIRMED,
+    EXPIRED,
+    CANCELLED
 }

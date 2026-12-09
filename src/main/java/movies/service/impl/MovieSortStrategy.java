@@ -12,23 +12,3 @@ interface MovieSortStrategy extends Comparator<Movie> {
         return sortBy == SortBy.RELEASE_DATE ? new ReleaseDateSort() : new PopularitySort();
     }
 }
-
-final class PopularitySort implements MovieSortStrategy {
-    private static final Comparator<Movie> ORDER = Comparator.comparingInt(Movie::getViewCount)
-            .reversed().thenComparing(BY_TITLE);
-
-    @Override
-    public int compare(Movie first, Movie second) {
-        return ORDER.compare(first, second);
-    }
-}
-
-final class ReleaseDateSort implements MovieSortStrategy {
-    private static final Comparator<Movie> ORDER = Comparator.comparing(Movie::getReleaseDate)
-            .reversed().thenComparing(BY_TITLE);
-
-    @Override
-    public int compare(Movie first, Movie second) {
-        return ORDER.compare(first, second);
-    }
-}

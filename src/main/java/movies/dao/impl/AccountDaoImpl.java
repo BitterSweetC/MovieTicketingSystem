@@ -48,6 +48,24 @@ public class AccountDaoImpl implements AccountDao {
     }
 
     @Override
+    public Optional<Credentials> findCredentials(Connection connection, String customerId) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT c.customer_id, c.full_name, c.member_level, a.password_hash, a.password_salt
+                FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id
+                WHERE c.customer_id = ?
+                """)) {
+            statement.setString(1, customerId);
+            try (var rows = statement.executeQuery()) {
+                if (!rows.next()) {
+                    return Optional.empty();
+                }
+                CustomerVO customer = new CustomerVO(rows.getString(1), rows.getString(2), rows.getInt(3));
+                return Optional.of(new Credentials(customer, rows.getString(4), rows.getString(5)));
+            }
+        }
+    }
+
+    @Override
     public void insert(Connection connection, String accountId, String customerId, String username, String hash, String salt) throws SQLException {
         String sql = """
                 INSERT INTO dbo.account
@@ -61,6 +79,19 @@ public class AccountDaoImpl implements AccountDao {
             statement.setString(4, hash);
             statement.setString(5, salt);
             statement.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now(clock)));
+            statement.executeUpdate();
+        }
+    }
+
+    @Override
+    public void updatePassword(Connection connection, String customerId, String hash, String salt) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                UPDATE dbo.account SET password_hash = ?, password_salt = ?
+                WHERE customer_id = ?
+                """)) {
+            statement.setString(1, hash);
+            statement.setString(2, salt);
+            statement.setString(3, customerId);
             statement.executeUpdate();
         }
     }
