@@ -2,6 +2,10 @@ package movies.dao.impl;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +14,19 @@ import movies.dao.AccountDao;
 import movies.entity.vo.CustomerVO;
 
 public class AccountDaoImpl implements AccountDao {
+    private static final DateTimeFormatter HISTORY_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    // Times are written in the program's local time, like every other time the program saves.
+    private final Clock clock;
+
+    public AccountDaoImpl() {
+        this(Clock.systemDefaultZone());
+    }
+
+    public AccountDaoImpl(Clock clock) {
+        this.clock = clock;
+    }
+
     @Override
     public Optional<Credentials> findByLogin(Connection connection, String login) throws SQLException {
         String column = login.contains("@") ? "c.email" : "a.user_name";
@@ -35,7 +52,7 @@ public class AccountDaoImpl implements AccountDao {
         String sql = """
                 INSERT INTO dbo.account
                     (account_id, customer_id, user_name, password_hash, password_salt, created_at)
-                VALUES (?, ?, ?, ?, ?, SYSUTCDATETIME())
+                VALUES (?, ?, ?, ?, ?, ?)
                 """;
         try (var statement = connection.prepareStatement(sql)) {
             statement.setString(1, accountId);
@@ -43,6 +60,7 @@ public class AccountDaoImpl implements AccountDao {
             statement.setString(3, username);
             statement.setString(4, hash);
             statement.setString(5, salt);
+            statement.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now(clock)));
             statement.executeUpdate();
         }
     }
@@ -81,7 +99,7 @@ public class AccountDaoImpl implements AccountDao {
             statement.setString(1, customerId);
             try (var rows = statement.executeQuery()) {
                 while (rows.next()) {
-                    history.add(rows.getTimestamp(1).toLocalDateTime() + " UTC  |  " + rows.getString(2));
+                    history.add(rows.getTimestamp(1).toLocalDateTime().format(HISTORY_TIME) + "  |  " + rows.getString(2));
                 }
             }
         }
@@ -132,10 +150,11 @@ public class AccountDaoImpl implements AccountDao {
     @Override
     public void addHistory(Connection connection, String customerId, String description) throws SQLException {
         try (var statement = connection.prepareStatement("""
-                INSERT INTO dbo.account_history (customer_id, action_description) VALUES (?, ?)
+                INSERT INTO dbo.account_history (customer_id, action_description, changed_at) VALUES (?, ?, ?)
                 """)) {
             statement.setString(1, customerId);
             statement.setString(2, description);
+            statement.setTimestamp(3, Timestamp.valueOf(LocalDateTime.now(clock)));
             statement.executeUpdate();
         }
     }
