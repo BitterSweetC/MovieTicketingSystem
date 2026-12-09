@@ -84,7 +84,7 @@ final class TicketExtras {
     }
 
     private void openFood(BookingExtraVO ticket, boolean toSeat) {
-        new FoodOrderDialog(owner, system, panel.getSelectedBooking().getCustomerId(), ticket, preferred.getAsBoolean(), toSeat).setVisible(true);
+        new FoodOrderDialog(owner, system, panel.getSelectedBooking().getCustomerId(), ticket, preferred.getAsBoolean(), toSeat, panel::refreshFoodHistory).setVisible(true);
     }
 
     // Lets the customer pick one of the services this ticket can still use now.

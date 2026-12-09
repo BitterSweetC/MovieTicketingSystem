@@ -17,7 +17,9 @@ import movies.service.AccountService;
 public class AccountServiceImpl implements AccountService {
     private static final int MAX_NAME_LENGTH = 50;
     private static final int MAX_EMAIL_LENGTH = 50;
+    private static final int MIN_USERNAME_LENGTH = 3;
     private static final int MAX_USERNAME_LENGTH = 20;
+    private static final int MIN_PASSWORD_LENGTH = 8;
 
     private final ConnectionFactory connections;
     private final AccountDao accounts;
@@ -50,14 +52,17 @@ public class AccountServiceImpl implements AccountService {
     public CustomerVO register(CustomerRegistrationDTO request) {
         String name = request.name().strip();
         String email = request.email().strip().toLowerCase(Locale.ENGLISH);
-        String username = request.username().strip().toLowerCase(Locale.ENGLISH);
+        String username = request.username().strip();
         validateNameAndEmail(name, email);
-        if (username.isEmpty() || username.length() > MAX_USERNAME_LENGTH || username.contains("@")) {
-            throw new IllegalArgumentException("Enter a username with 1 to " + MAX_USERNAME_LENGTH + " characters and no @.");
+        if (username.length() < MIN_USERNAME_LENGTH || username.length() > MAX_USERNAME_LENGTH
+                || !username.matches("[A-Za-z0-9_]+")) {
+            throw new IllegalArgumentException("Username must be " + MIN_USERNAME_LENGTH + " to "
+                    + MAX_USERNAME_LENGTH + " characters. Use only letters, numbers, and underscores.");
         }
-        if (request.password().length == 0) {
-            throw new IllegalArgumentException("Enter a password.");
+        if (request.password().length < MIN_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
         }
+        username = username.toLowerCase(Locale.ENGLISH);
 
         String customerId = UUID.randomUUID().toString();
         String salt = hasher.newSalt();

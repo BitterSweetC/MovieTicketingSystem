@@ -31,6 +31,9 @@ import movies.ui.MainFrame;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.JComponent;
+import javax.swing.UIManager;
+import java.util.Locale;
 import java.time.Clock;
 
 // Wires the Impl classes together and starts Swing on the EDT.
@@ -40,6 +43,14 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+        Locale.setDefault(Locale.ENGLISH);
+        JComponent.setDefaultLocale(Locale.ENGLISH);
+        UIManager.put("OptionPane.okButtonText", "OK");
+        UIManager.put("OptionPane.cancelButtonText", "Cancel");
+        UIManager.put("OptionPane.yesButtonText", "Yes");
+        UIManager.put("OptionPane.noButtonText", "No");
+        UIManager.put("OptionPane.messageDialogTitle", "Message");
+        UIManager.put("OptionPane.titleText", "Select an option");
         ConnectionFactory connections;
         try {
             connections = ConnectionFactory.fromProperties();

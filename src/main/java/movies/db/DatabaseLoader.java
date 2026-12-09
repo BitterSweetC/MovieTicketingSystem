@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 public final class DatabaseLoader {
 
     public static final Path DEFAULT_DIR = Path.of("sql");
+    private static final String FOOD_HISTORY_FILE = "02_food_order_history.sql";
     private static final String SCHEMA_FILE = "01_schema.sql";
     private static final String DATA_DIR = "data";
 
@@ -63,6 +64,8 @@ public final class DatabaseLoader {
             }
             if (!hasTables) {
                 reload();
+            } else {
+                runFoodHistoryMigration(st);
             }
         } catch (SQLException e) {
             throw new DataAccessException("Could not check the database: " + e.getMessage(), e);
@@ -83,8 +86,15 @@ public final class DatabaseLoader {
                     }
                 }
             }
+            runFoodHistoryMigration(st);
         } catch (SQLException e) {
             throw new DataAccessException("Could not load the database: " + e.getMessage(), e);
+        }
+    }
+
+    private void runFoodHistoryMigration(Statement statement) throws SQLException {
+        for (String batch : batches(read(sqlDir.resolve(FOOD_HISTORY_FILE)))) {
+            run(statement, batch);
         }
     }
 

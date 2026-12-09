@@ -1,5 +1,6 @@
 package movies.ui;
 
+import movies.entity.vo.FoodOrderHistoryVO;
 import movies.entity.enums.BookingStatus;
 import movies.entity.vo.BookingVO;
 import movies.entity.vo.TicketVO;
@@ -62,6 +63,8 @@ public final class MyBookingsPanel extends JPanel {
     private final DefaultListModel<TicketVO> tickets = new DefaultListModel<>();
     private final JList<TicketVO> ticketList = new JList<>(tickets);
     private final JLabel message = label(" ", 14, MUTED, Font.PLAIN);
+    private final JPanel foodHistory = new JPanel();
+    private int foodHistoryRequest;
     private final JPanel details = new JPanel();
     private final JButton payNow = new JButton("Pay now");
     private final JButton cancel = new JButton("Cancel booking");
@@ -214,6 +217,7 @@ public final class MyBookingsPanel extends JPanel {
     // Fills the right side with the chosen booking: what, when, status, prices, actions and tickets.
     private void showDetails(BookingVO booking) {
         details.removeAll();
+        foodHistoryRequest++;
         tickets.clear();
         if (booking == null) {
             details.add(label("Choose a booking on the left.", 15, MUTED, Font.PLAIN));
@@ -235,6 +239,11 @@ public final class MyBookingsPanel extends JPanel {
         JLabel status = label(statusText(booking), 15, statusColor(booking), Font.BOLD);
         details.add(status);
         details.add(label("Confirmation code " + booking.getConfirmationCode(), 13, MUTED, Font.PLAIN));
+        Integer purchaseMemberLevel = booking.getPurchaseMemberLevel();
+        if (purchaseMemberLevel != null) {
+            String membership = purchaseMemberLevel == 1 ? "Preferred" : "Basic";
+            details.add(label("Membership at purchase: " + membership, 13, MUTED, Font.PLAIN));
+        }
         details.add(Box.createVerticalStrut(14));
 
         JPanel lines = new JPanel();
@@ -276,10 +285,50 @@ public final class MyBookingsPanel extends JPanel {
             ticketList.setSelectedIndex(0);
             details.add(ticketList);
         }
+        foodHistory.setLayout(new BoxLayout(foodHistory, BoxLayout.Y_AXIS));
+        foodHistory.setOpaque(false);
+        foodHistory.setAlignmentX(Component.LEFT_ALIGNMENT);
+        details.add(foodHistory);
+        refreshFoodHistory();
         details.add(Box.createVerticalGlue());
         updateButtons();
         details.revalidate();
         details.repaint();
+    }
+
+    void refreshFoodHistory() {
+        BookingVO booking = bookingList.getSelectedValue();
+        String customerId = navigator.getCurrentCustomerId();
+        int request = ++foodHistoryRequest;
+        foodHistory.removeAll();
+        foodHistory.revalidate();
+        foodHistory.repaint();
+        if (booking == null || customerId == null) {
+            return;
+        }
+        MovieUiWork.run(foodHistory,
+                () -> bookingSystem.findFoodOrders(customerId, booking.getBookingId()), orders -> {
+                    if (request != foodHistoryRequest || orders == null || orders.isEmpty()) {
+                        return;
+                    }
+                    foodHistory.add(Box.createVerticalStrut(18));
+                    foodHistory.add(label("Food orders", 17, WHITE, Font.BOLD));
+                    for (FoodOrderHistoryVO order : orders) {
+                        foodHistory.add(Box.createVerticalStrut(8));
+                        for (String item : order.items().split("\n")) {
+                            foodHistory.add(label(item, 14, WHITE, Font.PLAIN));
+                        }
+                        if (order.preferredDiscount() != null) {
+                            foodHistory.add(label("Preferred member discount (5%): −$" + order.preferredDiscount(),
+                                    14, MUTED, Font.PLAIN));
+                        }
+                        foodHistory.add(label("Food total  $" + order.total(), 14, WHITE, Font.BOLD));
+                        foodHistory.add(label(order.fulfillment(), 14, MUTED, Font.PLAIN));
+                        foodHistory.add(label("Payment reference " + order.paymentReference(), 12, MUTED, Font.PLAIN));
+                    }
+                    foodHistory.revalidate();
+                    foodHistory.repaint();
+                });
     }
 
     private void updateButtons() {

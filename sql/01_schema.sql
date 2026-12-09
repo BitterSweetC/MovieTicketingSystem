@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS dbo.ticket;
 DROP TABLE IF EXISTS dbo.booking_parking;
 DROP TABLE IF EXISTS dbo.booking_seat;
 DROP TABLE IF EXISTS dbo.booking_show;
+DROP TABLE IF EXISTS dbo.food_order_history;
 DROP TABLE IF EXISTS dbo.booking;
 DROP TABLE IF EXISTS dbo.account_history;
 DROP TABLE IF EXISTS dbo.account;
