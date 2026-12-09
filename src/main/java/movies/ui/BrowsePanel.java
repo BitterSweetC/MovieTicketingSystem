@@ -105,11 +105,13 @@ public class BrowsePanel extends JPanel {
         query.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(56, 59, 66)), new EmptyBorder(0, 12, 0, 12)));
         query.getAccessibleContext().setAccessibleName("Movie title");
         JButton search = UiSupport.button("Search", Theme.ACCENT);
+        JButton clear = UiSupport.button("Clear", Theme.SURFACE);
+        clear.setToolTipText("Clear the movie title search");
         JPanel searchRow = new JPanel(new BorderLayout(18, 0));
         searchRow.setOpaque(false);
         searchRow.add(UiSupport.row(0, UiSupport.label("MOVIE", 22, Theme.ACCENT, Font.BOLD), UiSupport.label(" TICKETING", 22, Theme.TEXT, Font.BOLD)), BorderLayout.WEST);
         searchRow.add(query, BorderLayout.CENTER);
-        searchRow.add(search, BorderLayout.EAST);
+        searchRow.add(UiSupport.row(8, search, clear), BorderLayout.EAST);
 
         JButton reset = flatButton("Reset", "Reset filters");
         reset.setToolTipText("Show every city, any night, all genres and any release date again");
@@ -171,6 +173,11 @@ public class BrowsePanel extends JPanel {
         }));
         query.addActionListener(e -> search());
         search.addActionListener(e -> search());
+        clear.addActionListener(e -> {
+            query.setText("");
+            search();
+            query.requestFocusInWindow();
+        });
         reset.addActionListener(e -> resetFilters());
     }
 
