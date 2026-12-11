@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="Database support" id="detail-pkg_db">
+    <mxGraphModel dx="1200" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;05 · Database support · UML&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontSize=24;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="20" width="1100" height="45" />
+        </mxCell>
+        <mxCell id="pkg_db" parent="1" style="shape=folder;tabWidth=99;tabHeight=26;tabPosition=left;html=1;whiteSpace=wrap;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=3;fontStyle=1;fontSize=14;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;" value="movies.db" vertex="1">
+          <mxGeometry height="469" width="510" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ConnectionFactory" parent="pkg_db" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="ConnectionFactory" vertex="1">
+          <mxGeometry height="160" width="220" x="145" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ConnectionFactory_f" parent="ConnectionFactory" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ RESOURCE: String = &quot;db.properties&quot;&lt;br&gt;- url: String&lt;br&gt;- user: String&lt;br&gt;- password: String" vertex="1">
+          <mxGeometry height="63" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ConnectionFactory_s" parent="ConnectionFactory" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="220" y="89" as="geometry" />
+        </mxCell>
+        <mxCell id="ConnectionFactory_m" parent="ConnectionFactory" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ fromProperties(): ConnectionFactory&lt;br&gt;+ isConfigured(): boolean&lt;br&gt;+ getConnection(): Connection&lt;br&gt;+ getServerConnection(): Connection" vertex="1">
+          <mxGeometry height="63" width="220" y="97" as="geometry" />
+        </mxCell>
+        <mxCell id="TransactionManager" parent="pkg_db" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="TransactionManager" vertex="1">
+          <mxGeometry height="95" width="200" x="30" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="TransactionManager_f" parent="TransactionManager" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- connections: ConnectionFactory" vertex="1">
+          <mxGeometry height="24" width="200" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="TransactionManager_s" parent="TransactionManager" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="200" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="TransactionManager_m" parent="TransactionManager" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ inTransaction(work: Work&amp;lt;T&amp;gt;): T&lt;br&gt;- rollback(conn, cause): void" vertex="1">
+          <mxGeometry height="37" width="200" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="DatabaseLoader" parent="pkg_db" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;DatabaseLoader" vertex="1">
+          <mxGeometry height="159" width="210" x="270" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="DatabaseLoader_f" parent="DatabaseLoader" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ DEFAULT_DIR: Path&lt;br&gt;- connections: ConnectionFactory&lt;br&gt;- sqlDir: Path" vertex="1">
+          <mxGeometry height="50" width="210" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="DatabaseLoader_s" parent="DatabaseLoader" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="210" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="DatabaseLoader_m" parent="DatabaseLoader" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ scripts(): List&amp;lt;Path&amp;gt;&lt;br&gt;+ initializeIfEmpty(): void&lt;br&gt;+ reload(): void&lt;br&gt;~ batches(script: String): List&amp;lt;String&amp;gt;" vertex="1">
+          <mxGeometry height="63" width="210" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="e63" edge="1" parent="1" source="TransactionManager" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.3;entryY=1;entryDx=0;entryDy=0;" target="ConnectionFactory" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e64" edge="1" parent="1" source="DatabaseLoader" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.7;entryY=1;entryDx=0;entryDy=0;" target="ConnectionFactory" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

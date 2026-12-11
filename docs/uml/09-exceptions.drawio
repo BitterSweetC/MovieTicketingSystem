@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="Exceptions" id="detail-pkg_exc">
+    <mxGraphModel dx="1200" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;09 · Exceptions · UML&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontSize=24;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="20" width="1100" height="45" />
+        </mxCell>
+        <mxCell id="pkg_exc" parent="1" style="shape=folder;tabWidth=147;tabHeight=26;tabPosition=left;html=1;whiteSpace=wrap;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=3;fontStyle=1;fontSize=14;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;" value="movies.exception" vertex="1">
+          <mxGeometry height="317" width="590" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingException" parent="pkg_exc" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="BookingException" vertex="1">
+          <mxGeometry height="63" width="290" x="30" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingException_m" parent="BookingException" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ BookingException(message: String)&lt;br&gt;+ BookingException(message, cause: Throwable)" vertex="1">
+          <mxGeometry height="37" width="290" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PaymentException" parent="pkg_exc" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="PaymentException" vertex="1">
+          <mxGeometry height="63" width="290" x="30" y="137" as="geometry" />
+        </mxCell>
+        <mxCell id="PaymentException_m" parent="PaymentException" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ PaymentException(message: String)&lt;br&gt;+ PaymentException(message, cause: Throwable)" vertex="1">
+          <mxGeometry height="37" width="290" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="DataAccessException" parent="pkg_exc" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="DataAccessException" vertex="1">
+          <mxGeometry height="63" width="290" x="30" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="DataAccessException_m" parent="DataAccessException" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ DataAccessException(message: String)&lt;br&gt;+ DataAccessException(message, cause: Throwable)" vertex="1">
+          <mxGeometry height="37" width="290" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="RuntimeException" parent="pkg_exc" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;dashed=1;fontColor=#000000;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«java.lang»&lt;/span&gt;&lt;br&gt;RuntimeException" vertex="1">
+          <mxGeometry height="50" width="150" x="410" y="143.5" as="geometry" />
+        </mxCell>
+        <mxCell id="RuntimeException_m" parent="RuntimeException" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="12" width="150" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="e65" edge="1" parent="1" source="BookingException" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;elbow=horizontal;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="RuntimeException" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e66" edge="1" parent="1" source="PaymentException" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;elbow=horizontal;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="RuntimeException" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e67" edge="1" parent="1" source="DataAccessException" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;elbow=horizontal;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="RuntimeException" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

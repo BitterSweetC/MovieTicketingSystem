@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="Request data / DTO" id="detail-pkg_dto">
+    <mxGraphModel dx="1200" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;07 · Request data / DTO · UML&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontSize=24;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="20" width="1100" height="45" />
+        </mxCell>
+        <mxCell id="pkg_dto" parent="1" style="shape=folder;tabWidth=144;tabHeight=26;tabPosition=left;html=1;whiteSpace=wrap;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=3;fontStyle=1;fontSize=14;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;" value="movies.entity.dto" vertex="1">
+          <mxGeometry height="413" width="1200" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatReservationDTO" parent="pkg_dto" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="SeatReservationDTO" vertex="1">
+          <mxGeometry height="108" width="150" x="30" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatReservationDTO_f" parent="SeatReservationDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- customerId: String&lt;br&gt;- showId: String&lt;br&gt;- seatIds: List&amp;lt;String&amp;gt;" vertex="1">
+          <mxGeometry height="50" width="150" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatReservationDTO_s" parent="SeatReservationDTO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatReservationDTO_m" parent="SeatReservationDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingReservationDTO" parent="pkg_dto" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="ParkingReservationDTO" vertex="1">
+          <mxGeometry height="108" width="170" x="210" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingReservationDTO_f" parent="ParkingReservationDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- customerId: String&lt;br&gt;- showId: String&lt;br&gt;- spaceIds: List&amp;lt;String&amp;gt;" vertex="1">
+          <mxGeometry height="50" width="170" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingReservationDTO_s" parent="ParkingReservationDTO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="170" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingReservationDTO_m" parent="ParkingReservationDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="170" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="AdmissionReservationDTO" parent="pkg_dto" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="AdmissionReservationDTO" vertex="1">
+          <mxGeometry height="108" width="180" x="410" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="AdmissionReservationDTO_f" parent="AdmissionReservationDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- customerId: String&lt;br&gt;- showId: String&lt;br&gt;- admissionCount: int" vertex="1">
+          <mxGeometry height="50" width="180" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="AdmissionReservationDTO_s" parent="AdmissionReservationDTO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="180" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="AdmissionReservationDTO_m" parent="AdmissionReservationDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="180" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="PaymentDTO" parent="pkg_dto" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="PaymentDTO" vertex="1">
+          <mxGeometry height="108" width="150" x="620" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PaymentDTO_f" parent="PaymentDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- customerId: String&lt;br&gt;- bookingId: String&lt;br&gt;- paymentMethod: String" vertex="1">
+          <mxGeometry height="50" width="150" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PaymentDTO_s" parent="PaymentDTO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="PaymentDTO_m" parent="PaymentDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="MovieSearchDTO" parent="pkg_dto" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="MovieSearchDTO" vertex="1">
+          <mxGeometry height="148" width="150" x="800" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="MovieSearchDTO_f" parent="MovieSearchDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- city: String&lt;br&gt;- viewingDate: LocalDate&lt;br&gt;- title: String&lt;br&gt;- genre: String&lt;br&gt;- releaseDate: LocalDate&lt;br&gt;- sortBy: SortBy" vertex="1">
+          <mxGeometry height="90" width="150" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="MovieSearchDTO_s" parent="MovieSearchDTO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="MovieSearchDTO_m" parent="MovieSearchDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="124" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodOrderDTO" parent="pkg_dto" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;FoodOrderDTO" vertex="1">
+          <mxGeometry height="160" width="190" x="980" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodOrderDTO_f" parent="FoodOrderDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- customerId: String&lt;br&gt;- ticketId: String&lt;br&gt;- providerId: String&lt;br&gt;- quantities: Map&amp;lt;String, Integer&amp;gt;&lt;br&gt;- seatDelivery: boolean&lt;br&gt;- paymentMethod: String" vertex="1">
+          <mxGeometry height="90" width="190" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodOrderDTO_s" parent="FoodOrderDTO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="190" y="128" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodOrderDTO_m" parent="FoodOrderDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="190" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="LoginDTO" parent="pkg_dto" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;LoginDTO" vertex="1">
+          <mxGeometry height="107" width="160" x="30" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="LoginDTO_f" parent="LoginDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- usernameOrEmail: String&lt;br&gt;- password: char[]" vertex="1">
+          <mxGeometry height="37" width="160" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="LoginDTO_s" parent="LoginDTO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="160" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="LoginDTO_m" parent="LoginDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="160" y="83" as="geometry" />
+        </mxCell>
+        <mxCell id="CustomerRegistrationDTO" parent="pkg_dto" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;CustomerRegistrationDTO" vertex="1">
+          <mxGeometry height="133" width="180" x="220" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="CustomerRegistrationDTO_f" parent="CustomerRegistrationDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- name: String&lt;br&gt;- email: String&lt;br&gt;- username: String&lt;br&gt;- password: char[]" vertex="1">
+          <mxGeometry height="63" width="180" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="CustomerRegistrationDTO_s" parent="CustomerRegistrationDTO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="180" y="101" as="geometry" />
+        </mxCell>
+        <mxCell id="CustomerRegistrationDTO_m" parent="CustomerRegistrationDTO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="180" y="109" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

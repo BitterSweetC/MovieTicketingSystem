@@ -1,0 +1,444 @@
+<mxfile host="Electron">
+  <diagram name="Domain model" id="detail-pkg_po">
+    <mxGraphModel dx="3621" dy="2421" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontSize=24;" value="&lt;b&gt;06 · Domain model · UML&lt;/b&gt;" vertex="1">
+          <mxGeometry height="45" width="1100" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_po" parent="1" style="shape=folder;tabWidth=252;tabHeight=26;tabPosition=left;html=1;whiteSpace=wrap;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=3;fontStyle=1;fontSize=14;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;sketch=0;" value="movies.entity  +  movies.entity.po" vertex="1">
+          <mxGeometry height="1377" width="2605" x="-10" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="IndoorTheater" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="IndoorTheater" vertex="1">
+          <mxGeometry height="161" width="365" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="IndoorTheater_f" parent="IndoorTheater" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- seatSurcharges: Map&amp;lt;SeatCategory, Money&amp;gt;" vertex="1">
+          <mxGeometry height="24" width="365" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IndoorTheater_s" parent="IndoorTheater" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="365" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="IndoorTheater_m" parent="IndoorTheater" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ supportsArea(area: ScreeningArea): boolean&lt;br&gt;+ getShowsPerBooking(): int&lt;br&gt;+ getVenueType(): VenueType&lt;br&gt;+ setSeatSurcharge(category: SeatCategory, surcharge: Money): void&lt;br&gt;+ getSeatSurcharge(category: SeatCategory): Money&lt;br&gt;+ getSeatPrice(show: Show, seat: Seat): Money&lt;br&gt;..." vertex="1">
+          <mxGeometry height="103" width="365" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="OutdoorTheater" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="OutdoorTheater" vertex="1">
+          <mxGeometry height="96" width="260" x="375" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="OutdoorTheater_f" parent="OutdoorTheater" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="12" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="OutdoorTheater_s" parent="OutdoorTheater" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="260" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="OutdoorTheater_m" parent="OutdoorTheater" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ supportsArea(area: ScreeningArea): boolean&lt;br&gt;+ getShowsPerBooking(): int&lt;br&gt;+ getVenueType(): VenueType" vertex="1">
+          <mxGeometry height="50" width="260" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="DriveInTheater" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="DriveInTheater" vertex="1">
+          <mxGeometry height="96" width="260" x="670" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="DriveInTheater_f" parent="DriveInTheater" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="12" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="DriveInTheater_s" parent="DriveInTheater" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="260" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="DriveInTheater_m" parent="DriveInTheater" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ supportsArea(area: ScreeningArea): boolean&lt;br&gt;+ getShowsPerBooking(): int&lt;br&gt;+ getVenueType(): VenueType" vertex="1">
+          <mxGeometry height="50" width="260" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="IndoorAuditorium" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="IndoorAuditorium" vertex="1">
+          <mxGeometry height="187" width="230" x="980" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="IndoorAuditorium_f" parent="IndoorAuditorium" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- seats: List&amp;lt;Seat&amp;gt;&lt;br&gt;- format: ScreenFormat" vertex="1">
+          <mxGeometry height="37" width="230" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IndoorAuditorium_s" parent="IndoorAuditorium" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="230" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="IndoorAuditorium_m" parent="IndoorAuditorium" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ addSeat(seat: Seat): void&lt;br&gt;+ getSeats(): List&amp;lt;Seat&amp;gt;&lt;br&gt;+ findSeat(seatId: String): Optional&amp;lt;Seat&amp;gt;&lt;br&gt;+ getRows(): Map&amp;lt;String, List&amp;lt;Seat&amp;gt;&amp;gt;&lt;br&gt;+ getMaxSeatNumber(): int&lt;br&gt;+ getCapacity(): int&lt;br&gt;+ getDetails(): String&lt;br&gt;..." vertex="1">
+          <mxGeometry height="116" width="230" y="71" as="geometry" />
+        </mxCell>
+        <mxCell id="OutdoorScreeningArea" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="OutdoorScreeningArea" vertex="1">
+          <mxGeometry height="134" width="170" x="1230" y="386.5" as="geometry" />
+        </mxCell>
+        <mxCell id="OutdoorScreeningArea_f" parent="OutdoorScreeningArea" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- admissionCapacity: int&lt;br&gt;- pickupPoint: String" vertex="1">
+          <mxGeometry height="37" width="170" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="OutdoorScreeningArea_s" parent="OutdoorScreeningArea" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="170" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="OutdoorScreeningArea_m" parent="OutdoorScreeningArea" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getAdmissionCapacity(): int&lt;br&gt;+ getPickupPoint(): String&lt;br&gt;+ getCapacity(): int&lt;br&gt;+ getDetails(): String" vertex="1">
+          <mxGeometry height="63" width="170" y="71" as="geometry" />
+        </mxCell>
+        <mxCell id="DriveInScreeningArea" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="DriveInScreeningArea" vertex="1">
+          <mxGeometry height="134" width="330" x="1430" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="DriveInScreeningArea_f" parent="DriveInScreeningArea" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- parkingSpaces: List&amp;lt;ParkingSpace&amp;gt;" vertex="1">
+          <mxGeometry height="24" width="330" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="DriveInScreeningArea_s" parent="DriveInScreeningArea" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="330" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="DriveInScreeningArea_m" parent="DriveInScreeningArea" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ addParkingSpace(space: ParkingSpace): void&lt;br&gt;+ getParkingSpaces(): List&amp;lt;ParkingSpace&amp;gt;&lt;br&gt;+ findParkingSpace(spaceId: String): Optional&amp;lt;ParkingSpace&amp;gt;&lt;br&gt;+ getCapacity(): int&lt;br&gt;+ getDetails(): String" vertex="1">
+          <mxGeometry height="76" width="330" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="Theater" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«abstract»&lt;/span&gt;&lt;br&gt;&lt;i&gt;Theater&lt;/i&gt;" vertex="1">
+          <mxGeometry height="238" width="330" x="340" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="Theater_f" parent="Theater" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- theaterId: String&lt;br&gt;- name: String&lt;br&gt;- city: String&lt;br&gt;- address: String&lt;br&gt;- screeningAreas: List&amp;lt;ScreeningArea&amp;gt;" vertex="1">
+          <mxGeometry height="76" width="330" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="Theater_s" parent="Theater" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="330" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="Theater_m" parent="Theater" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="&lt;i&gt;+ supportsArea(area: ScreeningArea): boolean&lt;/i&gt;&amp;nbsp;&lt;br&gt;&lt;i&gt;+ getShowsPerBooking(): int&lt;/i&gt;&amp;nbsp;&lt;br&gt;&lt;i&gt;+ getVenueType(): VenueType&lt;/i&gt;&amp;nbsp;&lt;br&gt;+ getVenueLabel(): String&lt;br&gt;+ addScreeningArea(area: ScreeningArea): void&lt;br&gt;+ findScreeningArea(areaId: String): Optional&amp;lt;ScreeningArea&amp;gt;&lt;br&gt;+ getNumberOfAreas(): int&lt;br&gt;..." vertex="1">
+          <mxGeometry height="116" width="330" y="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ScreeningArea" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«abstract»&lt;/span&gt;&lt;br&gt;&lt;i&gt;ScreeningArea&lt;/i&gt;" vertex="1">
+          <mxGeometry height="146" width="150" x="1240" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ScreeningArea_f" parent="ScreeningArea" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- areaId: String&lt;br&gt;- name: String" vertex="1">
+          <mxGeometry height="37" width="150" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="ScreeningArea_s" parent="ScreeningArea" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ScreeningArea_m" parent="ScreeningArea" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="&lt;i&gt;+ getCapacity(): int&lt;/i&gt;&amp;nbsp;&lt;br&gt;&lt;i&gt;+ getDetails(): String&lt;/i&gt;&amp;nbsp;&lt;br&gt;+ getAreaId(): String&lt;br&gt;+ getName(): String" vertex="1">
+          <mxGeometry height="63" width="150" y="83" as="geometry" />
+        </mxCell>
+        <mxCell id="Booking" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«abstract»&lt;/span&gt;&lt;br&gt;&lt;i&gt;Booking&lt;/i&gt;" vertex="1">
+          <mxGeometry height="437" width="410" x="1920" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="Booking_f" parent="Booking" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ HOLD_MINUTES: int = 10&lt;br&gt;+ BASIC_REFUND_PERCENT: int = 50&lt;br&gt;- bookingId: String&lt;br&gt;- confirmationCode: String&lt;br&gt;- customerId: String&lt;br&gt;- shows: List&amp;lt;Show&amp;gt;&lt;br&gt;- status: BookingStatus&lt;br&gt;- createdAt: LocalDateTime&lt;br&gt;- expiresAt: LocalDateTime&lt;br&gt;- paymentReference: String&lt;br&gt;- tickets: List&amp;lt;Ticket&amp;gt;&lt;br&gt;..." vertex="1">
+          <mxGeometry height="169" width="410" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="Booking_s" parent="Booking" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="410" y="207" as="geometry" />
+        </mxCell>
+        <mxCell id="Booking_m" parent="Booking" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="&lt;i&gt;+ getQuantity(): int&lt;/i&gt;&amp;nbsp;&lt;br&gt;&lt;i&gt;+ calculateTotal(): Money&lt;/i&gt;&amp;nbsp;&lt;br&gt;&lt;i&gt;+ getLocationLabels(): List&amp;lt;String&amp;gt;&lt;/i&gt;&amp;nbsp;&lt;br&gt;&lt;i&gt;# createTicket(index: int, ticketId: String, issuedAt: LocalDateTime): Ticket&lt;/i&gt;&amp;nbsp;&lt;br&gt;+ holdUntil(now: LocalDateTime, cutoff: LocalDateTime): LocalDateTime&lt;br&gt;+ isActive(now: LocalDateTime): boolean&lt;br&gt;+ isHoldOver(now: LocalDateTime): boolean&lt;br&gt;+ confirmPayment(reference: String, now: LocalDateTime): void&lt;br&gt;+ expire(now: LocalDateTime): boolean&lt;br&gt;+ cancelUnpaid(now: LocalDateTime): void&lt;br&gt;+ refundFor(paid: Money, memberLevel: int): Money&lt;br&gt;+ cancelPaid(now: LocalDateTime, refundReference: String): void&lt;br&gt;+ issueTickets(issuedAt: LocalDateTime): List&amp;lt;Ticket&amp;gt;&lt;br&gt;+ isDoubleFeature(): boolean&lt;br&gt;+ getFirstShow(): Show&lt;br&gt;..." vertex="1">
+          <mxGeometry height="222" width="410" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="Show" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="Show" vertex="1">
+          <mxGeometry height="253" width="240" x="1700" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="Show_f" parent="Show" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- showId: String&lt;br&gt;- movie: Movie&lt;br&gt;- screeningArea: ScreeningArea&lt;br&gt;- startTime: LocalDateTime&lt;br&gt;- endTime: LocalDateTime&lt;br&gt;- basePrice: Money&lt;br&gt;- pairId: String&lt;br&gt;- salesOpenAt: LocalDateTime" vertex="1">
+          <mxGeometry height="116" width="240" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="Show_s" parent="Show" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="240" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="Show_m" parent="Show" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ isTimeValid(): boolean&lt;br&gt;+ conflictsWith(other: Show): boolean&lt;br&gt;+ isOnDate(date: LocalDate): boolean&lt;br&gt;+ isBookable(now: LocalDateTime): boolean&lt;br&gt;+ isDoubleFeature(): boolean&lt;br&gt;+ isValidPartner(other: Show): boolean&lt;br&gt;..." vertex="1">
+          <mxGeometry height="103" width="240" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="Movie" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="Movie" vertex="1">
+          <mxGeometry height="226" width="260" x="2060" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="Movie_f" parent="Movie" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- movieId: String&lt;br&gt;- title: String&lt;br&gt;- genres: List&amp;lt;String&amp;gt;&lt;br&gt;- releaseDate: LocalDate&lt;br&gt;- endDate: LocalDate&lt;br&gt;- durationMinutes: int&lt;br&gt;- viewCount: int&lt;br&gt;..." vertex="1">
+          <mxGeometry height="116" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="Movie_s" parent="Movie" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="260" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="Movie_m" parent="Movie" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ matches(titleFilter: String, genreFilter: String,&lt;br&gt;      releasedOnOrAfter: LocalDate): boolean&lt;br&gt;+ isAvailableOnDate(date: LocalDate): boolean&lt;br&gt;+ incrementViewCount(): void&lt;br&gt;..." vertex="1">
+          <mxGeometry height="76" width="260" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="Seat" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="Seat" vertex="1">
+          <mxGeometry height="160" width="210" x="990" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="Seat_f" parent="Seat" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- seatId: String&lt;br&gt;- row: String&lt;br&gt;- number: int&lt;br&gt;- category: SeatCategory&lt;br&gt;- accessibilityType: AccessibilityType" vertex="1">
+          <mxGeometry height="76" width="210" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="Seat_s" parent="Seat" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="210" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="Seat_m" parent="Seat" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getLabel(): String&lt;br&gt;+ getFacilities(): List&amp;lt;String&amp;gt;&lt;br&gt;..." vertex="1">
+          <mxGeometry height="50" width="210" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingSpace" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="ParkingSpace" vertex="1">
+          <mxGeometry height="121" width="150" x="1520" y="639.5" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingSpace_f" parent="ParkingSpace" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- spaceId: String&lt;br&gt;- label: String" vertex="1">
+          <mxGeometry height="37" width="150" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingSpace_s" parent="ParkingSpace" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingSpace_m" parent="ParkingSpace" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getDetails(): String&lt;br&gt;+ getLabel(): String&lt;br&gt;..." vertex="1">
+          <mxGeometry height="50" width="150" y="71" as="geometry" />
+        </mxCell>
+        <mxCell id="Ticket" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="Ticket" vertex="1">
+          <mxGeometry height="160" width="200" x="1270" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="Ticket_f" parent="Ticket" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- ticketId: String&lt;br&gt;- seat: Seat&lt;br&gt;- parkingSpace: ParkingSpace&lt;br&gt;- issuedAt: LocalDateTime" vertex="1">
+          <mxGeometry height="63" width="200" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="Ticket_s" parent="Ticket" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="200" y="89" as="geometry" />
+        </mxCell>
+        <mxCell id="Ticket_m" parent="Ticket" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getLocationLabel(): String&lt;br&gt;+ getSeat(): Seat&lt;br&gt;+ getParkingSpace(): ParkingSpace&lt;br&gt;..." vertex="1">
+          <mxGeometry height="63" width="200" y="97" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingBooking" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="ParkingBooking" vertex="1">
+          <mxGeometry height="161" width="240" x="1475" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingBooking_f" parent="ParkingBooking" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- spacePrices: Map&amp;lt;ParkingSpace, Money&amp;gt;" vertex="1">
+          <mxGeometry height="24" width="240" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingBooking_s" parent="ParkingBooking" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="240" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingBooking_m" parent="ParkingBooking" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getQuantity(): int&lt;br&gt;+ calculateTotal(): Money&lt;br&gt;+ getLocationLabels(): List&amp;lt;String&amp;gt;&lt;br&gt;# createTicket(index: int, ticketId: String,&lt;br&gt;      issuedAt: LocalDateTime): Ticket&lt;br&gt;+ getParkingSpaces(): List&amp;lt;ParkingSpace&amp;gt;&lt;br&gt;+ getPriceOf(space: ParkingSpace): Money" vertex="1">
+          <mxGeometry height="103" width="240" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatBooking" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="SeatBooking" vertex="1">
+          <mxGeometry height="161" width="220" x="1820" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatBooking_f" parent="SeatBooking" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- seatPrices: Map&amp;lt;Seat, Money&amp;gt;" vertex="1">
+          <mxGeometry height="24" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatBooking_s" parent="SeatBooking" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="220" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatBooking_m" parent="SeatBooking" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getQuantity(): int&lt;br&gt;+ calculateTotal(): Money&lt;br&gt;+ getLocationLabels(): List&amp;lt;String&amp;gt;&lt;br&gt;# createTicket(index: int, ticketId: String,&lt;br&gt;      issuedAt: LocalDateTime): Ticket&lt;br&gt;+ getSeats(): List&amp;lt;Seat&amp;gt;&lt;br&gt;+ getPriceOf(seat: Seat): Money" vertex="1">
+          <mxGeometry height="103" width="220" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="RJvBnioJ_QK_4YwlTEF2-1" edge="1" parent="pkg_po" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;endArrow=none;endFill=0;">
+          <mxGeometry relative="1" x="0.085" as="geometry">
+            <Array as="points">
+              <mxPoint x="2210" y="846.5" />
+            </Array>
+            <mxPoint x="2210" y="880" as="sourcePoint" />
+            <mxPoint x="2120" y="846.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AdmissionBooking" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="AdmissionBooking" vertex="1">
+          <mxGeometry height="174" width="220" x="2110" y="873.5" as="geometry" />
+        </mxCell>
+        <mxCell id="AdmissionBooking_f" parent="AdmissionBooking" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- admissionCount: int&lt;br&gt;- pricePerPerson: Money" vertex="1">
+          <mxGeometry height="37" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="AdmissionBooking_s" parent="AdmissionBooking" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="220" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="AdmissionBooking_m" parent="AdmissionBooking" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getQuantity(): int&lt;br&gt;+ calculateTotal(): Money&lt;br&gt;+ getLocationLabels(): List&amp;lt;String&amp;gt;&lt;br&gt;# createTicket(index: int, ticketId: String,&lt;br&gt;      issuedAt: LocalDateTime): Ticket&lt;br&gt;+ getAdmissionCount(): int&lt;br&gt;+ getPricePerPerson(): Money" vertex="1">
+          <mxGeometry height="103" width="220" y="71" as="geometry" />
+        </mxCell>
+        <mxCell id="Money" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;Money&lt;br&gt;&lt;span style=&quot;font-weight:normal;font-style:italic;font-size:10px;color:#000000;&quot;&gt;implements Comparable&amp;lt;Money&amp;gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="211" width="180" x="20" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="Money_f" parent="Money" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ ZERO: Money&lt;br&gt;- amount: BigDecimal" vertex="1">
+          <mxGeometry height="37" width="180" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="Money_s" parent="Money" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="180" y="87" as="geometry" />
+        </mxCell>
+        <mxCell id="Money_m" parent="Money" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ of(amount: String): Money&lt;br&gt;+ plus(other: Money): Money&lt;br&gt;+ minus(other: Money): Money&lt;br&gt;+ times(quantity: int): Money&lt;br&gt;+ percent(percent: int): Money&lt;br&gt;+ isNegative(): boolean&lt;br&gt;+ compareTo(other: Money): int&lt;br&gt;..." vertex="1">
+          <mxGeometry height="116" width="180" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_enums" parent="pkg_po" style="shape=folder;tabWidth=154;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;container=0;collapsible=0;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;fontStyle=1;fontSize=13;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;sketch=0;" value="movies.entity.enums" vertex="1">
+          <mxGeometry height="512.5" width="680" x="230" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="e97" edge="1" parent="pkg_po" source="SeatBooking_m" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0.53;exitY=1.023;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitPerimeter=0;" value="">
+          <mxGeometry relative="1" x="-0.2024" as="geometry">
+            <Array as="points">
+              <mxPoint x="1936.6" y="1084" />
+              <mxPoint x="1070" y="1084" />
+            </Array>
+            <mxPoint x="2110.0000000000005" y="1040.9999999999995" as="sourcePoint" />
+            <mxPoint x="1070.0000000000005" y="780" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l98" connectable="0" parent="e97" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="1..*" vertex="1">
+          <mxGeometry relative="1" x="0.9155" as="geometry">
+            <mxPoint x="18" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AccessibilityType" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«enumeration»&lt;/span&gt;&lt;br&gt;AccessibilityType" vertex="1">
+          <mxGeometry height="133" width="230" x="240" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="AccessibilityType_f" parent="AccessibilityType" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="NONE&lt;br&gt;WHEELCHAIR&lt;br&gt;COMPANION" vertex="1">
+          <mxGeometry height="50" width="230" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="AccessibilityType_s" parent="AccessibilityType" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="230" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="AccessibilityType_m" parent="AccessibilityType" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getDisplayName(): String&lt;br&gt;+ fromDb(value: String): AccessibilityType" vertex="1">
+          <mxGeometry height="37" width="230" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingStatus" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«enumeration»&lt;/span&gt;&lt;br&gt;BookingStatus" vertex="1">
+          <mxGeometry height="101" width="150" x="500" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingStatus_f" parent="BookingStatus" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="RESERVED&lt;br&gt;CONFIRMED&lt;br&gt;EXPIRED&lt;br&gt;CANCELLED" vertex="1">
+          <mxGeometry height="63" width="150" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="SortBy" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«enumeration»&lt;/span&gt;&lt;br&gt;SortBy" vertex="1">
+          <mxGeometry height="107" width="160" x="680" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="SortBy_f" parent="SortBy" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="POPULARITY&lt;br&gt;RELEASE_DATE" vertex="1">
+          <mxGeometry height="37" width="160" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="SortBy_s" parent="SortBy" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="160" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="SortBy_m" parent="SortBy" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getDisplayName(): String" vertex="1">
+          <mxGeometry height="24" width="160" y="83" as="geometry" />
+        </mxCell>
+        <mxCell id="VenueType" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«enumeration»&lt;/span&gt;&lt;br&gt;VenueType" vertex="1">
+          <mxGeometry height="120" width="148.18791946308724" x="239.99523489932886" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="VenueType_f" parent="VenueType" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="INDOOR&lt;br&gt;OUTDOOR&lt;br&gt;DRIVE_IN" vertex="1">
+          <mxGeometry height="50" width="148.18791946308724" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="VenueType_s" parent="VenueType" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="148.18791946308724" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="VenueType_m" parent="VenueType" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getDisplayName(): String" vertex="1">
+          <mxGeometry height="24" width="148.18791946308724" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatCategory" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«enumeration»&lt;/span&gt;&lt;br&gt;SeatCategory" vertex="1">
+          <mxGeometry height="133" width="157.4496644295302" x="419.99838926174493" y="747" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatCategory_f" parent="SeatCategory" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="BASIC&lt;br&gt;ENHANCED&lt;br&gt;LUXURY" vertex="1">
+          <mxGeometry height="50" width="157.4496644295302" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatCategory_s" parent="SeatCategory" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="157.4496644295302" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatCategory_m" parent="SeatCategory" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getDisplayName(): String&lt;br&gt;+ getFacilities(): List&amp;lt;String&amp;gt;" vertex="1">
+          <mxGeometry height="37" width="157.4496644295302" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ScreenFormat" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«enumeration»&lt;/span&gt;&lt;br&gt;ScreenFormat" vertex="1">
+          <mxGeometry height="133" width="203.75838926174495" x="600.003288590604" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="ScreenFormat_f" parent="ScreenFormat" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="REGULAR&lt;br&gt;THREE_D&lt;br&gt;DOLBY" vertex="1">
+          <mxGeometry height="50" width="203.75838926174495" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="ScreenFormat_s" parent="ScreenFormat" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="203.75838926174495" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="ScreenFormat_m" parent="ScreenFormat" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ getDisplayName(): String&lt;br&gt;+ fromDb(value: String): ScreenFormat" vertex="1">
+          <mxGeometry height="37" width="203.75838926174495" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ServiceType" parent="pkg_po" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«enumeration»&lt;/span&gt;&lt;br&gt;ServiceType" vertex="1">
+          <mxGeometry height="75" width="148.18791946308724" x="249.9986577181208" y="907" as="geometry" />
+        </mxCell>
+        <mxCell id="ServiceType_f" parent="ServiceType" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="SEAT_SERVICE&lt;br&gt;MEMBERSHIP_SERVICE" vertex="1">
+          <mxGeometry height="37" width="148.18791946308724" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="e68" edge="1" parent="1" source="IndoorTheater" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="Theater" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e69" edge="1" parent="1" source="OutdoorTheater" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="Theater" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e70" edge="1" parent="1" source="DriveInTheater" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="Theater" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e71" edge="1" parent="1" source="IndoorAuditorium" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="ScreeningArea" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e72" edge="1" parent="1" source="OutdoorScreeningArea" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="ScreeningArea" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e73" edge="1" parent="1" source="DriveInScreeningArea" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="ScreeningArea" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e74" edge="1" parent="1" source="Theater" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;startArrow=diamondThin;startFill=1;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3067;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="ScreeningArea" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l75" connectable="0" parent="e74" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="screeningAreas  1..*" vertex="1">
+          <mxGeometry relative="1" x="0.75" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e76" edge="1" parent="1" source="IndoorAuditorium" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;startArrow=diamondThin;startFill=1;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="Seat" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l77" connectable="0" parent="e76" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="seats 1..*" vertex="1">
+          <mxGeometry relative="1" x="0.3" as="geometry">
+            <mxPoint x="36" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e78" edge="1" parent="1" source="DriveInScreeningArea" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;startArrow=diamondThin;startFill=1;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="ParkingSpace" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l79" connectable="0" parent="e78" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="parkingSpaces 1..*" vertex="1">
+          <mxGeometry relative="1" x="0.3" as="geometry">
+            <mxPoint x="56" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e80" edge="1" parent="1" source="Show" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.2885;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="ScreeningArea" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l81" connectable="0" parent="e80" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="screeningArea  1" vertex="1">
+          <mxGeometry relative="1" x="0.7" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e82" edge="1" parent="1" source="Show" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3573;exitDx=0;exitDy=0;entryX=0;entryY=0.4;entryDx=0;entryDy=0;" target="Movie" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l83" connectable="0" parent="e82" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="movie 1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e84" edge="1" parent="1" source="Booking" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="Show" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l85" connectable="0" parent="e84" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="shows 1..2" vertex="1">
+          <mxGeometry relative="1" x="0.3" as="geometry">
+            <mxPoint x="34" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e86" edge="1" parent="1" source="ParkingBooking" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="Booking" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e87" edge="1" parent="1" source="SeatBooking" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=block;endFill=0;edgeStyle=elbowEdgeStyle;elbow=vertical;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="Booking" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e89" edge="1" parent="1" source="Booking" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;startArrow=diamondThin;startFill=1;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.9817;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="Ticket" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1910" y="902" />
+              <mxPoint x="1360" y="902" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l90" connectable="0" parent="e89" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="tickets 0..*" vertex="1">
+          <mxGeometry relative="1" x="0.8496" as="geometry">
+            <mxPoint x="40" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e91" edge="1" parent="1" source="Ticket" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=1;entryY=0.3;entryDx=0;entryDy=0;" target="Seat" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l92" connectable="0" parent="e91" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="0.6" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e93" edge="1" parent="1" source="Ticket" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.3967;entryDx=0;entryDy=0;" target="ParkingSpace" value="">
+          <mxGeometry relative="1" x="0.0072" as="geometry">
+            <Array as="points">
+              <mxPoint x="1460" y="797.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l94" connectable="0" parent="e93" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="0.6115" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e95" edge="1" parent="1" source="ParkingBooking" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="ParkingSpace" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l96" connectable="0" parent="e95" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="1..*" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint x="18" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
