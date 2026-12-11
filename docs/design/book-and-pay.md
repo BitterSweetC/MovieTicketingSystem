@@ -237,6 +237,18 @@ so the customer can still pay from My Bookings until it ends. After paying it sh
 
 ## For the UML
 
+The finished diagrams are in `docs/uml/`. For this part:
+
+- Booking, its three subclasses, Ticket and Money: `06-domain`
+- BookingManager, BookingSystemImpl and PaymentService: `03-services`
+- BookingDao and BookingDaoImpl: `04-data-access`
+- TransactionManager: `05-database`
+- PaymentDTO: `07-dto`; BookingVO and TicketVO: `08-vo`
+- BookingException and PaymentException: `09-exceptions`
+- CheckoutDialog, MyBookingsPanel and TicketCard: `02-presentation`
+
+The outline below lists the members of the main classes.
+
 ```
 <<abstract>> Booking
   - bookingId: String
