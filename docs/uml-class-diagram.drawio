@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="Layer relationships" id="layer-overview">
+    <mxGraphModel grid="1" gridSize="10" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" dx="1400" dy="1100">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="&lt;b&gt;Movie Ticketing System&lt;/b&gt;&lt;br&gt;Layer relationships" style="text;html=1;align=left;verticalAlign=middle;fontSize=28;fontColor=#000000;">
+          <mxGeometry as="geometry" x="40" y="20" width="1350" height="80" />
+        </mxCell>
+        <mxCell id="main" parent="1" vertex="1" value="&lt;b&gt;01 · Startup — Main&lt;/b&gt;&lt;br&gt;Initializes database, wires services and UI" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="500" y="150" width="310" height="100" />
+        </mxCell>
+        <mxCell id="ui" parent="1" vertex="1" value="&lt;b&gt;02 · Presentation&lt;/b&gt;&lt;br&gt;movies.ui" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="500" y="340" width="310" height="100" />
+        </mxCell>
+        <mxCell id="svc" parent="1" vertex="1" value="&lt;b&gt;03 · Business services&lt;/b&gt;&lt;br&gt;movies.service + impl" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="500" y="530" width="310" height="100" />
+        </mxCell>
+        <mxCell id="dao" parent="1" vertex="1" value="&lt;b&gt;04 · Data access&lt;/b&gt;&lt;br&gt;movies.dao + impl" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="500" y="720" width="310" height="100" />
+        </mxCell>
+        <mxCell id="db" parent="1" vertex="1" value="&lt;b&gt;05 · Database support&lt;/b&gt;&lt;br&gt;movies.db" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="500" y="910" width="310" height="100" />
+        </mxCell>
+        <mxCell id="po" parent="1" vertex="1" value="&lt;b&gt;06 · Domain model&lt;/b&gt;&lt;br&gt;movies.entity + po + enums" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="1060" y="720" width="310" height="100" />
+        </mxCell>
+        <mxCell id="dto" parent="1" vertex="1" value="&lt;b&gt;07 · Request data&lt;/b&gt;&lt;br&gt;movies.entity.dto" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="1060" y="340" width="310" height="100" />
+        </mxCell>
+        <mxCell id="vo" parent="1" vertex="1" value="&lt;b&gt;08 · Result data&lt;/b&gt;&lt;br&gt;movies.entity.vo" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="1060" y="530" width="310" height="100" />
+        </mxCell>
+        <mxCell id="exc" parent="1" vertex="1" value="&lt;b&gt;09 · Exceptions&lt;/b&gt;&lt;br&gt;movies.exception" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=15;spacing=10;">
+          <mxGeometry as="geometry" x="40" y="530" width="280" height="100" />
+        </mxCell>
+        <mxCell id="main_ui" parent="1" edge="1" source="main" target="ui" value="creates / opens" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="ui_svc" parent="1" edge="1" source="ui" target="svc" value="calls services" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="svc_dao" parent="1" edge="1" source="svc" target="dao" value="queries / persists" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="dao_db" parent="1" edge="1" source="dao" target="db" value="uses connections" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="ui_dto" parent="1" edge="1" source="ui" target="dto" value="creates requests" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="svc_vo" parent="1" edge="1" source="svc" target="vo" value="returns results" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="dao_po" parent="1" edge="1" source="dao" target="po" value="loads / saves entities" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="ui_exc" parent="1" edge="1" source="ui" target="exc" value="handles / displays" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=0;exitY=0.5;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="180" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="svc_exc" parent="1" edge="1" source="svc" target="exc" value="uses / throws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="dao_exc" parent="1" edge="1" source="dao" target="exc" value="throws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=0;exitY=0.5;entryX=0.8;entryY=1;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="264" y="770" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="db_exc" parent="1" edge="1" source="db" target="exc" value="throws" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=12;exitX=0;exitY=0.5;entryX=0.2;entryY=1;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="96" y="960" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -37,9 +37,8 @@ public class Show {
         this.salesOpenAt = salesOpenAt;
     }
 
-    // The end is after the start and the show does not cross midnight.
     public boolean isTimeValid() {
-        return endTime.isAfter(startTime) && endTime.toLocalDate().equals(startTime.toLocalDate());
+        return endTime.isAfter(startTime);
     }
 
     // True if both shows are in the same area and their times overlap.

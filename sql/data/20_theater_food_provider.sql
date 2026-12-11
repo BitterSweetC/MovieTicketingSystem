@@ -8,13 +8,13 @@ BEGIN TRANSACTION;
 
 INSERT INTO dbo.theater_food_provider (theater_id, provider_id) VALUES
     (N'T001', N'FP001'),
-    (N'T011', N'FP011'),
-    (N'T021', N'FP021'),
-    (N'T021', N'FP022'),
-    (N'T025', N'FP027'),
-    (N'T026', N'FP028'),
-    (N'T037', N'FP040'),
-    (N'T040', N'FP043');
+    (N'T002', N'FP002'),
+    (N'T003', N'FP003'),
+    (N'T003', N'FP004'),
+    (N'T004', N'FP005'),
+    (N'T005', N'FP006'),
+    (N'T006', N'FP007'),
+    (N'T007', N'FP008');
 
 COMMIT TRANSACTION;
 GO

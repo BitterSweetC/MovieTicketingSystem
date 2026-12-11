@@ -1,0 +1,269 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="Result data / VO" id="detail-pkg_vo">
+    <mxGraphModel dx="1200" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;08 · Result data / VO · UML&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#000000;fontSize=14;fontSize=24;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="20" width="1100" height="45" />
+        </mxCell>
+        <mxCell id="pkg_vo" parent="1" style="shape=folder;tabWidth=138;tabHeight=26;tabPosition=left;html=1;whiteSpace=wrap;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=12;spacingTop=3;fontStyle=1;fontSize=14;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;" value="movies.entity.vo" vertex="1">
+          <mxGeometry height="962" width="1400" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="TheaterMoviesVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="TheaterMoviesVO" vertex="1">
+          <mxGeometry height="134" width="150" x="30" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="TheaterMoviesVO_f" parent="TheaterMoviesVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- theaterId: String&lt;br&gt;- name: String&lt;br&gt;- venueLabel: String&lt;br&gt;- movies: List&amp;lt;MovieVO&amp;gt;&lt;br&gt;..." vertex="1">
+          <mxGeometry height="76" width="150" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="TheaterMoviesVO_s" parent="TheaterMoviesVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="TheaterMoviesVO_m" parent="TheaterMoviesVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="MovieVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="MovieVO" vertex="1">
+          <mxGeometry height="147" width="180" x="280" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="MovieVO_f" parent="MovieVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- movieId: String&lt;br&gt;- title: String&lt;br&gt;- genres: List&amp;lt;String&amp;gt;&lt;br&gt;- viewCount: int&lt;br&gt;..." vertex="1">
+          <mxGeometry height="76" width="180" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="MovieVO_s" parent="MovieVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="180" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="MovieVO_m" parent="MovieVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ from(movie: Movie): MovieVO&lt;br&gt;..." vertex="1">
+          <mxGeometry height="37" width="180" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="CinemaProgram" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="CinemaProgram" vertex="1">
+          <mxGeometry height="108" width="160" x="560" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="CinemaProgram_f" parent="CinemaProgram" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- theaters: List&amp;lt;Venue&amp;gt;&lt;br&gt;- upcoming: List&amp;lt;MovieVO&amp;gt;&lt;br&gt;- today: LocalDate" vertex="1">
+          <mxGeometry height="50" width="160" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="CinemaProgram_s" parent="CinemaProgram" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="160" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="CinemaProgram_m" parent="CinemaProgram" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="160" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="TheaterShowtimesVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="TheaterShowtimesVO" vertex="1">
+          <mxGeometry height="147" width="320" x="780" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="TheaterShowtimesVO_f" parent="TheaterShowtimesVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- theaterId: String&lt;br&gt;- theaterName: String&lt;br&gt;- venueType: VenueType&lt;br&gt;- showtimes: List&amp;lt;ShowtimeVO&amp;gt;&lt;br&gt;..." vertex="1">
+          <mxGeometry height="76" width="320" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="TheaterShowtimesVO_s" parent="TheaterShowtimesVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="320" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="TheaterShowtimesVO_m" parent="TheaterShowtimesVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ from(theater: Theater, showtimes): TheaterShowtimesVO&lt;br&gt;..." vertex="1">
+          <mxGeometry height="37" width="320" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ShowtimeVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="ShowtimeVO" vertex="1">
+          <mxGeometry height="187" width="170" x="1200" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ShowtimeVO_f" parent="ShowtimeVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- showId: String&lt;br&gt;- venueType: VenueType&lt;br&gt;- movieTitle: String&lt;br&gt;- startTime: LocalDateTime&lt;br&gt;- secondShowId: String&lt;br&gt;- priceText: String&lt;br&gt;- sellable: boolean&lt;br&gt;..." vertex="1">
+          <mxGeometry height="116" width="170" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ShowtimeVO_s" parent="ShowtimeVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="170" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="ShowtimeVO_m" parent="ShowtimeVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ isDoubleFeature(): boolean&lt;br&gt;..." vertex="1">
+          <mxGeometry height="37" width="170" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatMapVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="SeatMapVO" vertex="1">
+          <mxGeometry height="148" width="150" x="30" y="287" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatMapVO_f" parent="SeatMapVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- showId: String&lt;br&gt;- rows: List&amp;lt;String&amp;gt;&lt;br&gt;- maxSeatNumber: int&lt;br&gt;- seats: List&amp;lt;SeatVO&amp;gt;&lt;br&gt;- freeSeats: int&lt;br&gt;..." vertex="1">
+          <mxGeometry height="90" width="150" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatMapVO_s" parent="SeatMapVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatMapVO_m" parent="SeatMapVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="124" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="SeatVO" vertex="1">
+          <mxGeometry height="174" width="260" x="280" y="287" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatVO_f" parent="SeatVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- seatId: String&lt;br&gt;- label: String&lt;br&gt;- category: SeatCategory&lt;br&gt;- priceText: String&lt;br&gt;- status: int&lt;br&gt;..." vertex="1">
+          <mxGeometry height="90" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatVO_s" parent="SeatVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="260" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="SeatVO_m" parent="SeatVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ from(seat: Seat, price: Money, taken): SeatVO&lt;br&gt;+ isFree(): boolean&lt;br&gt;..." vertex="1">
+          <mxGeometry height="50" width="260" y="124" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="BookingVO" vertex="1">
+          <mxGeometry height="213" width="320" x="600" y="287" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingVO_f" parent="BookingVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- bookingId: String&lt;br&gt;- confirmationCode: String&lt;br&gt;- status: BookingStatus&lt;br&gt;- movieTitle: String&lt;br&gt;- locations: List&amp;lt;String&amp;gt;&lt;br&gt;- totalPriceText: String&lt;br&gt;- payable: boolean&lt;br&gt;- cancellable: boolean&lt;br&gt;- tickets: List&amp;lt;TicketVO&amp;gt;&lt;br&gt;..." vertex="1">
+          <mxGeometry height="142" width="320" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingVO_s" parent="BookingVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="320" y="168" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingVO_m" parent="BookingVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ from(booking: Booking, theater: Theater, now): BookingVO&lt;br&gt;..." vertex="1">
+          <mxGeometry height="37" width="320" y="176" as="geometry" />
+        </mxCell>
+        <mxCell id="TicketVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="TicketVO" vertex="1">
+          <mxGeometry height="187" width="350" x="1020" y="287" as="geometry" />
+        </mxCell>
+        <mxCell id="TicketVO_f" parent="TicketVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- ticketId: String&lt;br&gt;- bookingId: String&lt;br&gt;- movieTitle: String&lt;br&gt;- locationLabel: String&lt;br&gt;- seatCategory: SeatCategory&lt;br&gt;- issuedAt: LocalDateTime&lt;br&gt;..." vertex="1">
+          <mxGeometry height="103" width="350" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="TicketVO_s" parent="TicketVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="350" y="129" as="geometry" />
+        </mxCell>
+        <mxCell id="TicketVO_m" parent="TicketVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ from(ticket: Ticket, booking: Booking, theater: Theater): TicketVO&lt;br&gt;+ isDoubleFeature(): boolean&lt;br&gt;..." vertex="1">
+          <mxGeometry height="50" width="350" y="137" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingSpaceVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="ParkingSpaceVO" vertex="1">
+          <mxGeometry height="147" width="360" x="30" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingSpaceVO_f" parent="ParkingSpaceVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- spaceId: String&lt;br&gt;- label: String&lt;br&gt;- priceText: String&lt;br&gt;- status: int" vertex="1">
+          <mxGeometry height="63" width="360" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingSpaceVO_s" parent="ParkingSpaceVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="360" y="89" as="geometry" />
+        </mxCell>
+        <mxCell id="ParkingSpaceVO_m" parent="ParkingSpaceVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ from(space: ParkingSpace, price: Money, taken): ParkingSpaceVO&lt;br&gt;+ isFree(): boolean&lt;br&gt;..." vertex="1">
+          <mxGeometry height="50" width="360" y="97" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingExtraVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;BookingExtraVO" vertex="1">
+          <mxGeometry height="186" width="160" x="440" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingExtraVO_f" parent="BookingExtraVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- bookingId: String&lt;br&gt;- ticketId: String&lt;br&gt;- theaterId: String&lt;br&gt;- venueType: String&lt;br&gt;- location: String&lt;br&gt;- seatCategory: String&lt;br&gt;- startTime: LocalDateTime&lt;br&gt;..." vertex="1">
+          <mxGeometry height="116" width="160" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingExtraVO_s" parent="BookingExtraVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="160" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="BookingExtraVO_m" parent="BookingExtraVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="160" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="CustomerVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;CustomerVO" vertex="1">
+          <mxGeometry height="133" width="150" x="650" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="CustomerVO_f" parent="CustomerVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- customerId: String&lt;br&gt;- name: String&lt;br&gt;- level: int" vertex="1">
+          <mxGeometry height="50" width="150" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="CustomerVO_s" parent="CustomerVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="CustomerVO_m" parent="CustomerVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ level(): int&lt;br&gt;..." vertex="1">
+          <mxGeometry height="37" width="150" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountProfile" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;AccountProfile" vertex="1">
+          <mxGeometry height="146" width="150" x="900" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountProfile_f" parent="AccountProfile" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- customer: CustomerVO&lt;br&gt;- email: String&lt;br&gt;- username: String&lt;br&gt;- joinedAt: LocalDateTime&lt;br&gt;- history: List&amp;lt;String&amp;gt;" vertex="1">
+          <mxGeometry height="76" width="150" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountProfile_s" parent="AccountProfile" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountProfile_m" parent="AccountProfile" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="122" as="geometry" />
+        </mxCell>
+        <mxCell id="ServiceVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;ServiceVO" vertex="1">
+          <mxGeometry height="133" width="150" x="30" y="786" as="geometry" />
+        </mxCell>
+        <mxCell id="ServiceVO_f" parent="ServiceVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- serviceId: String&lt;br&gt;- name: String&lt;br&gt;- description: String&lt;br&gt;- oncePerTicket: boolean" vertex="1">
+          <mxGeometry height="63" width="150" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="ServiceVO_s" parent="ServiceVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="101" as="geometry" />
+        </mxCell>
+        <mxCell id="ServiceVO_m" parent="ServiceVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="109" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodProviderVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;FoodProviderVO" vertex="1">
+          <mxGeometry height="133" width="150" x="220" y="786" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodProviderVO_f" parent="FoodProviderVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- providerId: String&lt;br&gt;- name: String&lt;br&gt;- fulfillmentType: String&lt;br&gt;- location: String" vertex="1">
+          <mxGeometry height="63" width="150" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodProviderVO_s" parent="FoodProviderVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="101" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodProviderVO_m" parent="FoodProviderVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="109" as="geometry" />
+        </mxCell>
+        <mxCell id="MenuItemVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;MenuItemVO" vertex="1">
+          <mxGeometry height="107" width="150" x="410" y="786" as="geometry" />
+        </mxCell>
+        <mxCell id="MenuItemVO_f" parent="MenuItemVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- name: String&lt;br&gt;- price: Money" vertex="1">
+          <mxGeometry height="37" width="150" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="MenuItemVO_s" parent="MenuItemVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="150" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="MenuItemVO_m" parent="MenuItemVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="150" y="83" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodOrderHistoryVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;FoodOrderHistoryVO" vertex="1">
+          <mxGeometry height="146" width="160" x="600" y="786" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodOrderHistoryVO_f" parent="FoodOrderHistoryVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- items: String&lt;br&gt;- total: Money&lt;br&gt;- preferredDiscount: Money&lt;br&gt;- fulfillment: String&lt;br&gt;- paymentReference: String" vertex="1">
+          <mxGeometry height="76" width="160" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodOrderHistoryVO_s" parent="FoodOrderHistoryVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="160" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="FoodOrderHistoryVO_m" parent="FoodOrderHistoryVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
+          <mxGeometry height="24" width="160" y="122" as="geometry" />
+        </mxCell>
+        <mxCell id="e99" edge="1" parent="1" source="TheaterMoviesVO" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.4;exitDx=0;exitDy=0;entryX=0;entryY=0.3646;entryDx=0;entryDy=0;" target="MovieVO" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l100" connectable="0" parent="e99" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="movies 0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e101" edge="1" parent="1" source="CinemaProgram" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.4;exitDx=0;exitDy=0;entryX=1;entryY=0.2939;entryDx=0;entryDy=0;" target="MovieVO" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l102" connectable="0" parent="e101" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="upcoming 0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e103" edge="1" parent="1" source="TheaterShowtimesVO" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;startArrow=diamondThin;startFill=1;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.4;exitDx=0;exitDy=0;entryX=0;entryY=0.3144;entryDx=0;entryDy=0;" target="ShowtimeVO" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l104" connectable="0" parent="e103" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="showtimes 0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e105" edge="1" parent="1" source="SeatMapVO" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;startArrow=diamondThin;startFill=1;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.4;exitDx=0;exitDy=0;entryX=0;entryY=0.3402;entryDx=0;entryDy=0;" target="SeatVO" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l106" connectable="0" parent="e105" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="seats 0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e107" edge="1" parent="1" source="BookingVO" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;startArrow=diamondThin;startFill=1;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.4;exitDx=0;exitDy=0;entryX=0;entryY=0.4556;entryDx=0;entryDy=0;" target="TicketVO" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l108" connectable="0" parent="e107" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="tickets 0..*" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e109" edge="1" parent="1" source="AccountProfile" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.4;exitDx=0;exitDy=0;entryX=1;entryY=0.4391;entryDx=0;entryDy=0;" target="CustomerVO" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l110" connectable="0" parent="e109" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="customer 1" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
