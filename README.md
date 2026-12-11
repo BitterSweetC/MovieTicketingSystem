@@ -110,6 +110,9 @@ src/main/java/movies/
 src/main/resources/ posters and db.properties.example
 sql/               01_schema.sql, 02_food_order_history.sql and the sample data in sql/data/
 docs/design/       design notes (book-and-pay.md)
+docs/uml/          UML diagrams, one per layer: startup, screens, services, data access,
+                   database, domain, DTOs, VOs, exceptions (.png to view, .drawio to edit in draw.io)
+docs/uml-class-diagram.png  how the layers fit together
 docx/              planning and database documents
 movie_ticketing_uml.png  the class diagram
 ```
