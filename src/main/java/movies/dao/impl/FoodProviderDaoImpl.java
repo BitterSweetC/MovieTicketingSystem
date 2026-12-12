@@ -72,7 +72,7 @@ public final class FoodProviderDaoImpl implements FoodProviderDao {
             throws SQLException {
         List<FoodOrderHistoryVO> orders = new java.util.ArrayList<>();
         try (var statement = connection.prepareStatement("""
-                SELECT f.items, f.total_amount, f.fulfillment, f.payment_reference, f.preferred_discount
+                SELECT f.items, f.total_amount, f.fulfillment, f.payment_reference, f.preferred_discount, f.refund_reference
                 FROM dbo.food_order_history f JOIN dbo.booking b ON b.booking_id = f.booking_id
                 WHERE b.customer_id = ? AND b.booking_id = ?
                 ORDER BY f.food_order_id DESC
@@ -83,10 +83,42 @@ public final class FoodProviderDaoImpl implements FoodProviderDao {
                 while (rows.next()) {
                     var discount = rows.getBigDecimal(5);
                     orders.add(new FoodOrderHistoryVO(rows.getString(1), Money.of(rows.getBigDecimal(2)),
-                            rows.getString(3), rows.getString(4), discount == null ? null : Money.of(discount)));
+                            rows.getString(3), rows.getString(4), discount == null ? null : Money.of(discount),
+                            rows.getString(6)));
                 }
             }
         }
         return orders;
+    }
+
+    @Override
+    public List<UnrefundedOrder> lockUnrefundedOrders(Connection connection, String bookingId) throws SQLException {
+        List<UnrefundedOrder> orders = new ArrayList<>();
+        try (var statement = connection.prepareStatement("""
+                SELECT food_order_id, total_amount, payment_reference
+                FROM dbo.food_order_history WITH (UPDLOCK, ROWLOCK)
+                WHERE booking_id = ? AND refund_reference IS NULL
+                ORDER BY food_order_id
+                """)) {
+            statement.setString(1, bookingId);
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    orders.add(new UnrefundedOrder(rows.getLong(1), Money.of(rows.getBigDecimal(2)), rows.getString(3)));
+                }
+            }
+        }
+        return List.copyOf(orders);
+    }
+
+    @Override
+    public void markRefunded(Connection connection, long foodOrderId, String refundReference) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                UPDATE dbo.food_order_history SET refund_reference = ?
+                WHERE food_order_id = ? AND refund_reference IS NULL
+                """)) {
+            statement.setString(1, refundReference);
+            statement.setLong(2, foodOrderId);
+            statement.executeUpdate();
+        }
     }
 }

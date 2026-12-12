@@ -204,16 +204,16 @@
           <mxGeometry height="24" width="150" y="83" as="geometry" />
         </mxCell>
         <mxCell id="FoodOrderHistoryVO" parent="pkg_vo" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;FoodOrderHistoryVO" vertex="1">
-          <mxGeometry height="146" width="160" x="600" y="786" as="geometry" />
+          <mxGeometry height="161" width="160" x="600" y="786" as="geometry" />
         </mxCell>
-        <mxCell id="FoodOrderHistoryVO_f" parent="FoodOrderHistoryVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- items: String&lt;br&gt;- total: Money&lt;br&gt;- preferredDiscount: Money&lt;br&gt;- fulfillment: String&lt;br&gt;- paymentReference: String" vertex="1">
-          <mxGeometry height="76" width="160" y="38" as="geometry" />
+        <mxCell id="FoodOrderHistoryVO_f" parent="FoodOrderHistoryVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- items: String&lt;br&gt;- total: Money&lt;br&gt;- preferredDiscount: Money&lt;br&gt;- fulfillment: String&lt;br&gt;- paymentReference: String&lt;br&gt;- refundReference: String" vertex="1">
+          <mxGeometry height="91" width="160" y="38" as="geometry" />
         </mxCell>
         <mxCell id="FoodOrderHistoryVO_s" parent="FoodOrderHistoryVO" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
-          <mxGeometry height="8" width="160" y="114" as="geometry" />
+          <mxGeometry height="8" width="160" y="129" as="geometry" />
         </mxCell>
         <mxCell id="FoodOrderHistoryVO_m" parent="FoodOrderHistoryVO" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="..." vertex="1">
-          <mxGeometry height="24" width="160" y="122" as="geometry" />
+          <mxGeometry height="24" width="160" y="137" as="geometry" />
         </mxCell>
         <mxCell id="e99" edge="1" parent="1" source="TheaterMoviesVO" style="html=1;rounded=0;fontSize=11;labelBackgroundColor=#FFFFFF;endSize=12;startSize=14;endArrow=open;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.4;exitDx=0;exitDy=0;entryX=0;entryY=0.3646;entryDx=0;entryDy=0;" target="MovieVO" value="">
           <mxGeometry relative="1" as="geometry" />

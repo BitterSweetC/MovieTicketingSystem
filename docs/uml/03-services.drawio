@@ -88,16 +88,16 @@
           <mxGeometry height="156" width="360" y="124" as="geometry" />
         </mxCell>
         <mxCell id="BookingManager" parent="pkg_svc" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="BookingManager" vertex="1">
-          <mxGeometry height="280" width="380" x="430" y="709" as="geometry" />
+          <mxGeometry height="295" width="380" x="430" y="709" as="geometry" />
         </mxCell>
-        <mxCell id="BookingManager_f" parent="BookingManager" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- showDao: ShowDao&lt;br&gt;- theaterDao: TheaterDao&lt;br&gt;- bookingDao: BookingDao&lt;br&gt;- transactions: TransactionManager&lt;br&gt;- payments: PaymentService&lt;br&gt;- clock: Clock" vertex="1">
-          <mxGeometry height="90" width="380" y="26" as="geometry" />
+        <mxCell id="BookingManager_f" parent="BookingManager" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="- showDao: ShowDao&lt;br&gt;- theaterDao: TheaterDao&lt;br&gt;- bookingDao: BookingDao&lt;br&gt;- transactions: TransactionManager&lt;br&gt;- payments: PaymentService&lt;br&gt;- clock: Clock&lt;br&gt;- foodOrders: FoodProviderDao" vertex="1">
+          <mxGeometry height="105" width="380" y="26" as="geometry" />
         </mxCell>
         <mxCell id="BookingManager_s" parent="BookingManager" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
-          <mxGeometry height="8" width="380" y="116" as="geometry" />
+          <mxGeometry height="8" width="380" y="131" as="geometry" />
         </mxCell>
         <mxCell id="BookingManager_m" parent="BookingManager" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;spacingTop=1;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=nowrap;html=1;fontSize=11;" value="+ reserveSeats(request: SeatReservationDTO): BookingVO&lt;br&gt;+ reserveParkingSpaces(request: ParkingReservationDTO): BookingVO&lt;br&gt;+ reserveAdmission(request: AdmissionReservationDTO): BookingVO&lt;br&gt;+ checkout(payment: PaymentDTO): List&amp;lt;TicketVO&amp;gt;&lt;br&gt;+ cancelBooking(customerId, bookingId): BookingStatus&lt;br&gt;+ findBookingsByCustomerId(customerId): List&amp;lt;BookingVO&amp;gt;&lt;br&gt;+ getTicketDetails(ticketId): TicketVO&lt;br&gt;- checkCustomerMayBuy(conn, customerId, shows, now): void&lt;br&gt;- doubleFeature(show: Show): List&amp;lt;Show&amp;gt;&lt;br&gt;- newConfirmationCode(conn): String&lt;br&gt;..." vertex="1">
-          <mxGeometry height="156" width="380" y="124" as="geometry" />
+          <mxGeometry height="156" width="380" y="139" as="geometry" />
         </mxCell>
         <mxCell id="PaymentService" parent="pkg_svc" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;swimlaneFillColor=#FFFFFF;fontSize=12;" value="&lt;span style=&quot;font-weight:normal;font-size:10px;&quot;&gt;«interface»&lt;/span&gt;&lt;br&gt;PaymentService" vertex="1">
           <mxGeometry height="75" width="280" x="850" y="709" as="geometry" />

@@ -127,8 +127,8 @@ SQL Server does it.
 | RESERVED  | -----------------------------> | CONFIRMED |
 +-----------+                                +-----------+
    |      |                                        |
-   |      | customer cancels (B02)                 | Preferred member cancels before
-   |      v                                        | the show, with a full refund
+   |      | customer cancels (B02)                 | customer cancels before the show:
+   |      v                                        | full refund (Preferred), half (Basic)
    |   +-----------+                               |
    |   | CANCELLED | <-----------------------------+
    |   +-----------+
@@ -149,8 +149,8 @@ A declined payment leaves the booking RESERVED, so the customer can try again un
 - **Sales cutoff.** A show stops selling when it starts. A double feature stops when its first movie
   starts, even if the customer came from the second movie.
 - **Early booking (B09).** Some shows open early for Preferred members: for the first 24 hours on sale,
-  only members can reserve them. BookingSystemImpl asks MemberServices before every reserve, and
-  BookingManager checks again inside its transaction.
+  only members can reserve them. Only members can book a movie before its release date. BookingSystemImpl
+  asks MemberServices before every reserve, and BookingManager checks again inside its transaction.
 
 ## How no double booking works (R16)
 
@@ -184,10 +184,15 @@ the hold ends.
 | Booking | Who can cancel | When | What happens |
 |---|---|---|---|
 | On hold (unpaid) | the customer who made it | any time before the hold ends | its places are free again at once; for a double feature, both shows are freed together |
-| Paid | Preferred members only | before the (first) show starts | full refund through PaymentService, then CANCELLED with the refund reference |
+| Paid | the customer who made it | before the (first) show starts | refund through PaymentService (all of it for a Preferred member, half for Basic), then CANCELLED with the refund reference; food ordered for the booking is refunded in full |
 
-Basic customers can't cancel after paying. A cancelled booking is kept with its cancel time, so
+The amount comes from `Booking.refundFor(paid, memberLevel)`, so the rule lives in one place, and the
+cancel screen tells a Basic customer how much they get back before they confirm. A cancelled booking is kept with its cancel time, so
 My Bookings still shows it.
+
+Food orders are refunded in full whatever the membership, because a booking can only be cancelled before the
+show starts, so nothing has been picked up yet. The food refunds run in the same transaction as the ticket
+refund, and each one is saved in `food_order_history.refund_reference`, so a food order is never refunded twice.
 
 ## How the objects map to the tables
 
@@ -213,7 +218,7 @@ so the customer can still pay from My Bookings until it ends. After paying it sh
 **MyBookingsPanel.** Every booking of the customer, newest first, with its status:
 - on hold until a time, paid, cancelled, refunded or expired
 - a booking on hold can be paid or cancelled here
-- a paid booking shows its e-tickets, and a Preferred member can cancel it before the show
+- a paid booking shows its e-tickets and can be cancelled before the show (full refund for Preferred, half for Basic)
 - food can be ordered for the chosen e-ticket, and seat services requested for a Luxury seat (TicketExtras)
 
 **TicketCard.** One e-ticket (B07):
@@ -231,6 +236,18 @@ so the customer can still pay from My Bookings until it ends. After paying it sh
 - **B08.** Pressing Pay twice pays once and returns the same tickets.
 
 ## For the UML
+
+The finished diagrams are in `docs/uml/`. For this part:
+
+- Booking, its three subclasses, Ticket and Money: `06-domain`
+- BookingManager, BookingSystemImpl and PaymentService: `03-services`
+- BookingDao and BookingDaoImpl: `04-data-access`
+- TransactionManager: `05-database`
+- PaymentDTO: `07-dto`; BookingVO and TicketVO: `08-vo`
+- BookingException and PaymentException: `09-exceptions`
+- CheckoutDialog, MyBookingsPanel and TicketCard: `02-presentation`
+
+The outline below lists the members of the main classes.
 
 ```
 <<abstract>> Booking

@@ -27,6 +27,10 @@ END;
 IF COL_LENGTH(N'dbo.food_order_history', N'preferred_discount') IS NULL
     ALTER TABLE dbo.food_order_history ADD preferred_discount decimal(19,2) NULL;
 
+-- Set when the booking is cancelled and the food is refunded.
+IF COL_LENGTH(N'dbo.food_order_history', N'refund_reference') IS NULL
+    ALTER TABLE dbo.food_order_history ADD refund_reference nvarchar(60) NULL;
+
 IF COL_LENGTH(N'dbo.booking', N'purchase_member_level') IS NULL
     ALTER TABLE dbo.booking ADD purchase_member_level tinyint NULL;
 
