@@ -23,6 +23,23 @@ spaces or admission tickets, pay (simulated), and manage their bookings. It is o
 - **Preferred membership** ($40, simulated). It gives a full refund on cancelled bookings, 5% off food,
   booking movies before their release date, and booking some shows 24 hours before everyone else.
 
+## UML class diagrams
+
+- Overview — [`docs/uml-class-diagram.png`](docs/uml-class-diagram.png) ([draw.io source](docs/uml-class-diagram.drawio))
+- Diagrams by layer — [`docs/uml/`](docs/uml/) contains PNG images and editable draw.io files.
+
+## Design Patterns
+
+| Pattern | How the project uses it |
+|---|---|
+| Abstract Factory | [`TheaterFamilyFactory`](src/main/java/movies/dao/impl/TheaterFamilyFactory.java) creates matching theaters and screening areas. For example, `IndoorFamilyFactory` pairs an `IndoorTheater` with an `IndoorAuditorium`. |
+| Strategy | [`MovieCatalog.searchMovies()`](src/main/java/movies/service/impl/MovieCatalog.java) uses `PopularitySort` to rank movies by views or `ReleaseDateSort` to show the newest first. Both break ties by title. |
+| Template Method | [`Booking.issueTickets()`](src/main/java/movies/entity/po/booking/Booking.java) checks payment and returns existing tickets if available. Otherwise, it calls `getQuantity()` and `createTicket()` to issue one ticket per seat, space, or person. |
+| Factory Method | [`Booking.createTicket()`](src/main/java/movies/entity/po/booking/Booking.java) lets `SeatBooking`, `ParkingBooking`, and `AdmissionBooking` create a ticket for a seat, a parking space, or general admission. |
+| Facade | [`BookingSystemImpl`](src/main/java/movies/service/impl/BookingSystemImpl.java) gives the GUI one interface for movie searches, bookings, membership, and food orders. It delegates each request to the corresponding service. |
+| Virtual Proxy | [`PosterIcon`](src/main/java/movies/ui/components/PosterIcon.java) waits until Swing first paints a poster to load and scale it. Posters with the same URL and dimensions share the cached image. |
+| Mediator | [`MainFrame`](src/main/java/movies/ui/MainFrame.java) implements `Navigator` so panels can request a screen change without knowing each other. It chooses the seat, parking, or admission screen for a show. |
+
 ## What you need
 
 - **JDK 17 or newer**
@@ -114,16 +131,14 @@ docs/uml/          UML diagrams, one per layer: startup, screens, services, data
                    database, domain, DTOs, VOs, exceptions (.png to view, .drawio to edit in draw.io)
 docs/uml-class-diagram.png  how the layers fit together
 docx/              planning and database documents
-movie_ticketing_uml.png  the class diagram
 ```
 
-The GUI only talks to the `BookingSystem` interface. `BookingSystemImpl` passes each call to the
-service that owns it, the services use the DAOs, and the DAOs run SQL through JDBC.
+The GUI only talks to the `BookingSystem` interface. `BookingSystemImpl` passes each call to the service that owns it, the services use the DAOs, and the DAOs run SQL through JDBC.
 
 ## Team
 
 | Who | Part |
 |---|---|
-| Ygoww | Finding a movie: browse, search, filters, popularity, showtimes; the SQL schema and sample data; the UML |
-| Aum Ghelani | Booking and paying: seat, parking and admission bookings, checkout, My Bookings, e-tickets, cancelling |
-| Molly | Accounts and extras: sign in, register, Account Center, Preferred membership, food and seat services |
+| YUHENG GUO | Finding a movie: browse, search, filters, popularity, showtimes; the SQL schema data; choose seat; the UML |
+| Aum Ghelani | Booking and paying: seat, parking and admission bookings, checkout, My Bookings, e-tickets, cancelling; the UML |
+| Wei-Tung Hung | Accounts and extras: sign in, register, Account Center, Preferred membership, food and seat services; the UML|
