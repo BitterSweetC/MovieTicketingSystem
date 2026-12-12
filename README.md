@@ -17,7 +17,7 @@ spaces or admission tickets, pay (simulated), and manage their bookings. It is o
   same seat: the show is locked in the database while a booking is saved.
 - **My Bookings.** Every booking shows its e-tickets with an 8-character confirmation code. An unpaid hold
   can be paid or cancelled. A paid booking can be cancelled before the show: a Preferred member gets
-  everything back, a Basic customer half.
+  everything back on the tickets, a Basic customer half. Food ordered for the booking is always refunded in full.
 - **Accounts and extras.** Register, sign in, edit your profile, change your password, order food from
   the theater's concession stand or delivery, and request seat services on a Luxury ticket in the first 15 minutes of the show.
 - **Preferred membership** ($40, simulated). It gives a full refund on cancelled bookings, 5% off food,
