@@ -12,7 +12,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * An indoor theater with seated auditoriums. Each indoor theater sets its own extra price per
+ * an indoor theater with seated auditoriums. Each indoor theater sets its own extra price per
  * seat category, so the same seat type can cost more here than in another theater.
  */
 public class IndoorTheater extends Theater {
@@ -45,7 +45,7 @@ public class IndoorTheater extends Theater {
         seatSurcharges.put(category, surcharge);
     }
 
-    // The extra price for that category; zero if the theater has not set one.
+    // the extra price for that category; zero if the theater has not set one
     public Money getSeatSurcharge(SeatCategory category) {
         return seatSurcharges.getOrDefault(category, Money.ZERO);
     }
@@ -54,7 +54,7 @@ public class IndoorTheater extends Theater {
         return Map.copyOf(seatSurcharges);
     }
 
-    // show.basePrice + this theater's surcharge for the seat's category.
+    // show.basePrice + this theater's surcharge for the seat's category
     public Money getSeatPrice(Show show, Seat seat) {
         return show.getBasePrice().plus(getSeatSurcharge(seat.getCategory()));
     }

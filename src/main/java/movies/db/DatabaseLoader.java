@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Initializes a new database from the SQL files. An explicit reload drops all tables and data.
+ * initialize a new database from the SQL files. An explicit reload drops all tables and data.
  * Files are split into batches at lines that contain only GO, as SQL Server tools do.
  */
 public final class DatabaseLoader {
@@ -33,7 +33,7 @@ public final class DatabaseLoader {
         this.sqlDir = sqlDir;
     }
 
-    // The schema file followed by the data files in name order.
+    // the schema file followed by the data files in name order
     public List<Path> scripts() {
         Path schema = sqlDir.resolve(SCHEMA_FILE);
         Path data = sqlDir.resolve(DATA_DIR);
@@ -51,13 +51,13 @@ public final class DatabaseLoader {
     }
 
     /**
-     * Creates the sample data for a missing or empty database. An existing one is left as it is,
+     * create the sample data for a missing or empty database. An existing one is left as it is,
      * so customer data is never replaced.
      */
     public void initializeIfEmpty() {
         try (Connection conn = connections.getServerConnection(); Statement st = conn.createStatement()) {
             boolean hasTables;
-            // NULL when the database does not exist or has no movie table.
+            // NULL when the database does not exist or has no movie table
             try (ResultSet rs = st.executeQuery("SELECT OBJECT_ID(N'movie_ticketing.dbo.movie')")) {
                 rs.next();
                 hasTables = rs.getObject(1) != null;
@@ -72,7 +72,7 @@ public final class DatabaseLoader {
         }
     }
 
-    // Runs every script on one connection, so the data files share one "now" (seed_now).
+    // run every script on one connection, so the data files share one "now" (seed_now)
     public void reload() {
         List<Path> files = scripts();
         try (Connection conn = connections.getServerConnection(); Statement st = conn.createStatement()) {
@@ -119,7 +119,7 @@ public final class DatabaseLoader {
         }
     }
 
-    // Executes one batch and reads every result, so an error in any statement is reported.
+    // execute one batch and read every result, so an error in any statement is reported
     private static void run(Statement st, String sql) throws SQLException {
         boolean isResultSet = st.execute(sql);
         while (true) {

@@ -54,9 +54,6 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * "Book and pay": reserve seats, parking spaces or admissions, check out, cancel, My Bookings and
- * e-tickets. BookingSystemImpl forwards to it.
- *
  * Every use case that changes data runs in one transaction. Reserving first locks the show rows, so
  * two customers can never get the same seat; paying and cancelling first lock the booking row, so they
  * can never both succeed. Every broken rule throws a BookingException with a message for the customer.

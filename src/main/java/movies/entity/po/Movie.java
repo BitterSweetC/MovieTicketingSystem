@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-// A film that can be shown.
+// a film that can be shown
 public class Movie {
 
     private final String movieId;
@@ -44,7 +44,7 @@ public class Movie {
     }
 
     /**
-     * Search filter. Every filter is optional: null or blank means "any".
+     * search filter. Every filter is optional: null or blank means "any".
      * The title matches anywhere, ignoring case; the genre must be one of the movie's genres;
      * the release date keeps movies released on or after that date.
      */
@@ -64,12 +64,12 @@ public class Movie {
         return releasedOnOrAfter == null || !releaseDate.isBefore(releasedOnOrAfter);
     }
 
-    // True if the movie is in its run on that date
+    // true if the movie is in its run on that date
     public boolean isAvailableOnDate(LocalDate date) {
         return !date.isBefore(releaseDate) && !date.isAfter(endDate);
     }
 
-    // One more view of the details page. The database is updated by MovieDao.
+    // one more view of the details page. The database is updated by MovieDao
     public void incrementViewCount() {
         viewCount++;
     }

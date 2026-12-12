@@ -37,7 +37,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
- * The movies playing in every city (or one city) on any night (or one night), and upcoming
+ * the movies playing in every city (or one city) on any night (or one night), and upcoming
  * releases, grouped into poster shelves. Title, genre and release date narrow the search.
  * The customer picks the night and the cinema on the movie's details screen.
  */
@@ -54,7 +54,7 @@ public class BrowsePanel extends JPanel {
     private final BookingSystem service;
     private final Navigator navigator;
     private final JTextField query = new JTextField() {
-        // A hint in the empty field.
+        // a hint in the empty field
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
@@ -70,7 +70,7 @@ public class BrowsePanel extends JPanel {
     private final JButton releasedButton = flatButton(ANY_TIME + "  ▾", "Released on or after");
     private final JButton sortButton = flatButton(MOST_POPULAR + "  ▾", "Sort");
     private final JPanel shelves = new JPanel();
-    // "All cities" followed by every city with a theater; empty until the first load.
+    // "All cities" followed by every city with a theater; empty until the first load
     private List<String> cities = List.of();
     private List<String> genres = List.of();
     private String selectedCity; // null: every city
@@ -80,15 +80,15 @@ public class BrowsePanel extends JPanel {
     private LocalDate selectedReleased; // released on or after; null: any time
     private String selectedSort = MOST_POPULAR;
     private CinemaProgram program;
-    // Movies with a sellable show that match the filters, as searchMovies returned them;
-    // this includes movies that open later and already sell advance tickets.
+    // movies with a sellable show that match the filters, as searchMovies returned them;
+    // this includes movies that open later and already sell advance tickets
     private List<MovieVO> found;
-    // The program and the search load at the same time; each answer is used only if it is the latest.
+    // the program and the search load at the same time; each answer is used only if it is the latest
     private int programRequest;
     private int searchRequest;
     private boolean opening;
 
-    // The city and genre lists, loaded together off the Swing thread.
+    // the city and genre lists, loaded together off the Swing thread
     private record Filters(List<String> cities, List<String> genres) {
     }
 
@@ -225,7 +225,7 @@ public class BrowsePanel extends JPanel {
     }
 
     /**
-     * Loads the program (the nights with shows, coming soon, release days) and runs the search at
+     * load the program (the nights with shows, coming soon, release days) and run the search at
      * the same time; the shelves are drawn once both have arrived. keepShelves leaves the current
      * shelves on screen while they reload, for a return from the details screen.
      */
@@ -264,7 +264,7 @@ public class BrowsePanel extends JPanel {
         return night.equals(LocalDate.now()) ? "Tonight" : UiSupport.day(night);
     }
 
-    // Release dates of the movies this screen can show, marked on the RELEASED calendar.
+    // release dates of the movies this screen can show, marked on the RELEASED calendar
     private Set<LocalDate> releaseDays() {
         Set<LocalDate> days = new HashSet<>();
         program.getTheaters().forEach(venue -> venue.getMovies().forEach(m -> days.add(m.getReleaseDate())));
@@ -272,7 +272,7 @@ public class BrowsePanel extends JPanel {
         return days;
     }
 
-    // Asks the service for the movies with a sellable show that match the filters.
+    // ask the service for the movies with a sellable show that match the filters
     private void search() {
         int request = ++searchRequest;
         MovieSearchDTO filters = new MovieSearchDTO();
@@ -301,14 +301,14 @@ public class BrowsePanel extends JPanel {
         shelves.repaint();
     }
 
-    // Title, genre and release date are search filters; city and night only say where and when.
+    // title, genre and release date are search filters; city and night only say where and when
     private boolean filtering() {
         return !query.getText().isBlank() || !ALL_GENRES.equals(selectedGenre) || selectedReleased != null;
     }
 
-    // Browsing: the most popular movie, then what is playing and what opens later.
+    // browsing: the most popular movie, then what is playing and what opens later
     private void showShelves() {
-        // With any night, a movie that opens later has only advance showtimes; it is listed under Coming Soon.
+        // with any night, a movie that opens later has only advance showtimes; it is listed under Coming Soon
         List<MovieVO> playing = selectedNight != null ? found : found.stream().filter(m -> !opensLater(m)).toList();
         if (!playing.isEmpty()) {
             shelves.add(hero(playing.stream().max(Comparator.comparingInt(MovieVO::getViewCount)).orElseThrow()));
@@ -321,13 +321,13 @@ public class BrowsePanel extends JPanel {
     }
 
     /*
-     * Searching: every match in one list. Split into Now Playing and Coming Soon, a search for movies
+     * searching: every match in one list. Split into Now Playing and Coming Soon, a search for movies
      * released after today left Now Playing empty and looked as if nothing matched.
      */
     private void showResults() {
         List<MovieVO> results = new ArrayList<>(found);
         if (selectedNight == null) {
-            // A movie that opens later without showtimes yet still matches a title, genre or release date.
+            // a movie that opens later without showtimes yet still matches a title, genre or release date
             Set<String> listed = found.stream().map(MovieVO::getMovieId).collect(Collectors.toSet());
             upcoming().stream().filter(m -> !listed.contains(m.getMovieId())).forEach(results::add);
         }
@@ -336,7 +336,7 @@ public class BrowsePanel extends JPanel {
         addShelf("Search Results", count + "  ·  " + filterSummary(), results, "No movies match. Try another title, genre or release date, or press Reset.");
     }
 
-    // For example "released on or after Dec 7, 2026  ·  every city  ·  any night".
+    // for example "released on or after Dec 7, 2026  ·  every city  ·  any night"
     private String filterSummary() {
         List<String> parts = new ArrayList<>();
         String title = query.getText().strip();
@@ -352,19 +352,19 @@ public class BrowsePanel extends JPanel {
         return movie.getReleaseDate().isAfter(program.getToday());
     }
 
-    // The SORT choice, as searchMovies applies it.
+    // the SORT choice, as searchMovies applies it
     private Comparator<MovieVO> order() {
         Comparator<MovieVO> first = MOST_POPULAR.equals(selectedSort) ? Comparator.comparingInt(MovieVO::getViewCount).reversed() : Comparator.comparing(MovieVO::getReleaseDate).reversed();
         return first.thenComparing(MovieVO::getTitle, String.CASE_INSENSITIVE_ORDER);
     }
 
-    // Coming-soon movies may have no shows yet, so searchMovies cannot find them; they are filtered here.
+    // coming-soon movies may have no shows yet, so searchMovies cannot find them; they are filtered here
     private List<MovieVO> upcoming() {
         String title = query.getText().strip().toLowerCase(Locale.ROOT);
         return program.getUpcoming().stream().filter(m -> m.getTitle().toLowerCase(Locale.ROOT).contains(title)).filter(m -> ALL_GENRES.equals(selectedGenre) || m.getGenres().contains(selectedGenre)).filter(m -> selectedReleased == null || !m.getReleaseDate().isBefore(selectedReleased)).sorted(order()).toList();
     }
 
-    // A heading over a row of movie cards that scrolls sideways; subheading may be null.
+    // a heading over a row of movie cards that scrolls sideways; subheading may be null
     private void addShelf(String heading, String subheading, List<MovieVO> movies, String empty) {
         shelves.add(Box.createVerticalStrut(20));
         shelves.add(UiSupport.label(heading, 28, Theme.TEXT, Font.BOLD));
@@ -383,7 +383,7 @@ public class BrowsePanel extends JPanel {
         shelves.add(UiSupport.strip(row));
     }
 
-    // The poster with the title and rating under it; a click opens the movie.
+    // the poster with the title and rating under it; a click opens the movie
     private JButton card(MovieVO movie) {
         JButton card = new JButton();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
@@ -396,17 +396,17 @@ public class BrowsePanel extends JPanel {
         String detail = opensLater(movie) ? "Opens " + UiSupport.DATE.format(movie.getReleaseDate()) : movie.getAgeRating() + "  ·  " + movie.getDurationMinutes() + " min";
         card.add(UiSupport.poster(movie.getPosterFile(), POSTER_WIDTH, POSTER_HEIGHT));
         card.add(Box.createVerticalStrut(6));
-        // A long title wraps onto a second line instead of ending in "…".
+        // a long title wraps onto a second line instead of ending in "…"
         card.add(UiSupport.wrapped(movie.getTitle(), 136, 14, Theme.TEXT, Font.BOLD));
         card.add(Box.createVerticalStrut(4));
         card.add(UiSupport.label(detail, 12, Theme.MUTED, Font.PLAIN));
-        // Every card has the same size, so the posters line up whether a title takes one line or two.
+        // every card has the same size, so the posters line up whether a title takes one line or two
         UiSupport.fixSize(card, POSTER_WIDTH + 8, POSTER_HEIGHT + 80);
         card.addActionListener(e -> openMovie(movie));
         return card;
     }
 
-    // Opens the movie on the selected night; its details screen lists every cinema in the city showing it.
+    // open the movie on the selected night; its details screen lists every cinema in the city showing it
     private void openMovie(MovieVO movie) {
         if (opening || program == null) return;
         opening = true;
@@ -416,13 +416,13 @@ public class BrowsePanel extends JPanel {
         List<LocalDate> dates = shown.getTheaters().stream().flatMap(venue -> venue.getDates().getOrDefault(movie.getMovieId(), List.of()).stream()).distinct().sorted().toList();
         MovieUiWork.run(this, () -> service.viewMovieDetails(movie.getMovieId()), result -> {
             opening = false;
-            // A program reload keeps the city, so only a city change in the meantime cancels the visit.
+            // a program reload keeps the city, so only a city change in the meantime cancels the visit
             if (result != null && Objects.equals(selected, selectedCity))
                 navigator.showMovieDetails(result, selected, dates, night);
         });
     }
 
-    // The most-viewed movie in the results, large, with a button to its showtimes.
+    // the most-viewed movie in the results, large, with a button to its showtimes
     private JPanel hero(MovieVO movie) {
         JButton tickets = UiSupport.button("Get tickets  →", Theme.ACCENT);
         tickets.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -451,7 +451,7 @@ public class BrowsePanel extends JPanel {
         return hero;
     }
 
-    // A list of choices under the button, with the current one marked.
+    // a list of choices under the button, with the current one marked
     private static void showMenu(JButton button, List<String> options, String selected, Consumer<String> choose) {
         if (options.isEmpty()) return; // the lists are still loading
         JPopupMenu menu = new JPopupMenu();
@@ -463,7 +463,7 @@ public class BrowsePanel extends JPanel {
         menu.show(button, 0, button.getHeight());
     }
 
-    // A filter's caption over its button.
+    // a filter's caption over its button
     private static JPanel option(String caption, JButton button) {
         JPanel option = new JPanel(new BorderLayout(0, 4));
         option.setOpaque(false);
@@ -472,7 +472,7 @@ public class BrowsePanel extends JPanel {
         return option;
     }
 
-    // A button that shows only its text.
+    // a button that shows only its text
     private static JButton flatButton(String text, String accessibleName) {
         JButton button = new JButton(text);
         button.setForeground(Theme.TEXT);

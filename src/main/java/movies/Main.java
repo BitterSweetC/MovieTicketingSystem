@@ -35,7 +35,7 @@ import javax.swing.SwingUtilities;
 import java.util.Locale;
 import java.time.Clock;
 
-// Wires the Impl classes together and starts Swing on the EDT.
+// wire the Impl classes together and start Swing on the EDT
 public final class Main {
 
     private Main() {
@@ -73,7 +73,7 @@ public final class Main {
             ConnectionFactory connections = ConnectionFactory.fromProperties();
             new DatabaseLoader(connections, DatabaseLoader.DEFAULT_DIR).initializeIfEmpty();
             try (java.sql.Connection ignored = connections.getConnection()) {
-                // Confirm that the application's database can be opened after first-time setup.
+                // confirm that the application's database can be opened after first-time setup
             }
             return connections;
         } catch (DataAccessException | java.sql.SQLException e) {

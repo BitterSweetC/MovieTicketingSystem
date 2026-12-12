@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * One showing of one movie in one screening area at one time.
+ * one showing of one movie in one screening area at one time.
  * A double feature is two Shows that share a pairId and are sold in one booking.
  * Times are half-open [startTime, endTime), so back-to-back shows do not conflict.
  */
@@ -41,7 +41,7 @@ public class Show {
         return endTime.isAfter(startTime);
     }
 
-    // True if both shows are in the same area and their times overlap.
+    // true if both shows are in the same area and their times overlap
     public boolean conflictsWith(Show other) {
         if (other == null || other.showId.equals(showId)) {
             return false;
@@ -56,7 +56,7 @@ public class Show {
         return startTime.toLocalDate().equals(date);
     }
 
-    // A single show sells until it starts. For a pair, use the first show's start.
+    // a single show sells until it starts. For a pair, use the first show's start
     public boolean isBookable(LocalDateTime now) {
         return now.isBefore(startTime);
     }
@@ -66,7 +66,7 @@ public class Show {
     }
 
     /**
-     * True if the other show is a valid partner for a double feature: same pairId,
+     * true if the other show is a valid partner for a double feature: same pairId,
      * same area, same date, a different movie, and no overlap.
      */
     public boolean isValidPartner(Show other) {
@@ -80,7 +80,7 @@ public class Show {
     public LocalDateTime getEndTime() { return endTime; }
     public Money getBasePrice() { return basePrice; }
     public String getPairId() { return pairId; }
-    // Null unless the show has early booking.
+    // null unless the show has early booking
     public LocalDateTime getSalesOpenAt() { return salesOpenAt; }
 
     @Override

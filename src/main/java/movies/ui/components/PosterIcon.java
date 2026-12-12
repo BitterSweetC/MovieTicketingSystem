@@ -11,7 +11,7 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
-// Proxy for a poster image
+// proxy for a poster image
 public class PosterIcon implements Icon {
     private static final Map<String, Icon> CACHE = new HashMap<>();
 
@@ -44,7 +44,7 @@ public class PosterIcon implements Icon {
         real.paintIcon(c, g, x, y);
     }
 
-    // Loads the file and fits it to the frame
+    // load the file and fit it to the frame
     private Icon load() {
         Image image = new ImageIcon(url).getImage();
         if (image.getWidth(null) <= 0 || image.getHeight(null) <= 0) {
@@ -53,7 +53,7 @@ public class PosterIcon implements Icon {
         return new ImageIcon(fillFrame(image, width, height));
     }
 
-    // scales the image to cover the whole frame and trims what overflows, centred
+    // scale the image to cover the whole frame and trim what overflows, centred
     private static BufferedImage fillFrame(Image image, int width, int height) {
         double scale = Math.max((double) width / image.getWidth(null), (double) height / image.getHeight(null));
         int drawWidth = Math.max(1, (int) Math.ceil(image.getWidth(null) * scale));

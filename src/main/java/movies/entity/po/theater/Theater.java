@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A theater of one kind. It holds its screening areas; an area does
+ * a theater of one kind. It holds its screening areas; an area does
  * not point back to its theater. Each subclass says which areas it accepts and how many shows
  * one booking covers.
  */
@@ -28,16 +28,16 @@ public abstract class Theater {
         this.address = address == null ? "" : address;
     }
 
-    // True if this kind of theater can hold that kind of area.
+    // true if this kind of theater can hold that kind of area
     public abstract boolean supportsArea(ScreeningArea area);
 
-    // 1 for indoor; 2 for outdoor and drive-in, which always sell a double feature.
+    // 1 for indoor; 2 for outdoor and drive-in, which always sell a double feature
     public abstract int getShowsPerBooking();
 
-    // Matches theater.venue_type, which the DAO reads to pick the subclass.
+    // match theater.venue_type, which the DAO reads to pick the subclass
     public abstract VenueType getVenueType();
 
-    // "Indoor", "Outdoor" or "Drive-in", for the screens.
+    // "Indoor", "Outdoor" or "Drive-in", for the screens
     public String getVenueLabel() {
         return getVenueType().getDisplayName();
     }

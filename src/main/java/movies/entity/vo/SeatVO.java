@@ -7,7 +7,7 @@ import movies.entity.po.area.Seat;
 
 import java.util.List;
 
-// One seat on the seat map. priceText is a plain amount such as "22.00". status 0 = free, 1 = taken.
+// one seat on the seat map. priceText is a plain amount such as "22.00". status 0 = free, 1 = taken
 public class SeatVO {
 
     public static final int FREE = 0;

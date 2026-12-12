@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * A film's information and, for the chosen night, every cinema showing it with its showtimes:
+ * a film's information and, for the chosen night, every cinema showing it with its showtimes:
  * in one city, or in every city grouped by city. Clicking a showtime opens its seat, parking or
  * admission screen.
  */
@@ -56,7 +56,7 @@ public class MovieDetailsPanel extends JPanel {
         results.setAlignmentX(LEFT_ALIGNMENT);
     }
 
-    // dates: the nights this movie plays; initialDate: the night picked on the browse screen, or null for the first one.
+    // dates: the nights this movie plays; initialDate: the night picked on the browse screen, or null for the first one
     public void show(MovieVO movie, String city, List<LocalDate> dates, LocalDate initialDate) {
         this.movie = movie;
         this.city = city;
@@ -99,7 +99,7 @@ public class MovieDetailsPanel extends JPanel {
             } else if (theaters.isEmpty()) {
                 results.add(message("No remaining showtimes " + where() + " on " + UiSupport.day(date) + "."));
             } else {
-                // findShows sorts by city, so with every city each city's cinemas come together under its name.
+                // findShows sorts by city, so with every city each city's cinemas come together under its name
                 String shownCity = null;
                 for (TheaterShowtimesVO theater : theaters) {
                     if (selectedCity == null && !theater.getCity().equals(shownCity)) {
@@ -171,7 +171,7 @@ public class MovieDetailsPanel extends JPanel {
         card.add(UiSupport.label(theater.getTheaterName(), 20, Theme.TEXT, Font.BOLD));
         card.add(Box.createVerticalStrut(5));
         card.add(UiSupport.label(theater.getVenueLabel() + "  ·  " + theater.getAddress(), 13, Theme.MUTED, Font.PLAIN));
-        // One row per area and its format (B11), with the times in order.
+        // one row per area and its format (B11), with the times in order
         Map<String, List<ShowtimeVO>> byArea = theater.getShowtimes().stream().sorted(Comparator.comparing(ShowtimeVO::getStartTime)).collect(Collectors.groupingBy(show -> show.getAreaName() + (show.getFormatLabel().isBlank() ? "" : "  ·  " + show.getFormatLabel()), LinkedHashMap::new, Collectors.toList()));
         for (Map.Entry<String, List<ShowtimeVO>> area : byArea.entrySet()) {
             card.add(Box.createVerticalStrut(20));

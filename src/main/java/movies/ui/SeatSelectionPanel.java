@@ -38,7 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Selects real seats from an indoor show's auditorium map, preserving its gaps and seat types. */
+/** select real seats from an indoor show's auditorium map, preserving its gaps and seat types */
 public class SeatSelectionPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final Color MUTED = new Color(168, 174, 184);
@@ -58,7 +58,7 @@ public class SeatSelectionPanel extends JPanel {
     private final List<SeatButton> buttons = new ArrayList<>();
 
     private transient ShowtimeVO showtime;
-    // Counts seat map requests, so an answer that comes back after a newer request is ignored.
+    // count seat map requests, so an answer that comes back after a newer request is ignored
     private int mapRequest;
 
     public SeatSelectionPanel(BookingSystem bookingSystem, Navigator navigator) {
@@ -67,7 +67,7 @@ public class SeatSelectionPanel extends JPanel {
         this.navigator = navigator;
         setBackground(Theme.BACKGROUND);
 
-        // Header: the theater and show on the left, a close button on the right.
+        // header: the theater and show on the left, a close button on the right
         JPanel header = new JPanel(new BorderLayout(18, 0));
         header.setBackground(Theme.BACKGROUND);
         header.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(51, 53, 59)), new EmptyBorder(16, 26, 16, 24)));
@@ -92,7 +92,7 @@ public class SeatSelectionPanel extends JPanel {
         header.add(close, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
 
-        // Body: the movie on the left, the screen and the seat map on the right.
+        // body: the movie on the left, the screen and the seat map on the right
         JPanel body = new JPanel(new BorderLayout(22, 0));
         body.setBackground(Theme.BACKGROUND);
         body.setBorder(new EmptyBorder(22, 26, 16, 26));
@@ -117,13 +117,13 @@ public class SeatSelectionPanel extends JPanel {
         body.add(right, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);
 
-        // Bottom bar: the picked seats on the left, the button to checkout on the right.
+        // bottom bar: the picked seats on the left, the button to checkout on the right
         JPanel bottom = new JPanel(new BorderLayout(20, 0));
         bottom.setBackground(Theme.BACKGROUND);
         bottom.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(51, 53, 59)), new EmptyBorder(14, 26, 14, 26)));
         bottom.add(selection, BorderLayout.CENTER);
         reserve.setForeground(Theme.TEXT);
-        // Without this the macOS look and feel ignores the background and draws only the text.
+        // without this the macOS look and feel ignores the background and draws only the text
         reserve.setOpaque(true);
         reserve.setFont(reserve.getFont().deriveFont(Font.BOLD, 14f));
         reserve.setFocusPainted(false);
@@ -132,7 +132,7 @@ public class SeatSelectionPanel extends JPanel {
         reserve.addActionListener(e -> reserve());
         bottom.add(reserve, BorderLayout.EAST);
         add(bottom, BorderLayout.SOUTH);
-        // No seat is picked yet: this sets the starting text and disables the button.
+        // no seat is picked yet: this sets the starting text and disables the button
         updateSelection();
     }
 
@@ -162,7 +162,7 @@ public class SeatSelectionPanel extends JPanel {
         return screen;
     }
 
-    // Fills the header and the movie column for a show, then loads its seats.
+    // fill the header and the movie column for a show, then load its seats
     public void show(ShowtimeVO showtime) {
         this.showtime = showtime;
         String day = UiSupport.day(showtime.getStartTime().toLocalDate());
@@ -187,7 +187,7 @@ public class SeatSelectionPanel extends JPanel {
         refresh();
     }
 
-    // Reload availability so seats reserved in another window are reflected here.
+    // reload availability so seats reserved in another window are reflected here
     public void refresh() {
         if (showtime == null) return;
         buttons.clear();
@@ -226,12 +226,12 @@ public class SeatSelectionPanel extends JPanel {
         mapHolder.repaint();
     }
 
-    // Centers the seats under the screen itself and puts the legend just to their left.
+    // center the seats under the screen itself and put the legend just to their left
     private static JPanel seating(JPanel grid, JPanel legend) {
         JPanel seating = new JPanel(null) {
             @Override
             public Dimension getPreferredSize() {
-                // Room for the legend on both sides, so the seats stay in the middle.
+                // room for the legend on both sides, so the seats stay in the middle
                 Dimension seats = grid.getPreferredSize();
                 return new Dimension(seats.width + 2 * (LEGEND_WIDTH + 12), seats.height);
             }
@@ -250,7 +250,7 @@ public class SeatSelectionPanel extends JPanel {
         return seating;
     }
 
-    // One line per row, with the row name at both ends. A missing seat number stays blank: the aisle is a gap, not fake seats.
+    // one line per row, with the row name at both ends. A missing seat number stays blank: the aisle is a gap, not fake seats
     private JPanel buildGrid(SeatMapVO map) {
         Map<String, SeatVO> seatsByPlace = new HashMap<>();
         for (SeatVO seat : map.getSeats()) {
@@ -261,7 +261,7 @@ public class SeatSelectionPanel extends JPanel {
         grid.setLayout(new BoxLayout(grid, BoxLayout.Y_AXIS));
         grid.setOpaque(false);
         for (String row : map.getRows()) {
-            // With the seats' margins above and below, rows stay 15 px apart.
+            // with the seats' margins above and below, rows stay 15 px apart
             if (grid.getComponentCount() > 0) grid.add(Box.createVerticalStrut(9));
             JPanel line = new JPanel();
             line.setLayout(new BoxLayout(line, BoxLayout.X_AXIS));
@@ -269,7 +269,7 @@ public class SeatSelectionPanel extends JPanel {
             line.setAlignmentX(Component.CENTER_ALIGNMENT);
             line.add(rowLabel(row));
             for (int number = 1; number <= map.getMaxSeatNumber(); number++) {
-                // No strut between seats: each SeatButton's margin, where a selected seat grows, is the gap.
+                // no strut between seats: each SeatButton's margin, where a selected seat grows, is the gap
                 if (number > 1 && number == aisleAfter + 1) line.add(Box.createHorizontalStrut(14));
                 SeatVO seat = seatsByPlace.get(row + "-" + number);
                 if (seat == null) {
@@ -288,7 +288,7 @@ public class SeatSelectionPanel extends JPanel {
         return grid;
     }
 
-    // The seat types of this room in the middle, and what the symbols mean at the bottom.
+    // the seat types of this room in the middle, and what the symbols mean at the bottom
     private static JPanel buildLegend(SeatMapVO map) {
         JPanel centeredTiers = new JPanel(new GridBagLayout());
         centeredTiers.setOpaque(false);
@@ -313,13 +313,13 @@ public class SeatSelectionPanel extends JPanel {
         return legend;
     }
 
-    // One entry per seat type in this room: its color, name, price, rows and facilities.
+    // one entry per seat type in this room: its color, name, price, rows and facilities
     private static JPanel buildTiers(SeatMapVO map) {
         JPanel tiers = new JPanel();
         tiers.setOpaque(false);
         tiers.setLayout(new BoxLayout(tiers, BoxLayout.Y_AXIS));
         for (SeatCategory category : SeatCategory.values()) {
-            // The seats come sorted row by row, so the rows are collected front to back.
+            // the seats come sorted row by row, so the rows are collected front to back
             String price = null;
             List<String> rows = new ArrayList<>();
             for (SeatVO seat : map.getSeats()) {
@@ -327,7 +327,7 @@ public class SeatSelectionPanel extends JPanel {
                 if (price == null) price = seat.getPriceText();
                 if (!rows.contains(seat.getRow())) rows.add(seat.getRow());
             }
-            // This room has no seats of this type.
+            // this room has no seats of this type
             if (rows.isEmpty()) continue;
             JPanel tier = new JPanel();
             tier.setOpaque(false);
@@ -363,7 +363,7 @@ public class SeatSelectionPanel extends JPanel {
         return buttons.stream().filter(SeatButton::isSelected).map(SeatButton::getSeat).toList();
     }
 
-    // Shows the picked seats and their total. The button only works for a show that is still on sale.
+    // show the picked seats and their total. The button only works for a show that is still on sale
     private void updateSelection() {
         List<SeatVO> picked = selectedSeats();
         if (picked.isEmpty()) {
@@ -385,7 +385,7 @@ public class SeatSelectionPanel extends JPanel {
         }
     }
 
-    // The button is blue only while it can be clicked.
+    // the button is blue only while it can be clicked
     private void setReserveButton(String text, boolean enabled) {
         reserve.setText(text);
         reserve.setEnabled(enabled);
@@ -411,7 +411,7 @@ public class SeatSelectionPanel extends JPanel {
         return label;
     }
 
-    // A colored circle and its labels on one line, used for both seat types and seat symbols.
+    // a colored circle and its labels on one line, used for both seat types and seat symbols
     private static JPanel keyItem(Color color, String symbol, JLabel... labels) {
         JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         item.setOpaque(false);
@@ -422,8 +422,8 @@ public class SeatSelectionPanel extends JPanel {
         return item;
     }
 
-    // Text that wraps at the given width. Its height is fixed to the wrapped lines, because BoxLayout
-    // would otherwise stretch a short text and leave an empty gap below it.
+    // text that wraps at the given width. Its height is fixed to the wrapped lines, because BoxLayout
+    // would otherwise stretch a short text and leave an empty gap below it
     private static JTextArea wrappedText(String value, int width, int size, Color color, int style) {
         JTextArea text = new JTextArea(value);
         text.setOpaque(false);
@@ -433,14 +433,14 @@ public class SeatSelectionPanel extends JPanel {
         text.setWrapStyleWord(true);
         text.setForeground(color);
         text.setFont(text.getFont().deriveFont(style, (float) size));
-        // Giving it the width first lets it work out how many lines it needs.
+        // giving it the width first lets it work out how many lines it needs
         text.setSize(width, 10000);
         UiSupport.fixSize(text, width, text.getPreferredSize().height);
         text.setAlignmentX(Component.LEFT_ALIGNMENT);
         return text;
     }
 
-    // Compact circular markers keep the legend distinct from selectable seats on the map.
+    // compact circular markers keep the legend distinct from selectable seats on the map
     private static JLabel swatch(Color color, String symbol) {
         JLabel label = new JLabel(symbol, JLabel.CENTER) {
             @Override
@@ -465,7 +465,7 @@ public class SeatSelectionPanel extends JPanel {
         return label;
     }
 
-    // Left aligned, so it lines up in the BoxLayout columns of this screen.
+    // left aligned, so it lines up in the BoxLayout columns of this screen
     private static JLabel label(String text, int size, Color color, int style) {
         JLabel label = UiSupport.label(text, size, color, style);
         label.setAlignmentX(Component.LEFT_ALIGNMENT);

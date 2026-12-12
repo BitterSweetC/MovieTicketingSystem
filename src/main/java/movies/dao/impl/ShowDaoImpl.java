@@ -32,7 +32,7 @@ import static movies.dao.impl.JdbcSupport.isBlank;
 import static movies.dao.impl.JdbcSupport.placeholders;
 import static movies.dao.impl.JdbcSupport.toTimestamp;
 
-// Reads show rows, then attaches the Movie (MovieDao) and the ScreeningArea (TheaterDao).
+// read show rows, then attach the Movie (MovieDao) and the ScreeningArea (TheaterDao)
 public class ShowDaoImpl implements ShowDao {
 
     private static final String COLUMNS = "s.show_id, s.movie_id, s.area_id, s.start_time, s.end_time, s.base_price, s.pair_id, s.sales_open_at";
@@ -145,7 +145,7 @@ public class ShowDaoImpl implements ShowDao {
         }
     }
 
-    // One row of the show table, kept until the connection is closed and the movie and area can be loaded.
+    // one row of the show table, kept until the connection is closed and the movie and area can be loaded
     private static final class Row {
         private final String showId;
         private final String movieId;
@@ -170,7 +170,7 @@ public class ShowDaoImpl implements ShowDao {
 
     private List<Show> query(String sql, Object... params) {
         List<Row> rows = readRows(sql, params);
-        // Movies and areas are shared by many shows: load each one once per query.
+        // movies and areas are shared by many shows: load each one once per query
         Map<String, Movie> movies = new HashMap<>();
         Map<String, ScreeningArea> areas = new HashMap<>();
         for (Row row : rows) {

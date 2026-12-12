@@ -18,7 +18,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.math.BigDecimal;
 
-/** General admission for an outdoor double feature: capacity is shared by both shows. */
+/** general admission for an outdoor double feature: capacity is shared by both shows */
 public class AdmissionPanel extends JPanel {
     private static final int MAX_PER_BOOKING = 10;
 
@@ -70,7 +70,7 @@ public class AdmissionPanel extends JPanel {
         content.setBorder(new EmptyBorder(36, 48, 36, 48));
         content.add(info, BorderLayout.CENTER);
         content.add(order, BorderLayout.EAST);
-        // At the top of a BorderLayout the content keeps its own height instead of stretching to fill the window.
+        // at the top of a BorderLayout the content keeps its own height instead of stretching to fill the window
         JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
         top.add(content, BorderLayout.NORTH);

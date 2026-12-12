@@ -20,10 +20,6 @@ import java.awt.Dialog;
 import java.awt.Rectangle;
 import java.time.LocalDate;
 
-/**
- * The main window: one CardLayout that switches between screens.
- * Account screens lead to movie browsing and seat selection.
- */
 public class MainFrame extends JFrame implements Navigator {
 
     private static final long serialVersionUID = 1L;
@@ -73,7 +69,7 @@ public class MainFrame extends JFrame implements Navigator {
         content.add(parkingPanel, PARKING);
         content.add(admissionPanel, ADMISSION);
         content.add(myBookingsPanel, MY_BOOKINGS);
-        // Adds the food and seat service buttons to My Bookings.
+        // add the food and seat service buttons to My Bookings
         new TicketExtras(this, bookingSystem, myBookingsPanel, this::isPreferred);
 
         content.add(new LoginPanel(accounts, this::onSignedIn, this::showRegistration), LOGIN);
@@ -148,7 +144,7 @@ public class MainFrame extends JFrame implements Navigator {
         return bookingSystem;
     }
 
-    // Set by the login screen.
+    // set by the login screen
     public void setCurrentCustomerId(String customerId) {
         this.currentCustomerId = customerId;
     }

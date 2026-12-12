@@ -5,7 +5,7 @@ import movies.entity.po.Movie;
 import java.time.LocalDate;
 import java.util.List;
 
-// A movie as shown on the browse screen and the details view, with its view count.
+// a movie as shown on the browse screen and the details view, with its view count
 public class MovieVO {
 
     private String movieId;

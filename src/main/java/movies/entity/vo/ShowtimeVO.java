@@ -5,7 +5,7 @@ import movies.entity.enums.VenueType;
 import java.time.LocalDateTime;
 
 /**
- * One choice on the showtimes screen: a single show, or a double feature (both movies).
+ * one choice on the showtimes screen: a single show, or a double feature (both movies).
  * showId is the show to pass to the selection screens (the first show of a pair).
  * venueType picks the selection screen: seats, admissions or parking.
  * priceText is a plain amount such as "12.00": the base price, or the pair's price.

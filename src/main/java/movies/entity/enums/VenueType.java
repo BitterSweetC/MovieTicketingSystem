@@ -1,6 +1,6 @@
 package movies.entity.enums;
 
-// Kind of theater
+// kind of theater
 public enum VenueType {
     INDOOR("Indoor"),
     OUTDOOR("Outdoor"),

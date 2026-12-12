@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.Properties;
 
 /**
- * Opens JDBC connections to SQL Server using db.properties (url, user, password).
+ * open JDBC connections to SQL Server using db.properties (url, user, password).
  * The file is read from the classpath first,
  * then from src/main/resources/db.properties under the working directory.
  * db.properties is never committed; copy db.properties.example and fill in the password.
@@ -34,12 +34,12 @@ public class ConnectionFactory {
         this.password = properties.getProperty("db.password", "");
     }
 
-    // Reads db.properties; throws DataAccessException with a clear message if it is missing.
+    // read db.properties; throw DataAccessException with a clear message if it is missing
     public static ConnectionFactory fromProperties() {
         return new ConnectionFactory(loadProperties());
     }
 
-    // True if db.properties can be found.
+    // true if db.properties can be found
     public static boolean isConfigured() {
         try {
             return !loadProperties().getProperty("db.url", "").isBlank();
@@ -69,7 +69,7 @@ public class ConnectionFactory {
         throw new DataAccessException(RESOURCE + " not found. Copy src/main/resources/db.properties.example " + "to db.properties and fill in the database password.");
     }
 
-    // A new connection; the caller closes it.
+    // a new connection; the caller closes it
     public Connection getConnection() {
         if (url.isBlank()) {
             throw new DataAccessException("db.url is empty in " + RESOURCE);
@@ -81,7 +81,7 @@ public class ConnectionFactory {
         }
     }
 
-    /** Opens the server's master database so first-time setup can create the application database. */
+    /** open the server's master database so first-time setup can create the application database */
     public Connection getServerConnection() {
         if (url.isBlank()) {
             throw new DataAccessException("db.url is empty in " + RESOURCE);

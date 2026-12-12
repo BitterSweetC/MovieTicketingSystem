@@ -2,7 +2,7 @@ package movies.entity.po.area;
 
 import java.util.Objects;
 
-// A parking space in a drive-in lot. Free or taken is worked out per show, never stored here.
+// a parking space in a drive-in lot. Free or taken is worked out per show, never stored here
 public class ParkingSpace {
 
     private final String spaceId;

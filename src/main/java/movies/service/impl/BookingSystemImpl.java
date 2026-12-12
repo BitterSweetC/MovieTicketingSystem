@@ -30,10 +30,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Facade: forwards each call to the class of its feature owner (MovieCatalog, BookingManager,
- * MemberServices, FoodService), so the three of us never edit the same service class.
- */
 public class BookingSystemImpl implements BookingSystem {
 
     private final MovieCatalog movieCatalog;

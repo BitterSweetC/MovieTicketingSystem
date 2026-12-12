@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * The seat map of one indoor show. rows lists the row labels front to back; maxSeatNumber
+ * the seat map of one indoor show. rows lists the row labels front to back; maxSeatNumber
  * is the grid width. A row may have gaps (a seat number that does not exist), so the screen
  * places each seat by row and number.
  */

@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-// A drive-in lot that sells parking spaces instead of seats.
+// a drive-in lot that sells parking spaces instead of seats
 public class DriveInScreeningArea extends ScreeningArea {
 
     private final List<ParkingSpace> parkingSpaces = new ArrayList<>();

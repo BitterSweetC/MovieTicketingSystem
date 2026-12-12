@@ -1,6 +1,6 @@
 package movies.entity.enums;
 
-// Accessibility of a seat. NONE is stored as an empty string in seat.accessibility_type.
+// accessibility of a seat. NONE is stored as an empty string in seat.accessibility_type
 public enum AccessibilityType {
     NONE("", ""),
     WHEELCHAIR("WHEELCHAIR", "Wheelchair space"),

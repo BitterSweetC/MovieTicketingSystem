@@ -2,9 +2,6 @@ package movies.ui.components;
 
 import java.awt.Color;
 
-/**
- * Shared cool dark surfaces and a deep blue accent for actions and highlights.
- */
 public final class Theme {
 
     public static final Color BACKGROUND = new Color(17, 21, 29);

@@ -4,7 +4,7 @@ import movies.entity.enums.VenueType;
 import movies.entity.po.area.OutdoorScreeningArea;
 import movies.entity.po.area.ScreeningArea;
 
-// An open-air theater: general admission, always a double feature, food by delivery only.
+// an open-air theater: general admission, always a double feature, food by delivery only
 public class OutdoorTheater extends Theater {
 
     public OutdoorTheater(String theaterId, String name, String city, String address) {

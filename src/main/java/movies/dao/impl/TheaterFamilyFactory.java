@@ -7,7 +7,6 @@ import movies.entity.po.theater.Theater;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-// Each concrete factory creates one compatible theater and screening-area family.
 interface TheaterFamilyFactory {
     Theater createTheater(String id, String name, String city, String address);
 

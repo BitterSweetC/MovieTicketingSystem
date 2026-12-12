@@ -9,7 +9,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Runs database work for the movie browsing and selection screens off the Swing event thread. */
+/** run database work for the movie browsing and selection screens off the Swing event thread */
 final class MovieUiWork {
 
     private MovieUiWork() {

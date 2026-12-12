@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What the browse screen shows for one city, or for every city: each theater's movies and the
+ * what the browse screen shows for one city, or for every city: each theater's movies and the
  * nights they play, the coming-soon list, and today's date.
  */
 public class CinemaProgram {
@@ -32,7 +32,7 @@ public class CinemaProgram {
     public LocalDate getToday() { return today; }
     public void setToday(LocalDate today) { this.today = today; }
 
-    /** One theater in the program. dates maps a movieId to the days that movie has shows here. */
+    /** one theater in the program. dates maps a movieId to the days that movie has shows here */
     public static class Venue {
 
         private String id;
@@ -62,7 +62,7 @@ public class CinemaProgram {
         public Map<String, List<LocalDate>> getDates() { return dates; }
         public void setDates(Map<String, List<LocalDate>> dates) { this.dates = dates; }
 
-        // The theater picker shows venues by name.
+        // the theater picker shows venues by name
         @Override
         public String toString() { return name; }
     }

@@ -5,7 +5,7 @@ import movies.entity.enums.SortBy;
 import java.time.LocalDate;
 
 /**
- * Browse and search filters. viewingDate is the night out; null means any night from today on.
+ * browse and search filters. viewingDate is the night out; null means any night from today on.
  * releaseDate keeps movies released on or after it. Blank or null filters mean "any"; a blank
  * city means every city.
  */

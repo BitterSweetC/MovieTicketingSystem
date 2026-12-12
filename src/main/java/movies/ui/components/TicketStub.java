@@ -13,10 +13,6 @@ import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.RoundRectangle2D;
 
-/**
- * A paper cinema ticket: blue card, a half-circle bite out of the top and bottom edge, and a
- * dashed tear line between the main part and the stub on the right.
- */
 public final class TicketStub extends JComponent {
 
     private static final int STUB_WIDTH = 130;

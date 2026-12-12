@@ -2,7 +2,7 @@ package movies.entity.vo;
 
 import java.util.List;
 
-/** A theater and the movies with upcoming shows on the selected day. */
+/** a theater and the movies with upcoming shows on the selected day */
 public class TheaterMoviesVO {
 
     private String theaterId;

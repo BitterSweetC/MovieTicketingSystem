@@ -22,7 +22,7 @@ import java.awt.Font;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Drive-in tickets are sold per car; a free parking space is assigned to each car on reservation. */
+/** drive-in tickets are sold per car; a free parking space is assigned to each car on reservation */
 public class ParkingSelectionPanel extends JPanel {
     private static final int MAX_CARS = 10;
 
@@ -153,7 +153,7 @@ public class ParkingSelectionPanel extends JPanel {
         int requestedCars = cars;
         String customerId = navigator.getCurrentCustomerId();
         MovieUiWork.run(this, () -> {
-            // Refresh at the moment of booking; the booking service must also recheck in its transaction.
+            // refresh at the moment of booking; the booking service must also recheck in its transaction
             List<String> freeIds = bookingSystem.getParkingMap(showId).stream().filter(ParkingSpaceVO::isFree).limit(requestedCars).map(ParkingSpaceVO::getSpaceId).toList();
             if (freeIds.size() < requestedCars) {
                 throw new BookingException("Not enough parking spaces remain. Please choose fewer cars.");

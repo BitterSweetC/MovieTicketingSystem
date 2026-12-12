@@ -5,7 +5,7 @@ import movies.entity.po.theater.Theater;
 
 import java.util.List;
 
-// One theater on the showtimes screen with the showtimes of the chosen movie there.
+// one theater on the showtimes screen with the showtimes of the chosen movie there
 public class TheaterShowtimesVO {
 
     private String theaterId;

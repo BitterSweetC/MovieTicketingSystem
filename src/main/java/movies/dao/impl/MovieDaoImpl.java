@@ -24,7 +24,7 @@ import static movies.dao.impl.JdbcSupport.toTimestamp;
 
 public class MovieDaoImpl implements MovieDao {
 
-    // One movie row before its genres are loaded.
+    // one movie row before its genres are loaded
     private static final class MovieRow {
         private final String id;
         private final String title;
@@ -121,7 +121,7 @@ public class MovieDaoImpl implements MovieDao {
         }
     }
 
-    // Runs a movie query and fills in the genres of every movie found.
+    // run a movie query and fill in the genres of every movie found
     private List<Movie> query(String sql, Object... params) {
         try (Connection conn = connections.getConnection()) {
             Map<String, MovieRow> rows = new LinkedHashMap<>();

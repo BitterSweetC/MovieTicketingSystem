@@ -3,7 +3,7 @@ package movies.entity.vo;
 import movies.entity.Money;
 import movies.entity.po.area.ParkingSpace;
 
-// One parking space of a drive-in double feature. priceText is a plain amount; status 0 = free, 1 = taken.
+// one parking space of a drive-in double feature. priceText is a plain amount; status 0 = free, 1 = taken
 public class ParkingSpaceVO {
 
     public static final int FREE = 0;

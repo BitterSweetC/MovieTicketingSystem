@@ -2,7 +2,7 @@ package movies.entity.enums;
 
 import java.util.List;
 
-// Seat level in an indoor auditorium. The extra price is set by each theater, not here.
+// seat level in an indoor auditorium. The extra price is set by each theater, not here
 public enum SeatCategory {
     BASIC("Basic", List.of("Standard seat")),
     ENHANCED("Enhanced", List.of("Recliner", "Extra legroom")),
@@ -20,7 +20,7 @@ public enum SeatCategory {
         return displayName;
     }
 
-    // Facilities every seat of this category has.
+    // facilities every seat of this category has
     public List<String> getFacilities() {
         return facilities;
     }

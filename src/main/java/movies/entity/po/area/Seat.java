@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A seat in an indoor auditorium. It has no price and no booked flag: the price comes from the
+ * a seat in an indoor auditorium. It has no price and no booked flag: the price comes from the
  * theater and the show, and free or taken is worked out per show from active bookings.
  */
 public class Seat {
@@ -30,12 +30,12 @@ public class Seat {
         this.accessibilityType = accessibilityType == null ? AccessibilityType.NONE : accessibilityType;
     }
 
-    // The label printed on the seat, for example "A5".
+    // the label printed on the seat, for example "A5"
     public String getLabel() {
         return row + number;
     }
 
-    // What the seat offers: its category's facilities, plus wheelchair or companion use.
+    // what the seat offers: its category's facilities, plus wheelchair or companion use
     public List<String> getFacilities() {
         List<String> facilities = new ArrayList<>(category.getFacilities());
         if (accessibilityType != AccessibilityType.NONE) {

@@ -1,6 +1,6 @@
 package movies.entity.po.area;
 
-// An outdoor area without seats: it sells general admissions up to its capacity.
+// an outdoor area without seats: it sells general admissions up to its capacity
 public class OutdoorScreeningArea extends ScreeningArea {
 
     private final int admissionCapacity;
@@ -19,7 +19,7 @@ public class OutdoorScreeningArea extends ScreeningArea {
         return admissionCapacity;
     }
 
-    // Where delivered food is handed over.
+    // where delivered food is handed over
     public String getPickupPoint() {
         return pickupPoint;
     }

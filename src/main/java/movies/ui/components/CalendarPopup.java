@@ -32,7 +32,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
- * A month calendar in a popup, styled like the browse screen's dropdown menus. Days the caller
+ * a month calendar in a popup, styled like the browse screen's dropdown menus. Days the caller
  * does not allow are dimmed, marked days get a dot, and a link at the bottom clears the choice.
  */
 public class CalendarPopup extends JPopupMenu {
@@ -167,7 +167,7 @@ public class CalendarPopup extends JPopupMenu {
         return footer;
     }
 
-    // Six rows always, so the popup keeps its size from month to month.
+    // six rows always, so the popup keeps its size from month to month
     private void showMonth() {
         monthLabel.setText(MONTH.format(month));
         grid.removeAll();

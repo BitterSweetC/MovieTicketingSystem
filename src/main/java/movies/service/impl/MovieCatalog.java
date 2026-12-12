@@ -46,13 +46,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
-/**
- * "Find a movie": browse, search, details, showtimes, seat map, parking map and
- * remaining outdoor capacity. BookingSystemImpl forwards to it.
- */
 public class MovieCatalog {
 
-    // Members may book an early-booking show this long before everyone else.
+    // members may book an early-booking show this long before everyone else
     static final int EARLY_BOOKING_HOURS = 24;
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE MMM d, h:mm a", Locale.ENGLISH);
 
@@ -130,7 +126,7 @@ public class MovieCatalog {
         return movieDao.findAllGenres();
     }
 
-    // Movies with at least one sellable show in that city on that date.
+    // movies with at least one sellable show in that city on that date
     public List<MovieVO> browseCurrentlyPlaying(String city, LocalDate viewingDate, SortBy sortBy) {
         MovieSearchDTO search = new MovieSearchDTO();
         search.setCity(city);
@@ -140,7 +136,7 @@ public class MovieCatalog {
     }
 
     /**
-     * Same as browse, plus the title, genre and release date filters. A blank city searches every
+     * same as browse, plus the title, genre and release date filters. A blank city searches every
      * city; a null viewing date searches every night from today on.
      */
     public List<MovieVO> searchMovies(MovieSearchDTO search) {
@@ -169,7 +165,7 @@ public class MovieCatalog {
         return result;
     }
 
-    // Opens the details of a movie and adds 1 to its view count.
+    // open the details of a movie and add 1 to its view count
     public MovieVO viewMovieDetails(String movieId) {
         if (!movieDao.incrementViewCount(movieId)) {
             throw new BookingException("Movie not found.");
@@ -180,7 +176,7 @@ public class MovieCatalog {
     // showtimes
 
     /**
-     * The theaters showing that movie in the city on that date, with their showtimes, sorted by
+     * the theaters showing that movie in the city on that date, with their showtimes, sorted by
      * city and then by name; a blank city means every city.
      * A double feature is listed once with both movies, whichever movie it was found from.
      * Shows that have already started are left out.
@@ -208,7 +204,7 @@ public class MovieCatalog {
         }).toList();
     }
 
-    // One show (or the pair it belongs to), for the header of the selection screens.
+    // one show (or the pair it belongs to), for the header of the selection screens
     public ShowtimeVO getShowtime(String showId) {
         Show show = findShow(showId);
         return toShowtimeVO(offerFor(show, new Lookup()), now());
@@ -216,7 +212,7 @@ public class MovieCatalog {
 
     // availability
 
-    // The auditorium layout with each seat's category, facilities, price and status.
+    // the auditorium layout with each seat's category, facilities, price and status
     public SeatMapVO getSeatMap(String showId) {
         Show show = findShow(showId);
         Theater theater = new Lookup().theater(show.getScreeningArea());
@@ -248,7 +244,7 @@ public class MovieCatalog {
         return map;
     }
 
-    // Parking spaces of a drive-in double feature: a space is free only if it is free in both shows.
+    // parking spaces of a drive-in double feature: a space is free only if it is free in both shows
     public List<ParkingSpaceVO> getParkingMap(String showId) {
         Show show = findShow(showId);
         if (!(show.getScreeningArea() instanceof DriveInScreeningArea lot)) {
@@ -270,7 +266,7 @@ public class MovieCatalog {
         return spaces;
     }
 
-    // Admissions left for an outdoor double feature: the smaller of the two shows' remaining capacity.
+    // admissions left for an outdoor double feature: the smaller of the two shows' remaining capacity
     public int getRemainingCapacity(String showId) {
         Show show = findShow(showId);
         if (!(show.getScreeningArea() instanceof OutdoorScreeningArea area)) {
@@ -288,7 +284,7 @@ public class MovieCatalog {
 
     // helpers
 
-    // What one booking of a show covers: the show itself, or its double-feature pair.
+    // what one booking of a show covers: the show itself, or its double-feature pair
     private static final class Offer {
         private final Theater theater;
         private final List<Show> shows;
@@ -305,7 +301,7 @@ public class MovieCatalog {
         }
     }
 
-    // Caches theaters by area id for the length of one call.
+    // cache theaters by area id for the length of one call
     private final class Lookup {
         private final Map<String, Theater> theaters = new HashMap<>();
         private final Map<String, List<Show>> pairs = new HashMap<>();
@@ -348,7 +344,7 @@ public class MovieCatalog {
         return valid ? new Offer(theater, pair, true) : new Offer(theater, List.of(show), false);
     }
 
-    // Sellable = a valid show or pair whose first show has not started (sales cutoff).
+    // sellable = a valid show or pair whose first show has not started (sales cutoff)
     private boolean isSellable(Offer offer) {
         return offer.valid && now().isBefore(offer.first().getStartTime());
     }
