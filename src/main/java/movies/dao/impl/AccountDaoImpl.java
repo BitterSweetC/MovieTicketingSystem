@@ -101,7 +101,7 @@ public class AccountDaoImpl implements AccountDao {
         CustomerVO customer;
         String email;
         String username;
-        java.time.LocalDateTime joinedAt;
+        LocalDateTime joinedAt;
         try (var statement = connection.prepareStatement("""
                 SELECT c.full_name, c.email, c.member_level, a.user_name, a.created_at
                 FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id
