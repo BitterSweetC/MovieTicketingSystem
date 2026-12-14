@@ -19,7 +19,10 @@ spaces or admission tickets, pay (simulated), and manage their bookings. It is o
   can be paid or cancelled. A paid booking can be cancelled before the show: a Preferred member gets
   everything back on the tickets, a Basic customer half. Food ordered for the booking is always refunded in full.
 - **Accounts and extras.** Register, sign in, edit your profile, change your password, order food from
-  the theater's concession stand or delivery, and request seat services on a Luxury ticket in the first 15 minutes of the show.
+  the theater's concession stand or delivery. For paid indoor tickets, Preferred members in any seat
+  and regular customers in Luxury seats can choose **Order food → Delivery to my seat** in advance
+  until 15 minutes after showtime. Other seat services require a Luxury ticket and are available
+  during the first 15 minutes of the show.
 - **Preferred membership** ($40, simulated). It gives a full refund on cancelled bookings, 5% off food,
   booking movies before their release date, and booking some shows 24 hours before everyone else.
 

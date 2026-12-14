@@ -1,9 +1,10 @@
 package movies.entity.po.area;
 
-import movies.util.Copies;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 // a drive-in lot that sells parking spaces instead of seats
@@ -16,6 +17,7 @@ public class DriveInScreeningArea extends ScreeningArea {
     }
 
     public void addParkingSpace(ParkingSpace space) {
+        Objects.requireNonNull(space, "space");
         for (ParkingSpace p : parkingSpaces) {
             if (p.getSpaceId().equals(space.getSpaceId()) || p.getLabel().equals(space.getLabel())) {
                 throw new IllegalArgumentException("Parking space " + space.getLabel() + " already exists");
@@ -26,7 +28,7 @@ public class DriveInScreeningArea extends ScreeningArea {
     }
 
     public List<ParkingSpace> getParkingSpaces() {
-        return Copies.list(parkingSpaces);
+        return Collections.unmodifiableList(new ArrayList<>(parkingSpaces));
     }
 
     public Optional<ParkingSpace> findParkingSpace(String spaceId) {

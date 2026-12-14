@@ -110,7 +110,7 @@ final class TicketExtras {
 
     private ServiceVO askForService(BookingExtraVO ticket, List<ServiceVO> available) {
         if (available.isEmpty()) {
-            JOptionPane.showMessageDialog(panel, "Seat services are available on Luxury tickets during the first 15 minutes of the show.");
+            JOptionPane.showMessageDialog(panel, "Seat services are available during the first 15 minutes of the show.\nFor advance seat delivery orders, use Order food.");
             return null;
         }
         return (ServiceVO) JOptionPane.showInputDialog(panel, "Choose a service for " + ticket.location(), "Seat services", JOptionPane.PLAIN_MESSAGE, null, available.toArray(), available.get(0));

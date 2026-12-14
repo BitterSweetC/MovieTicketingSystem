@@ -1,8 +1,8 @@
 package movies.entity.po;
 
-import movies.util.Copies;
-import java.util.Collections;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -26,7 +26,12 @@ public class Movie {
         this.movieId = Objects.requireNonNull(movieId, "movieId");
         this.title = Objects.requireNonNull(title, "title");
         this.description = description == null ? "" : description;
-        this.genres = genres == null ? Collections.emptyList() : Copies.list(genres);
+        if (genres == null) {
+            this.genres = Collections.emptyList();
+        } else {
+            genres.forEach(Objects::requireNonNull);
+            this.genres = Collections.unmodifiableList(new ArrayList<>(genres));
+        }
         this.language = language == null ? "" : language;
         this.ageRating = ageRating == null ? "" : ageRating;
         this.releaseDate = Objects.requireNonNull(releaseDate, "releaseDate");

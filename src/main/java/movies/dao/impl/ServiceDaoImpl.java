@@ -1,6 +1,5 @@
 package movies.dao.impl;
 
-import movies.util.Copies;
 import java.sql.ResultSet;
 import java.sql.PreparedStatement;
 import java.sql.Connection;
@@ -9,6 +8,7 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import movies.dao.ServiceDao;
@@ -65,7 +65,7 @@ public final class ServiceDaoImpl implements ServiceDao {
                 }
             }
         }
-        return Copies.list(tickets);
+        return Collections.unmodifiableList(tickets);
     }
 
     @Override
@@ -102,7 +102,7 @@ public final class ServiceDaoImpl implements ServiceDao {
                 services.add(new ServiceVO(rows.getString(1), rows.getString(2), rows.getString(3), rows.getBoolean(4)));
             }
         }
-        return Copies.list(services);
+        return Collections.unmodifiableList(services);
     }
 
     @Override

@@ -6,7 +6,6 @@ import movies.entity.vo.TheaterShowtimesVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
 import movies.ui.components.UiSupport;
-import movies.util.Copies;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -26,6 +25,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * a film's information and, for the chosen night, every cinema showing it with its showtimes:
@@ -63,7 +63,8 @@ public class MovieDetailsPanel extends JPanel {
     public void show(MovieVO movie, String city, List<LocalDate> dates, LocalDate initialDate) {
         this.movie = movie;
         this.city = city;
-        this.dates = Copies.list(dates);
+        dates.forEach(Objects::requireNonNull);
+        this.dates = Collections.unmodifiableList(new ArrayList<>(dates));
         selectedDate = initialDate != null && dates.contains(initialDate) ? initialDate : dates.isEmpty() ? null : dates.get(0);
         page.removeAll();
         page.add(movieInfo(movie));

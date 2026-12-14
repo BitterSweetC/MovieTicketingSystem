@@ -1,8 +1,10 @@
 package movies.entity.vo;
 
-import movies.util.Copies;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public final class AccountProfile {
     private final CustomerVO customer;
@@ -16,7 +18,8 @@ public final class AccountProfile {
         this.email = email;
         this.username = username;
         this.joinedAt = joinedAt;
-        this.history = Copies.list(history);
+        history.forEach(Objects::requireNonNull);
+        this.history = Collections.unmodifiableList(new ArrayList<>(history));
     }
 
     public CustomerVO customer() {

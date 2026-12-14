@@ -1,13 +1,14 @@
 package movies.entity.po.area;
 
-import movies.util.Copies;
 import movies.entity.enums.ScreenFormat;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 // an indoor room with its own seat layout and screen format
@@ -25,6 +26,7 @@ public class IndoorAuditorium extends ScreeningArea {
 
     // add a seat; refuse a second seat at the same row and number, or a repeated seatId
     public void addSeat(Seat seat) {
+        Objects.requireNonNull(seat, "seat");
         for (Seat s : seats) {
             if (s.getSeatId().equals(seat.getSeatId())) {
                 throw new IllegalArgumentException("Seat " + seat.getSeatId() + " already exists");
@@ -39,7 +41,7 @@ public class IndoorAuditorium extends ScreeningArea {
 
     // all seats, front row first, then by number
     public List<Seat> getSeats() {
-        return Copies.list(seats);
+        return Collections.unmodifiableList(new ArrayList<>(seats));
     }
 
     public Optional<Seat> findSeat(String seatId) {

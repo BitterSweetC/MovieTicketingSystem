@@ -1,6 +1,5 @@
 package movies.dao.impl;
 
-import movies.util.Copies;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.PreparedStatement;
@@ -8,6 +7,7 @@ import movies.entity.vo.FoodOrderHistoryVO;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import movies.dao.FoodProviderDao;
 import movies.entity.Money;
@@ -34,7 +34,7 @@ public final class FoodProviderDaoImpl implements FoodProviderDao {
                 }
             }
         }
-        return Copies.list(providers);
+        return Collections.unmodifiableList(providers);
     }
 
     @Override
@@ -50,7 +50,7 @@ public final class FoodProviderDaoImpl implements FoodProviderDao {
                 }
             }
         }
-        return Copies.list(menu);
+        return Collections.unmodifiableList(menu);
     }
 
     @Override
@@ -106,7 +106,7 @@ public final class FoodProviderDaoImpl implements FoodProviderDao {
                 }
             }
         }
-        return Copies.list(orders);
+        return Collections.unmodifiableList(orders);
     }
 
     @Override

@@ -1,6 +1,5 @@
 package movies.service.impl;
 
-import movies.util.Copies;
 import java.util.Collections;
 import movies.dao.BookingDao;
 import movies.dao.MovieDao;
@@ -101,7 +100,8 @@ public class MovieCatalog {
         List<TheaterMoviesVO> result = new ArrayList<>();
         for (Theater theater : theaters) {
             Map<String, MovieVO> movies = moviesByTheater.getOrDefault(theater.getTheaterId(), Collections.emptyMap());
-            result.add(new TheaterMoviesVO(theater.getTheaterId(), theater.getName(), theater.getAddress(), theater.getVenueLabel(), Copies.list(movies.values())));
+            result.add(new TheaterMoviesVO(theater.getTheaterId(), theater.getName(), theater.getAddress(),
+                    theater.getVenueLabel(), Collections.unmodifiableList(new ArrayList<>(movies.values()))));
         }
         return result;
     }
@@ -140,7 +140,8 @@ public class MovieCatalog {
             String id = theater.getTheaterId();
             Map<String, MovieVO> movies = titles.getOrDefault(id, Collections.emptyMap());
             Map<String, List<LocalDate>> movieDates = dates.getOrDefault(id, Collections.emptyMap());
-            venues.add(new CinemaProgram.Venue(id, theater.getName(), Copies.list(movies.values()), movieDates));
+            venues.add(new CinemaProgram.Venue(id, theater.getName(),
+                    Collections.unmodifiableList(new ArrayList<>(movies.values())), movieDates));
         }
         List<MovieVO> upcoming = new ArrayList<>();
         for (Movie movie : movieDao.findAll()) {
@@ -278,7 +279,7 @@ public class MovieCatalog {
         map.setFormatLabel(room.getFormat().getDisplayName());
         map.setStartTime(show.getStartTime());
         map.setEndTime(show.getEndTime());
-        map.setRows(Copies.list(room.getRows().keySet()));
+        map.setRows(Collections.unmodifiableList(new ArrayList<>(room.getRows().keySet())));
         map.setMaxSeatNumber(room.getMaxSeatNumber());
         map.setSeats(seats);
         map.setFreeSeats(free);

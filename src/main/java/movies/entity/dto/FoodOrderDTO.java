@@ -1,6 +1,7 @@
 package movies.entity.dto;
 
-import movies.util.Copies;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class FoodOrderDTO {
@@ -15,7 +16,11 @@ public final class FoodOrderDTO {
         this.customerId = customerId;
         this.ticketId = ticketId;
         this.providerId = providerId;
-        this.quantities = Copies.map(quantities);
+        Map<String, Integer> copy = new LinkedHashMap<>(quantities);
+        if (copy.containsKey(null) || copy.containsValue(null)) {
+            throw new NullPointerException("Menu items and quantities cannot be null");
+        }
+        this.quantities = Collections.unmodifiableMap(copy);
         this.seatDelivery = seatDelivery;
         this.paymentMethod = paymentMethod;
     }

@@ -1,6 +1,5 @@
 package movies.entity.po.booking;
 
-import movies.util.Copies;
 import movies.entity.Money;
 import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
@@ -8,6 +7,7 @@ import movies.entity.po.Ticket;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -57,7 +57,8 @@ public abstract class Booking {
         if (shows == null || shows.isEmpty() || shows.size() > 2) {
             throw new IllegalArgumentException("A booking has 1 show, or 2 for a double feature");
         }
-        this.shows = Copies.list(shows);
+        shows.forEach(Objects::requireNonNull);
+        this.shows = Collections.unmodifiableList(new ArrayList<>(shows));
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
         this.expiresAt = Objects.requireNonNull(expiresAt, "expiresAt");
         if (!expiresAt.isAfter(createdAt)) {
@@ -218,7 +219,10 @@ public abstract class Booking {
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public String getPaymentReference() { return paymentReference; }
     public String getRefundReference() { return refundReference; }
-    public List<Ticket> getTickets() { return Copies.list(tickets); }
+    public List<Ticket> getTickets() {
+        tickets.forEach(Objects::requireNonNull);
+        return Collections.unmodifiableList(new ArrayList<>(tickets));
+    }
 
     @Override
     public boolean equals(Object o) {

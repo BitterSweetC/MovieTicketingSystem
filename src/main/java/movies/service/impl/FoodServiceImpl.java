@@ -50,7 +50,8 @@ public final class FoodServiceImpl implements FoodService {
             BookingExtraVO ticket = members.requireTicket(connection, request.customerId(), request.ticketId());
             members.lockConfirmedBooking(connection, request.customerId(), ticket.bookingId());
             FoodProviderVO provider = requireProvider(connection, ticket.theaterId(), request.providerId());
-            String destination = destination(ticket, provider, request.seatDelivery());
+            boolean preferred = members.getCustomer(connection, request.customerId()).level() == 1;
+            String destination = destination(ticket, provider, request.seatDelivery(), preferred);
 
             Map<String, Money> prices = new HashMap<>();
             for (MenuItemVO item : providers.findMenu(connection, provider.providerId())) {
@@ -74,7 +75,6 @@ public final class FoodServiceImpl implements FoodService {
                 items.add(quantity + " x " + item.getKey());
             }
 
-            boolean preferred = members.getCustomer(connection, request.customerId()).level() == 1;
             Money total = applyDiscount(subtotal, preferred);
             String reference = payments.pay(total, request.paymentMethod());
             providers.insertOrder(connection, ticket.bookingId(),
@@ -97,20 +97,16 @@ public final class FoodServiceImpl implements FoodService {
         throw new BookingException("That food provider does not serve this theater.");
     }
 
-    // Seat Delivery is a seat service, so it has the same window as the others: from the start of the show up to, not including, start + 15 minutes.
-    public static boolean canDeliverToSeat(BookingExtraVO ticket, FoodProviderVO provider, LocalDateTime now) {
-        boolean indoorConcession = "INDOOR".equals(ticket.venueType()) && "CONCESSION".equals(provider.fulfillmentType());
-        boolean luxurySeat = "LUXURY".equals(ticket.seatCategory());
-        boolean showHasStarted = !now.isBefore(ticket.startTime());
-        boolean beforeDeliveryCloses = now.isBefore(ticket.startTime().plusMinutes(15));
-        return indoorConcession && luxurySeat && showHasStarted && beforeDeliveryCloses;
+    public static boolean canDeliverToSeat(BookingExtraVO ticket, FoodProviderVO provider,
+                                           boolean preferred, LocalDateTime now) {
+        return "INDOOR".equals(ticket.venueType()) && "CONCESSION".equals(provider.fulfillmentType()) && (preferred || "LUXURY".equals(ticket.seatCategory())) && now.isBefore(ticket.startTime().plusMinutes(15));
     }
 
-    private String destination(BookingExtraVO ticket, FoodProviderVO provider, boolean seatDelivery) {
+    private String destination(BookingExtraVO ticket, FoodProviderVO provider, boolean seatDelivery, boolean preferred) {
         boolean concession = "CONCESSION".equals(provider.fulfillmentType());
         if (seatDelivery) {
-            if (!canDeliverToSeat(ticket, provider, members.currentTime())) {
-                throw new BookingException("Seat delivery is available for indoor Luxury tickets during the first 15 minutes of the show.");
+            if (!canDeliverToSeat(ticket, provider, preferred, members.currentTime())) {
+                throw new BookingException("Indoor seat delivery is available to Preferred members or Luxury ticket holders." + " Orders close 15 minutes after showtime.");
             }
             return "Delivery to " + ticket.location();
         }

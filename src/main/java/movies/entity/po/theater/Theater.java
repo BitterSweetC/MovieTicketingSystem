@@ -1,10 +1,10 @@
 package movies.entity.po.theater;
 
-import movies.util.Copies;
 import movies.entity.enums.VenueType;
 import movies.entity.po.area.ScreeningArea;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -68,7 +68,7 @@ public abstract class Theater {
     }
 
     public List<ScreeningArea> getScreeningAreas() {
-        return Copies.list(screeningAreas);
+        return Collections.unmodifiableList(new ArrayList<>(screeningAreas));
     }
 
     public String getTheaterId() { return theaterId; }

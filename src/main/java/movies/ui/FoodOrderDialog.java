@@ -143,7 +143,7 @@ public final class FoodOrderDialog extends JDialog {
     }
 
     private void loadFulfillmentOptions(FoodProviderVO provider) {
-        boolean canChooseDelivery = FoodServiceImpl.canDeliverToSeat(ticket, provider, LocalDateTime.now());
+        boolean canChooseDelivery = FoodServiceImpl.canDeliverToSeat(ticket, provider, preferred, LocalDateTime.now());
         String[] options = canChooseDelivery ? new String[]{PICKUP, SEAT_DELIVERY} : new String[]{PICKUP};
         fulfillmentOptions.setModel(new javax.swing.DefaultComboBoxModel<>(options));
         if (seatDeliveryRequested && canChooseDelivery) {
