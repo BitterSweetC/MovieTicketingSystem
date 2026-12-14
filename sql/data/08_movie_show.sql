@@ -1022,5 +1022,12 @@ INSERT INTO dbo.movie_show (show_id, movie_id, area_id, start_time, end_time, ba
     (N'S-A013-D15-1945', N'M035', N'A013', DATEADD(MINUTE, 22785, @d), DATEADD(MINUTE, 22882, @d), 30.00, N'PR-A013-D15', NULL),
     (N'S-A014-D15-1745', N'M020', N'A014', DATEADD(MINUTE, 22665, @d), DATEADD(MINUTE, 22761, @d), 30.00, N'PR-A014-D15', NULL),
     (N'S-A014-D15-1955', N'M019', N'A014', DATEADD(MINUTE, 22795, @d), DATEADD(MINUTE, 22924, @d), 30.00, N'PR-A014-D15', NULL);
+
+UPDATE dbo.movie_show
+SET sales_open_at = DATEADD(DAY, -7, start_time);
+
+COMMIT TRANSACTION;
+GO
+
 COMMIT TRANSACTION;
 GO
