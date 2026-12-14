@@ -15,9 +15,9 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Font;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -32,10 +32,10 @@ public class ParkingSelectionPanel extends JPanel {
     private final JPanel info = new JPanel();
     private final JLabel availability = UiSupport.label(" ", 14, Theme.MUTED, Font.PLAIN);
     private final JLabel quantity = UiSupport.label("1", 18, Theme.TEXT, Font.BOLD);
-    private final JLabel total = UiSupport.label("$0.00", 30, Theme.TEXT, Font.BOLD);
+    private final JLabel total = UiSupport.label("$0.00", 18, Theme.TEXT, Font.BOLD);
     private final JButton minus = UiSupport.button("−", new Color(51, 55, 63));
     private final JButton plus = UiSupport.button("+", new Color(51, 55, 63));
-    private final JButton reserve = UiSupport.button("Continue to checkout  →", Theme.ACCENT);
+    private final JButton reserve = UiSupport.button("Continue to checkout", Theme.ACCENT);
     private final ParkingLotView lot = new ParkingLotView();
     private ShowtimeVO showtime;
     private int mapRequest;
@@ -50,28 +50,20 @@ public class ParkingSelectionPanel extends JPanel {
         add(UiSupport.backBar("Back to showtimes", navigator::showLastShowtimes), BorderLayout.NORTH);
 
         JPanel order = UiSupport.card();
-        order.add(UiSupport.label("Car tickets", 23, Theme.TEXT, Font.BOLD));
-        order.add(Box.createVerticalStrut(8));
         order.add(availability);
-        order.add(Box.createVerticalStrut(30));
-        order.add(UiSupport.label("NUMBER OF CARS", 12, Theme.MUTED, Font.BOLD));
-        order.add(Box.createVerticalStrut(10));
-        order.add(UiSupport.row(14, minus, quantity, plus));
-        order.add(Box.createVerticalStrut(30));
-        order.add(UiSupport.label("TOTAL FOR BOTH MOVIES", 12, Theme.MUTED, Font.BOLD));
-        order.add(Box.createVerticalStrut(8));
-        order.add(total);
-        order.add(Box.createVerticalStrut(30));
-        reserve.setMaximumSize(new Dimension(Integer.MAX_VALUE, reserve.getPreferredSize().height));
+        order.add(Box.createVerticalStrut(12));
+        order.add(UiSupport.row(12, UiSupport.label("Cars", 14, Theme.TEXT, Font.PLAIN), minus, quantity, plus));
+        order.add(Box.createVerticalStrut(12));
+        order.add(UiSupport.row(12, UiSupport.label("Total", 14, Theme.MUTED, Font.PLAIN), total));
+        order.add(Box.createVerticalStrut(12));
         order.add(reserve);
-        order.setPreferredSize(new Dimension(360, order.getPreferredSize().height));
         minus.addActionListener(e -> changeCars(-1));
         plus.addActionListener(e -> changeCars(1));
         reserve.addActionListener(e -> reserve());
 
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         info.setOpaque(false);
-        JPanel columns = new JPanel(new BorderLayout(40, 0));
+        JPanel columns = new JPanel(new BorderLayout(20, 0));
         columns.setOpaque(false);
         columns.setAlignmentX(LEFT_ALIGNMENT);
         columns.add(info, BorderLayout.CENTER);
@@ -80,13 +72,11 @@ public class ParkingSelectionPanel extends JPanel {
         JPanel page = new JPanel();
         page.setLayout(new BoxLayout(page, BoxLayout.Y_AXIS));
         page.setBackground(Theme.BACKGROUND);
-        page.setBorder(new EmptyBorder(36, 48, 36, 48));
+        page.setBorder(new EmptyBorder(20, 24, 20, 24));
         page.add(columns);
-        page.add(Box.createVerticalStrut(44));
-        page.add(UiSupport.label("THE PARKING AREA", 23, Theme.TEXT, Font.BOLD));
-        page.add(Box.createVerticalStrut(8));
-        page.add(UiSupport.label("Spaces face the screen. The highlighted spaces are the ones your cars will get.", 15, Theme.MUTED, Font.PLAIN));
-        page.add(Box.createVerticalStrut(24));
+        page.add(Box.createVerticalStrut(18));
+        page.add(UiSupport.label("The first available spaces are assigned at checkout.", 14, Theme.MUTED, Font.PLAIN));
+        page.add(Box.createVerticalStrut(14));
         page.add(lot);
         add(UiSupport.scroll(page), BorderLayout.CENTER);
         updateControls();
@@ -94,21 +84,18 @@ public class ParkingSelectionPanel extends JPanel {
 
     public void show(ShowtimeVO showtime) {
         this.showtime = showtime;
-        JLabel first = UiSupport.poster(showtime.getPosterFile(), 110, 162);
-        String titles = showtime.getMovieTitle() + (showtime.isDoubleFeature() ? "  +  " + showtime.getSecondMovieTitle() : "");
-        String times = UiSupport.time(showtime.getStartTime()) + (showtime.isDoubleFeature() ? " / " + UiSupport.time(showtime.getSecondStartTime()) : "");
         info.removeAll();
-        info.add(showtime.isDoubleFeature() ? UiSupport.row(12, first, UiSupport.poster(showtime.getSecondPosterFile(), 110, 162)) : first);
-        info.add(Box.createVerticalStrut(24));
-        info.add(UiSupport.label(showtime.getTheaterName(), 16, Theme.ACCENT, Font.BOLD));
-        info.add(Box.createVerticalStrut(12));
-        info.add(UiSupport.wrapped(titles, 400, 30, Theme.TEXT, Font.BOLD));
-        info.add(Box.createVerticalStrut(10));
-        info.add(UiSupport.label(UiSupport.day(showtime.getStartTime().toLocalDate()) + "  ·  " + showtime.getAreaName() + "  ·  " + times, 15, Theme.MUTED, Font.PLAIN));
-        info.add(Box.createVerticalStrut(28));
-        info.add(UiSupport.label("One ticket covers both movies for one car. Passengers are included.", 15, Theme.TEXT, Font.PLAIN));
+        info.add(UiSupport.label(showtime.getTheaterName() + "  ·  " + showtime.getAreaName(), 16, Theme.TEXT, Font.BOLD));
         info.add(Box.createVerticalStrut(6));
-        info.add(UiSupport.label("A free space is assigned to each car when you continue.", 13, Theme.MUTED, Font.PLAIN));
+        info.add(UiSupport.label(UiSupport.day(showtime.getStartTime().toLocalDate()), 14, Theme.MUTED, Font.PLAIN));
+        info.add(Box.createVerticalStrut(12));
+        info.add(UiSupport.wrapped(UiSupport.time(showtime.getStartTime()) + "   " + showtime.getMovieTitle(), 345, 15, Theme.TEXT, Font.BOLD));
+        if (showtime.isDoubleFeature()) {
+            info.add(Box.createVerticalStrut(6));
+            info.add(UiSupport.wrapped(UiSupport.time(showtime.getSecondStartTime()) + "   " + showtime.getSecondMovieTitle(), 345, 15, Theme.TEXT, Font.BOLD));
+        }
+        info.add(Box.createVerticalStrut(12));
+        info.add(UiSupport.wrapped("One ticket covers both movies for one car, including passengers.", 345, 14, Theme.MUTED, Font.PLAIN));
         info.revalidate();
         info.repaint();
         refresh();

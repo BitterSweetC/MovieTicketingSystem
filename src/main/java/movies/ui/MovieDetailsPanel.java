@@ -1,14 +1,12 @@
 package movies.ui;
 
-import movies.util.Copies;
-import java.util.ArrayList;
-import java.util.Collections;
 import movies.entity.vo.MovieVO;
 import movies.entity.vo.ShowtimeVO;
 import movies.entity.vo.TheaterShowtimesVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
 import movies.ui.components.UiSupport;
+import movies.util.Copies;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -16,11 +14,14 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,12 +66,10 @@ public class MovieDetailsPanel extends JPanel {
         this.dates = Copies.list(dates);
         selectedDate = initialDate != null && dates.contains(initialDate) ? initialDate : dates.isEmpty() ? null : dates.get(0);
         page.removeAll();
-        page.add(hero(movie));
-        page.add(Box.createVerticalStrut(28));
-        page.add(UiSupport.label("Showtimes " + where(), 23, Theme.TEXT, Font.BOLD));
-        page.add(Box.createVerticalStrut(5));
-        page.add(UiSupport.label("Select a night, a cinema and a showtime.", 13, Theme.MUTED, Font.PLAIN));
+        page.add(movieInfo(movie));
         page.add(Box.createVerticalStrut(18));
+        page.add(UiSupport.label("Showtimes " + where(), 18, Theme.TEXT, Font.BOLD));
+        page.add(Box.createVerticalStrut(10));
         if (!dates.isEmpty()) {
             buildDateButtons();
             page.add(UiSupport.strip(dateRow));
@@ -117,29 +116,26 @@ public class MovieDetailsPanel extends JPanel {
         });
     }
 
-    private JPanel hero(MovieVO movie) {
+    private JPanel movieInfo(MovieVO movie) {
         JPanel facts = new JPanel();
         facts.setLayout(new BoxLayout(facts, BoxLayout.Y_AXIS));
         facts.setOpaque(false);
-        facts.add(UiSupport.wrapped(movie.getTitle(), 460, 31, Theme.TEXT, Font.BOLD));
-        facts.add(Box.createVerticalStrut(12));
-        facts.add(UiSupport.label(movie.getAgeRating() + "  ·  " + movie.getDurationMinutes() + " min  ·  " + movie.getLanguage(), 15, Theme.TEXT, Font.PLAIN));
-        facts.add(Box.createVerticalStrut(12));
-        facts.add(UiSupport.label(String.join("  ·  ", movie.getGenres()), 14, Theme.MUTED, Font.PLAIN));
+        facts.add(UiSupport.wrapped(movie.getTitle(), 440, 20, Theme.TEXT, Font.BOLD));
+        facts.add(Box.createVerticalStrut(8));
+        facts.add(UiSupport.label("Genre: " + String.join(", ", movie.getGenres()), 14, Theme.TEXT, Font.PLAIN));
+        facts.add(UiSupport.label("Duration: " + movie.getDurationMinutes() + " min", 14, Theme.TEXT, Font.PLAIN));
+        facts.add(UiSupport.label("Rating: " + movie.getAgeRating(), 14, Theme.TEXT, Font.PLAIN));
+        facts.add(UiSupport.label("Language: " + movie.getLanguage(), 14, Theme.TEXT, Font.PLAIN));
+        facts.add(UiSupport.label("Release date: " + UiSupport.DATE.format(movie.getReleaseDate()), 14, Theme.TEXT, Font.PLAIN));
         facts.add(Box.createVerticalStrut(10));
-        facts.add(UiSupport.label((movie.getReleaseDate().isAfter(LocalDate.now()) ? "Opens " : "Released ") + UiSupport.DATE.format(movie.getReleaseDate()), 13, Theme.MUTED, Font.PLAIN));
-        facts.add(Box.createVerticalStrut(26));
-        facts.add(UiSupport.label("About the movie", 17, Theme.TEXT, Font.BOLD));
-        facts.add(Box.createVerticalStrut(9));
-        facts.add(UiSupport.wrapped(movie.getDescription(), 460, 15, Theme.TEXT, Font.PLAIN));
+        facts.add(UiSupport.wrapped(movie.getDescription(), 440, 14, Theme.MUTED, Font.PLAIN));
 
-        JPanel hero = new JPanel(new BorderLayout(30, 0));
-        hero.setBackground(Theme.SURFACE);
-        hero.setBorder(new EmptyBorder(26, 26, 26, 26));
-        hero.setAlignmentX(LEFT_ALIGNMENT);
-        hero.add(UiSupport.poster(movie.getPosterFile(), 210, 310), BorderLayout.WEST);
-        hero.add(facts, BorderLayout.CENTER);
-        return hero;
+        JPanel info = new JPanel(new BorderLayout(20, 0));
+        info.setOpaque(false);
+        info.setAlignmentX(LEFT_ALIGNMENT);
+        info.add(UiSupport.poster(movie.getPosterFile(), 148, 212), BorderLayout.WEST);
+        info.add(facts, BorderLayout.CENTER);
+        return info;
     }
 
     private void buildDateButtons() {
@@ -168,14 +164,14 @@ public class MovieDetailsPanel extends JPanel {
                 count++;
             }
         }
-        JLabel header = UiSupport.label(name + "   ·   " + count + (count == 1 ? " cinema" : " cinemas"), 19, Theme.TEXT, Font.BOLD);
+        JLabel header = UiSupport.label(name + "   ·   " + count + (count == 1 ? " cinema" : " cinemas"), 16, Theme.TEXT, Font.BOLD);
         header.setBorder(new EmptyBorder(14, 2, 10, 0));
         return header;
     }
 
     private JPanel theaterCard(TheaterShowtimesVO theater) {
         JPanel card = UiSupport.card();
-        card.add(UiSupport.label(theater.getTheaterName(), 20, Theme.TEXT, Font.BOLD));
+        card.add(UiSupport.label(theater.getTheaterName(), 16, Theme.TEXT, Font.BOLD));
         card.add(Box.createVerticalStrut(5));
         card.add(UiSupport.label(theater.getVenueLabel() + "  ·  " + theater.getAddress(), 13, Theme.MUTED, Font.PLAIN));
         // one row per area and its format (B11), with the times in order
@@ -194,7 +190,7 @@ public class MovieDetailsPanel extends JPanel {
             byArea.get(area).add(show);
         }
         for (Map.Entry<String, List<ShowtimeVO>> area : byArea.entrySet()) {
-            card.add(Box.createVerticalStrut(20));
+            card.add(Box.createVerticalStrut(12));
             card.add(UiSupport.label(area.getKey(), 15, Theme.TEXT, Font.BOLD));
             card.add(Box.createVerticalStrut(10));
             JPanel times = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));

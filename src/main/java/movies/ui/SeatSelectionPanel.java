@@ -1,12 +1,12 @@
 package movies.ui;
 
 import movies.entity.dto.SeatReservationDTO;
+import movies.entity.enums.AccessibilityType;
 import movies.entity.enums.SeatCategory;
 import movies.entity.vo.SeatMapVO;
 import movies.entity.vo.SeatVO;
 import movies.entity.vo.ShowtimeVO;
 import movies.service.BookingSystem;
-import movies.ui.components.SeatButton;
 import movies.ui.components.Theme;
 import movies.ui.components.UiSupport;
 
@@ -17,45 +17,39 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
+import javax.swing.JToggleButton;
 import javax.swing.border.EmptyBorder;
-import java.awt.BasicStroke;
+import javax.swing.plaf.basic.BasicToggleButtonUI;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
-import java.awt.RenderingHints;
-import java.awt.geom.QuadCurve2D;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /** select real seats from an indoor show's auditorium map, preserving its gaps and seat types */
 public class SeatSelectionPanel extends JPanel {
     private static final long serialVersionUID = 1L;
-    private static final Color MUTED = new Color(168, 174, 184);
-    private static final Color DIM = new Color(118, 124, 134);
-    private static final Color SOFT_WHITE = new Color(222, 225, 231);
-    private static final Color DISABLED_BUTTON = new Color(52, 56, 63);
-    private static final int LEGEND_WIDTH = 180;
+    private static final Dimension SEAT_SIZE = new Dimension(32, 28);
+    private static final Color SELECTED = new Color(240, 245, 250);
+    private static final Color TAKEN = new Color(129, 138, 151);
 
     private final transient BookingSystem bookingSystem;
     private final transient Navigator navigator;
-    private final JLabel theaterTitle = label("Choose seats", 23, Theme.TEXT, Font.BOLD);
-    private final JLabel showSummary = label(" ", 13, MUTED, Font.PLAIN);
-    private final JPanel movieInfo = new JPanel();
+    private final JLabel title = UiSupport.label("Choose seats", 18, Theme.TEXT, Font.BOLD);
+    private final JLabel showSummary = UiSupport.label(" ", 14, Theme.MUTED, Font.PLAIN);
     private final JPanel mapHolder = new JPanel(new BorderLayout());
-    private final JLabel selection = label("", 14, Theme.TEXT, Font.PLAIN);
-    private final JButton reserve = new JButton();
-    private final List<SeatButton> buttons = new ArrayList<>();
+    private final JLabel selection = UiSupport.label("", 14, Theme.TEXT, Font.PLAIN);
+    private final JButton reserve = UiSupport.button("Checkout", Theme.ACCENT);
+    private final Map<JToggleButton, SeatVO> buttons = new LinkedHashMap<>();
 
     private transient ShowtimeVO showtime;
     // count seat map requests, so an answer that comes back after a newer request is ignored
@@ -67,123 +61,49 @@ public class SeatSelectionPanel extends JPanel {
         this.navigator = navigator;
         setBackground(Theme.BACKGROUND);
 
-        // header: the theater and show on the left, a close button on the right
-        JPanel header = new JPanel(new BorderLayout(18, 0));
-        header.setBackground(Theme.BACKGROUND);
-        header.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(51, 53, 59)), new EmptyBorder(16, 26, 16, 24)));
-        JPanel heading = new JPanel();
+        setBorder(new EmptyBorder(16, 20, 16, 20));
+        JPanel heading = new JPanel(new BorderLayout(0, 6));
         heading.setOpaque(false);
-        heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
-        heading.add(theaterTitle);
-        heading.add(Box.createVerticalStrut(5));
-        heading.add(showSummary);
+        heading.add(title, BorderLayout.NORTH);
+        heading.add(showSummary, BorderLayout.SOUTH);
+        JButton back = new JButton("Back to showtimes");
+        back.addActionListener(e -> navigator.showLastShowtimes());
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setOpaque(false);
+        header.setBorder(new EmptyBorder(0, 0, 14, 0));
         header.add(heading, BorderLayout.CENTER);
-        JButton close = new JButton("×");
-        close.setForeground(Theme.TEXT);
-        close.setFont(close.getFont().deriveFont(Font.PLAIN, 28f));
-        close.setContentAreaFilled(false);
-        close.setFocusPainted(false);
-        close.setBorder(BorderFactory.createLineBorder(new Color(82, 86, 95), 1, true));
-        close.setPreferredSize(new Dimension(42, 42));
-        close.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        close.setToolTipText("Close seat selection");
-        close.getAccessibleContext().setAccessibleName("Close seat selection");
-        close.addActionListener(e -> navigator.showLastShowtimes());
-        header.add(close, BorderLayout.EAST);
+        header.add(back, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
 
-        // body: the movie on the left, the screen and the seat map on the right
-        JPanel body = new JPanel(new BorderLayout(22, 0));
-        body.setBackground(Theme.BACKGROUND);
-        body.setBorder(new EmptyBorder(22, 26, 16, 26));
-        movieInfo.setLayout(new BoxLayout(movieInfo, BoxLayout.Y_AXIS));
-        movieInfo.setBackground(Theme.SURFACE);
-        movieInfo.setBorder(new EmptyBorder(18, 18, 18, 18));
-        movieInfo.setPreferredSize(new Dimension(215, 340));
-        body.add(movieInfo, BorderLayout.WEST);
         mapHolder.setBackground(Theme.SURFACE);
-        JScrollPane mapScroll = new JScrollPane(mapHolder);
-        mapScroll.setBorder(null);
-        mapScroll.getViewport().setBackground(Theme.SURFACE);
-        UiSupport.darkScrollBar(mapScroll.getVerticalScrollBar());
-        UiSupport.darkScrollBar(mapScroll.getHorizontalScrollBar());
-        mapScroll.getVerticalScrollBar().setUnitIncrement(28);
-        mapScroll.getHorizontalScrollBar().setUnitIncrement(40);
-        JPanel right = new JPanel(new BorderLayout());
-        right.setBackground(Theme.SURFACE);
-        right.setBorder(BorderFactory.createLineBorder(new Color(53, 56, 63)));
-        right.add(screen(), BorderLayout.NORTH);
-        right.add(mapScroll, BorderLayout.CENTER);
-        body.add(right, BorderLayout.CENTER);
-        add(body, BorderLayout.CENTER);
+        JScrollPane scroll = new JScrollPane(mapHolder);
+        scroll.setBorder(null);
+        scroll.getVerticalScrollBar().setUnitIncrement(28);
+        add(scroll, BorderLayout.CENTER);
 
-        // bottom bar: the picked seats on the left, the button to checkout on the right
-        JPanel bottom = new JPanel(new BorderLayout(20, 0));
-        bottom.setBackground(Theme.BACKGROUND);
-        bottom.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(51, 53, 59)), new EmptyBorder(14, 26, 14, 26)));
+        JPanel bottom = new JPanel(new BorderLayout(12, 0));
+        bottom.setOpaque(false);
+        bottom.setBorder(new EmptyBorder(14, 0, 0, 0));
         bottom.add(selection, BorderLayout.CENTER);
-        reserve.setForeground(Theme.TEXT);
-        // without this the macOS look and feel ignores the background and draws only the text
-        reserve.setOpaque(true);
-        reserve.setFont(reserve.getFont().deriveFont(Font.BOLD, 14f));
-        reserve.setFocusPainted(false);
-        reserve.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        reserve.setBorder(new EmptyBorder(12, 18, 12, 18));
         reserve.addActionListener(e -> reserve());
         bottom.add(reserve, BorderLayout.EAST);
         add(bottom, BorderLayout.SOUTH);
-        // no seat is picked yet: this sets the starting text and disables the button
         updateSelection();
     }
 
-    private JPanel screen() {
-        JPanel screen = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics graphics) {
-                super.paintComponent(graphics);
-                Graphics2D g = (Graphics2D) graphics.create();
-                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g.setColor(new Color(139, 145, 156));
-                g.setFont(getFont().deriveFont(Font.BOLD, 11f));
-                String text = "SCREEN";
-                g.drawString(text, (getWidth() - g.getFontMetrics().stringWidth(text)) / 2, 17);
-                g.setColor(new Color(102, 108, 119));
-                g.setStroke(new BasicStroke(8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g.draw(new QuadCurve2D.Double(30, 38, getWidth() / 2.0, 9, getWidth() - 30, 38));
-                g.setFont(getFont().deriveFont(Font.PLAIN, 11f));
-                g.setColor(MUTED);
-                text = "FRONT OF THEATER";
-                g.drawString(text, (getWidth() - g.getFontMetrics().stringWidth(text)) / 2, 59);
-                g.dispose();
-            }
-        };
-        screen.setBackground(Theme.SURFACE);
-        screen.setPreferredSize(new Dimension(1, 68));
-        return screen;
-    }
-
-    // fill the header and the movie column for a show, then load its seats
     public void show(ShowtimeVO showtime) {
         this.showtime = showtime;
-        String day = UiSupport.day(showtime.getStartTime().toLocalDate());
-        String time = UiSupport.time(showtime.getStartTime());
-        String summary = showtime.getAreaName() + "  ·  " + day + "  ·  " + time;
-        if (showtime.getFormatLabel() != null && !showtime.getFormatLabel().trim().isEmpty()) summary += "  ·  " + showtime.getFormatLabel();
-        theaterTitle.setText(showtime.getTheaterName());
+        String movie = showtime.getMovieTitle();
+        if (showtime.isDoubleFeature()) movie += " + " + showtime.getSecondMovieTitle();
+        title.setText(movie);
+        title.setToolTipText(movie);
+        String summary = showtime.getTheaterName() + "  ·  " + showtime.getAreaName()
+                + "  ·  " + UiSupport.day(showtime.getStartTime().toLocalDate())
+                + "  ·  " + UiSupport.time(showtime.getStartTime());
+        String format = showtime.getFormatLabel();
+        if (format != null && !format.trim().isEmpty()) summary += "  ·  " + format;
         showSummary.setText(summary);
-
-        movieInfo.removeAll();
-        if (showtime.getPosterFile() != null && !showtime.getPosterFile().trim().isEmpty()) {
-            movieInfo.add(UiSupport.poster(showtime.getPosterFile(), 175, 245));
-            movieInfo.add(Box.createVerticalStrut(16));
-        }
-        movieInfo.add(wrappedText(showtime.getMovieTitle(), 175, 21, Theme.TEXT, Font.BOLD));
-        movieInfo.add(Box.createVerticalStrut(8));
-        movieInfo.add(label(time + "  ·  " + day, 13, MUTED, Font.PLAIN));
-        if (showtime.isDoubleFeature()) {
-            movieInfo.add(Box.createVerticalStrut(12));
-            movieInfo.add(label("Double feature with " + showtime.getSecondMovieTitle(), 12, MUTED, Font.PLAIN));
-        }
+        showSummary.setToolTipText(summary);
         refresh();
     }
 
@@ -209,13 +129,15 @@ public class SeatSelectionPanel extends JPanel {
             mapHolder.add(message("Could not load seats. Close and try again."), BorderLayout.CENTER);
             selection.setText("Seat availability could not be loaded.");
         } else {
-            JPanel stage = new JPanel(new BorderLayout(0, 8));
-            stage.setBackground(Theme.SURFACE);
-            stage.setBorder(new EmptyBorder(10, 14, 12, 14));
-            stage.add(seating(buildGrid(map), buildLegend(map)), BorderLayout.CENTER);
-            JLabel back = label("BACK OF THEATER", 11, MUTED, Font.PLAIN);
-            back.setHorizontalAlignment(JLabel.CENTER);
-            stage.add(back, BorderLayout.SOUTH);
+            JPanel stage = new JPanel(new BorderLayout(0, 14));
+            stage.setOpaque(false);
+            stage.setBorder(new EmptyBorder(8, 16, 16, 16));
+            stage.add(buildLegend(map), BorderLayout.NORTH);
+            JPanel center = new JPanel(new GridBagLayout());
+            center.setOpaque(false);
+            center.add(buildGrid(map));
+            stage.add(center, BorderLayout.CENTER);
+            stage.add(message("White = selected     × = taken     W = wheelchair     C = companion"), BorderLayout.SOUTH);
             mapHolder.add(stage, BorderLayout.CENTER);
             if (map.getFreeSeats() == 0) {
                 selection.setText("This show is sold out.");
@@ -226,28 +148,66 @@ public class SeatSelectionPanel extends JPanel {
         mapHolder.repaint();
     }
 
-    // center the seats under the screen itself and put the legend just to their left
-    private static JPanel seating(JPanel grid, JPanel legend) {
-        JPanel seating = new JPanel(null) {
-            @Override
-            public Dimension getPreferredSize() {
-                // room for the legend on both sides, so the seats stay in the middle
-                Dimension seats = grid.getPreferredSize();
-                return new Dimension(seats.width + 2 * (LEGEND_WIDTH + 12), seats.height);
-            }
+    private static Color categoryColor(SeatCategory category) {
+        switch (category) {
+            case BASIC: return new Color(42, 96, 151);
+            case ENHANCED: return new Color(30, 113, 106);
+            case LUXURY: return new Color(112, 78, 144);
+            default: throw new IllegalArgumentException("Unknown seat category");
+        }
+    }
 
-            @Override
-            public void doLayout() {
-                Dimension seats = grid.getPreferredSize();
-                int seatX = (getWidth() - seats.width) / 2;
-                grid.setBounds(seatX, Math.max(0, (getHeight() - seats.height) / 2), seats.width, seats.height);
-                legend.setBounds(seatX - 12 - LEGEND_WIDTH, 0, LEGEND_WIDTH, getHeight());
+    private JPanel buildLegend(SeatMapVO map) {
+        JPanel legend = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 4));
+        legend.setOpaque(false);
+        for (SeatCategory category : SeatCategory.values()) {
+            for (SeatVO seat : map.getSeats()) {
+                if (seat.getCategory() != category) continue;
+                String price = UiSupport.money(seat.getPriceText());
+                JLabel tier = UiSupport.label(category.getDisplayName() + "   " + price, 14, Theme.TEXT, Font.BOLD);
+                tier.setBackground(categoryColor(category));
+                tier.setOpaque(true);
+                tier.setBorder(new EmptyBorder(5, 12, 5, 12));
+                tier.setToolTipText(String.join(", ", category.getFacilities()));
+                legend.add(tier);
+                break;
             }
-        };
-        seating.setOpaque(false);
-        seating.add(legend);
-        seating.add(grid);
-        return seating;
+        }
+        return legend;
+    }
+
+    private JToggleButton seatButton(SeatVO seat) {
+        String number = Integer.toString(seat.getNumber());
+        switch (seat.getAccessibilityType()) {
+            case WHEELCHAIR: number = "W"; break;
+            case COMPANION: number = "C"; break;
+            default: break;
+        }
+        JToggleButton button = new JToggleButton(seat.isFree() ? number : "×");
+        button.setUI(new BasicToggleButtonUI());
+        button.setContentAreaFilled(false);
+        button.setOpaque(true);
+        button.setBorder(new EmptyBorder(2, 2, 2, 2));
+        UiSupport.fixSize(button, SEAT_SIZE.width, SEAT_SIZE.height);
+        Color color = categoryColor(seat.getCategory());
+        button.setBackground(seat.isFree() ? color : TAKEN);
+        button.setForeground(Theme.TEXT);
+        button.setEnabled(seat.isFree());
+        String description = seat.getLabel() + " · " + seat.getCategory().getDisplayName()
+                + " · " + UiSupport.money(seat.getPriceText()) + " · " + String.join(", ", seat.getCategory().getFacilities());
+        if (seat.getAccessibilityType() != AccessibilityType.NONE) {
+            description += " · " + seat.getAccessibilityType().getDisplayName();
+        }
+        if (!seat.isFree()) description += " · Taken";
+        button.setToolTipText(description);
+        button.getAccessibleContext().setAccessibleName(description);
+        button.addActionListener(e -> {
+            button.setBackground(button.isSelected() ? SELECTED : color);
+            button.setForeground(button.isSelected() ? Theme.BACKGROUND : Theme.TEXT);
+            updateSelection();
+        });
+        buttons.put(button, seat);
+        return button;
     }
 
     // one line per row, with the row name at both ends. A missing seat number stays blank: the aisle is a gap, not fake seats
@@ -260,110 +220,40 @@ public class SeatSelectionPanel extends JPanel {
         JPanel grid = new JPanel();
         grid.setLayout(new BoxLayout(grid, BoxLayout.Y_AXIS));
         grid.setOpaque(false);
+        JLabel screen = message("SCREEN");
+        screen.setAlignmentX(Component.CENTER_ALIGNMENT);
+        screen.setBorder(BorderFactory.createMatteBorder(0, 0, 3, 0, Theme.MUTED));
+        screen.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+        grid.add(screen);
+        grid.add(Box.createVerticalStrut(14));
         for (String row : map.getRows()) {
-            // with the seats' margins above and below, rows stay 15 px apart
-            if (grid.getComponentCount() > 0) grid.add(Box.createVerticalStrut(9));
+            grid.add(Box.createVerticalStrut(6));
             JPanel line = new JPanel();
             line.setLayout(new BoxLayout(line, BoxLayout.X_AXIS));
             line.setOpaque(false);
             line.setAlignmentX(Component.CENTER_ALIGNMENT);
             line.add(rowLabel(row));
             for (int number = 1; number <= map.getMaxSeatNumber(); number++) {
-                // no strut between seats: each SeatButton's margin, where a selected seat grows, is the gap
-                if (number > 1 && number == aisleAfter + 1) line.add(Box.createHorizontalStrut(14));
+                if (number > 1) line.add(Box.createHorizontalStrut(number == aisleAfter + 1 ? 16 : 5));
                 SeatVO seat = seatsByPlace.get(row + "-" + number);
                 if (seat == null) {
-                    line.add(Box.createRigidArea(SeatButton.SIZE));
+                    line.add(Box.createRigidArea(SEAT_SIZE));
                 } else {
-                    SeatButton button = new SeatButton(seat);
-                    button.addActionListener(e -> updateSelection());
-                    buttons.add(button);
-                    line.add(button);
+                    line.add(seatButton(seat));
                 }
             }
             line.add(rowLabel(row));
-            line.setMaximumSize(new Dimension(Integer.MAX_VALUE, SeatButton.SIZE.height));
+            line.setMaximumSize(new Dimension(Integer.MAX_VALUE, SEAT_SIZE.height));
             grid.add(line);
         }
         return grid;
     }
 
-    // the seat types of this room in the middle, and what the symbols mean at the bottom
-    private static JPanel buildLegend(SeatMapVO map) {
-        JPanel centeredTiers = new JPanel(new GridBagLayout());
-        centeredTiers.setOpaque(false);
-        centeredTiers.add(buildTiers(map));
-        JPanel statuses = new JPanel();
-        statuses.setOpaque(false);
-        statuses.setLayout(new BoxLayout(statuses, BoxLayout.Y_AXIS));
-        statuses.add(keyItem(SeatButton.SELECTED, "✓", label("Selected", 13, MUTED, Font.PLAIN)));
-        statuses.add(Box.createVerticalStrut(4));
-        statuses.add(keyItem(SeatButton.TAKEN, "×", label("Taken", 13, MUTED, Font.PLAIN)));
-        statuses.add(Box.createVerticalStrut(4));
-        statuses.add(keyItem(new Color(80, 85, 95), "W", label("Wheelchair space", 13, MUTED, Font.PLAIN)));
-        statuses.add(Box.createVerticalStrut(4));
-        statuses.add(keyItem(new Color(80, 85, 95), "C", label("Companion seat", 13, MUTED, Font.PLAIN)));
-        statuses.add(Box.createVerticalStrut(12));
-        statuses.add(wrappedText("Wheelchair and companion seats use their seat type price.", 156, 11, DIM, Font.PLAIN));
-        JPanel legend = new JPanel(new BorderLayout());
-        legend.setBackground(Theme.SURFACE);
-        legend.setBorder(new EmptyBorder(20, 12, 20, 12));
-        legend.add(centeredTiers, BorderLayout.CENTER);
-        legend.add(statuses, BorderLayout.SOUTH);
-        return legend;
-    }
-
-    // one entry per seat type in this room: its color, name, price, rows and facilities
-    private static JPanel buildTiers(SeatMapVO map) {
-        JPanel tiers = new JPanel();
-        tiers.setOpaque(false);
-        tiers.setLayout(new BoxLayout(tiers, BoxLayout.Y_AXIS));
-        for (SeatCategory category : SeatCategory.values()) {
-            // the seats come sorted row by row, so the rows are collected front to back
-            String price = null;
-            List<String> rows = new ArrayList<>();
-            for (SeatVO seat : map.getSeats()) {
-                if (seat.getCategory() != category) continue;
-                if (price == null) price = seat.getPriceText();
-                if (!rows.contains(seat.getRow())) rows.add(seat.getRow());
-            }
-            // this room has no seats of this type
-            if (rows.isEmpty()) continue;
-            JPanel tier = new JPanel();
-            tier.setOpaque(false);
-            tier.setBorder(new EmptyBorder(3, 0, 10, 0));
-            tier.setLayout(new BoxLayout(tier, BoxLayout.Y_AXIS));
-            tier.add(keyItem(SeatButton.categoryColor(category), "", label(category.getDisplayName(), 14, SOFT_WHITE, Font.BOLD), label(UiSupport.money(price), 13, MUTED, Font.PLAIN)));
-            tier.add(Box.createVerticalStrut(4));
-            tier.add(wrappedText(rowSummary(rows), 156, 12, MUTED, Font.PLAIN));
-            tier.add(Box.createVerticalStrut(3));
-            tier.add(wrappedText(String.join(" · ", category.getFacilities()), 156, 12, DIM, Font.PLAIN));
-            tier.setMaximumSize(new Dimension(Integer.MAX_VALUE, tier.getPreferredSize().height));
-            tiers.add(tier);
-        }
-        return tiers;
-    }
-
-    private static String rowSummary(List<String> rows) {
-        if (rows.size() > 2 && rows.get(0).length() == 1) {
-            char first = rows.get(0).charAt(0);
-            boolean consecutive = true;
-            for (int i = 1; i < rows.size(); i++) {
-                if (rows.get(i).length() != 1 || rows.get(i).charAt(0) != first + i) {
-                    consecutive = false;
-                    break;
-                }
-            }
-            if (consecutive) return "Rows " + first + "–" + rows.get(rows.size() - 1);
-        }
-        return "Rows " + String.join(", ", rows);
-    }
-
     private List<SeatVO> selectedSeats() {
         List<SeatVO> seats = new ArrayList<>();
-        for (SeatButton button : buttons) {
-            if (button.isSelected()) {
-                seats.add(button.getSeat());
+        for (Map.Entry<JToggleButton, SeatVO> entry : buttons.entrySet()) {
+            if (entry.getKey().isSelected()) {
+                seats.add(entry.getValue());
             }
         }
         return seats;
@@ -372,6 +262,7 @@ public class SeatSelectionPanel extends JPanel {
     // show the picked seats and their total. The button only works for a show that is still on sale
     private void updateSelection() {
         List<SeatVO> picked = selectedSeats();
+        selection.setToolTipText(null);
         if (picked.isEmpty()) {
             selection.setText("Choose your seats above.");
             setReserveButton("Select seats to continue", false);
@@ -384,8 +275,9 @@ public class SeatSelectionPanel extends JPanel {
             labels.add(seat.getLabel());
         }
         selection.setText(picked.size() + " seat" + (picked.size() == 1 ? "" : "s") + "  ·  " + String.join(", ", labels));
+        selection.setToolTipText(selection.getText());
         if (showtime != null && showtime.isSellable()) {
-            setReserveButton("Continue to checkout · " + UiSupport.money(total) + "  →", true);
+            setReserveButton("Checkout  ·  " + UiSupport.money(total), true);
         } else {
             setReserveButton("Booking unavailable", false);
         }
@@ -395,7 +287,6 @@ public class SeatSelectionPanel extends JPanel {
     private void setReserveButton(String text, boolean enabled) {
         reserve.setText(text);
         reserve.setEnabled(enabled);
-        reserve.setBackground(enabled ? Theme.ACCENT : DISABLED_BUTTON);
     }
 
     private void reserve() {
@@ -415,70 +306,15 @@ public class SeatSelectionPanel extends JPanel {
     }
 
     private static JLabel rowLabel(String row) {
-        JLabel label = label(row, 12, MUTED, Font.BOLD);
+        JLabel label = UiSupport.label(row, 12, Theme.MUTED, Font.BOLD);
         label.setHorizontalAlignment(JLabel.CENTER);
-        UiSupport.fixSize(label, 22, SeatButton.SIZE.height);
-        return label;
-    }
-
-    // a colored circle and its labels on one line, used for both seat types and seat symbols
-    private static JPanel keyItem(Color color, String symbol, JLabel... labels) {
-        JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        item.setOpaque(false);
-        item.add(swatch(color, symbol));
-        for (JLabel label : labels) item.add(label);
-        item.setAlignmentX(Component.LEFT_ALIGNMENT);
-        item.setMaximumSize(new Dimension(Integer.MAX_VALUE, item.getPreferredSize().height));
-        return item;
-    }
-
-    // text that wraps at the given width. Its height is fixed to the wrapped lines, because BoxLayout
-    // would otherwise stretch a short text and leave an empty gap below it
-    private static JTextArea wrappedText(String value, int width, int size, Color color, int style) {
-        JTextArea text = new JTextArea(value);
-        text.setOpaque(false);
-        text.setEditable(false);
-        text.setFocusable(false);
-        text.setLineWrap(true);
-        text.setWrapStyleWord(true);
-        text.setForeground(color);
-        text.setFont(text.getFont().deriveFont(style, (float) size));
-        // giving it the width first lets it work out how many lines it needs
-        text.setSize(width, 10000);
-        UiSupport.fixSize(text, width, text.getPreferredSize().height);
-        text.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return text;
-    }
-
-    // compact circular markers keep the legend distinct from selectable seats on the map
-    private static JLabel swatch(Color color, String symbol) {
-        JLabel label = new JLabel(symbol, JLabel.CENTER) {
-            @Override
-            protected void paintComponent(Graphics graphics) {
-                Graphics2D g = (Graphics2D) graphics.create();
-                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g.setColor(color);
-                g.fillOval(1, 1, getWidth() - 2, getHeight() - 2);
-                g.dispose();
-                super.paintComponent(graphics);
-            }
-        };
-        label.setForeground(Theme.TEXT);
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 10f));
-        label.setPreferredSize(new Dimension(18, 18));
+        UiSupport.fixSize(label, 22, SEAT_SIZE.height);
         return label;
     }
 
     private static JLabel message(String text) {
-        JLabel label = label(text, 14, MUTED, Font.PLAIN);
+        JLabel label = UiSupport.label(text, 14, Theme.MUTED, Font.PLAIN);
         label.setHorizontalAlignment(JLabel.CENTER);
-        return label;
-    }
-
-    // left aligned, so it lines up in the BoxLayout columns of this screen
-    private static JLabel label(String text, int size, Color color, int style) {
-        JLabel label = UiSupport.label(text, size, color, style);
-        label.setAlignmentX(Component.LEFT_ALIGNMENT);
         return label;
     }
 }

@@ -1,8 +1,5 @@
 package movies.ui.components;
 
-import java.util.HashSet;
-import java.util.ArrayList;
-import java.util.Collections;
 import movies.entity.vo.ParkingSpaceVO;
 
 import javax.swing.BorderFactory;
@@ -10,9 +7,13 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +27,7 @@ import java.util.Set;
 public class ParkingLotView extends JPanel {
     private static final Color FREE = new Color(112, 117, 127);
     private static final Color TAKEN = new Color(48, 50, 56);
-    private static final Color YOURS = new Color(247, 248, 250);
+    private static final Color YOURS = Theme.ACCENT;
 
     private List<ParkingSpaceVO> spaces = Collections.emptyList();
     private String message = "Loading the parking area…";
@@ -61,7 +62,7 @@ public class ParkingLotView extends JPanel {
     private void rebuild() {
         removeAll();
         Map<String, List<ParkingSpaceVO>> rows = new LinkedHashMap<>();
-        int longest = 10;
+        int longest = 1;
         for (ParkingSpaceVO space : spaces) {
             String row = rowOf(space.getLabel());
             if (!rows.containsKey(row)) {
@@ -74,10 +75,10 @@ public class ParkingLotView extends JPanel {
         JLabel screen = UiSupport.label("SCREEN", 11, Theme.MUTED, Font.BOLD);
         screen.setHorizontalAlignment(JLabel.CENTER);
         screen.setVerticalAlignment(JLabel.BOTTOM);
-        screen.setBorder(BorderFactory.createMatteBorder(8, 0, 0, 0, new Color(214, 218, 226)));
-        UiSupport.fixSize(screen, longest * 84 - 12, 30);
+        screen.setBorder(BorderFactory.createMatteBorder(0, 0, 3, 0, Theme.MUTED));
+        UiSupport.fixSize(screen, Math.max(180, longest * 64 - 6), 26);
         add(screen);
-        add(Box.createVerticalStrut(36));
+        add(Box.createVerticalStrut(14));
         if (message != null) {
             add(UiSupport.label(message, 14, Theme.MUTED, Font.PLAIN));
         } else {
@@ -98,10 +99,10 @@ public class ParkingLotView extends JPanel {
                 for (int i = 0; i < row.size(); i++) {
                     ParkingSpaceVO spot = row.get(i);
                     boolean selected = yours.contains(spot.getSpaceId());
-                    cells[i] = space(spot.getLabel(), spot.isFree(), selected, 72, 44);
+                    cells[i] = space(spot.getLabel(), spot.isFree(), selected, 58, 32);
                 }
-                add(UiSupport.row(12, cells));
-                add(Box.createVerticalStrut(12));
+                add(UiSupport.row(6, cells));
+                add(Box.createVerticalStrut(6));
             }
             add(Box.createVerticalStrut(4));
             add(UiSupport.row(24, key(true, false, "Free"), key(false, false, "Taken"), key(true, true, yours.size() == 1 ? "Your car" : "Your cars")));
@@ -114,9 +115,9 @@ public class ParkingLotView extends JPanel {
         return UiSupport.row(8, space("", free, yours, 18, 14), UiSupport.label(text, 13, Theme.MUTED, Font.PLAIN));
     }
 
-    // free spaces are outlined, taken ones are dark, and the ones the cars will get are white
+    // free spaces are outlined, taken ones are dark, and assigned spaces are blue
     private static JLabel space(String text, boolean free, boolean yours, int width, int height) {
-        JLabel space = UiSupport.label(text, 13, yours ? new Color(17, 18, 21) : free ? Theme.MUTED : new Color(92, 96, 104), Font.BOLD);
+        JLabel space = UiSupport.label(text, 13, yours ? Theme.TEXT : Theme.MUTED, Font.BOLD);
         space.setHorizontalAlignment(JLabel.CENTER);
         space.setOpaque(yours || !free);
         space.setBackground(yours ? YOURS : TAKEN);

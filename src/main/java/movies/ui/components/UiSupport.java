@@ -8,11 +8,9 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.border.EmptyBorder;
-import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -144,7 +142,7 @@ public final class UiSupport {
         return card;
     }
 
-    // A scroll pane without a border, with thin dark scroll bars. The view sits at the top and keeps its own height, so a short page is not stretched to fill the window.
+    // A scroll pane without a border. The view sits at the top and keeps its own height, so a short page is not stretched to fill the window.
     public static JScrollPane scroll(Component view) {
         JPanel top = new JPanel(new BorderLayout());
         top.setBackground(Theme.BACKGROUND);
@@ -152,8 +150,6 @@ public final class UiSupport {
         JScrollPane scroll = new JScrollPane(top);
         scroll.setBorder(null);
         scroll.getViewport().setBackground(Theme.BACKGROUND);
-        darkScrollBar(scroll.getVerticalScrollBar());
-        darkScrollBar(scroll.getHorizontalScrollBar());
         scroll.getVerticalScrollBar().setUnitIncrement(24);
         scroll.getHorizontalScrollBar().setUnitIncrement(24);
         return scroll;
@@ -166,37 +162,6 @@ public final class UiSupport {
         strip.setPreferredSize(new Dimension(1, row.getPreferredSize().height + strip.getHorizontalScrollBar().getPreferredSize().height + 6));
         strip.setAlignmentX(Component.LEFT_ALIGNMENT);
         return strip;
-    }
-
-    public static void darkScrollBar(JScrollBar bar) {
-        bar.setUI(new BasicScrollBarUI() {
-            @Override
-            protected void configureScrollBarColors() {
-                super.configureScrollBarColors();
-                thumbColor = new Color(112, 116, 126);
-                thumbHighlightColor = thumbColor;
-                thumbLightShadowColor = thumbColor;
-                thumbDarkShadowColor = thumbColor;
-                trackColor = Theme.BACKGROUND;
-            }
-
-            @Override
-            protected JButton createDecreaseButton(int orientation) {
-                return noArrow();
-            }
-
-            @Override
-            protected JButton createIncreaseButton(int orientation) {
-                return noArrow();
-            }
-        });
-        bar.setPreferredSize(bar.getOrientation() == JScrollBar.HORIZONTAL ? new Dimension(0, 10) : new Dimension(10, 0));
-    }
-
-    private static JButton noArrow() {
-        JButton button = new JButton();
-        button.setPreferredSize(new Dimension(0, 0));
-        return button;
     }
 
     // file: a name in src/main/resources/posters; a blank or unknown name shows a "No poster" box.

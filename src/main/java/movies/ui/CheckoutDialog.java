@@ -8,7 +8,6 @@ import movies.entity.vo.TicketVO;
 import movies.service.BookingSystem;
 import movies.ui.components.Theme;
 import movies.ui.components.TicketCard;
-import movies.ui.components.TicketStub;
 import movies.ui.components.UiSupport;
 
 import javax.swing.BorderFactory;
@@ -32,6 +31,7 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.awt.Font;
 import java.awt.Window;
 import java.awt.event.WindowAdapter;
@@ -150,10 +150,9 @@ public final class CheckoutDialog extends JDialog {
         }
         order.add(lines);
         order.add(Box.createVerticalStrut(14));
-        TicketStub total = new TicketStub("ADMIT · MOVIE TICKETING", "Confirmation code " + booking.getConfirmationCode(), "TOTAL", UiSupport.money(booking.getTotalPriceText()));
-        total.setAlignmentX(Component.LEFT_ALIGNMENT);
-        total.setMaximumSize(new Dimension(Integer.MAX_VALUE, total.getPreferredSize().height));
-        order.add(total);
+        order.add(label("Confirmation code   " + booking.getConfirmationCode(), 14, MUTED, Font.PLAIN));
+        order.add(Box.createVerticalStrut(8));
+        order.add(label("Total   " + UiSupport.money(booking.getTotalPriceText()), 17, WHITE, Font.BOLD));
         order.add(Box.createVerticalStrut(18));
 
         order.add(label("PAY WITH", 12, MUTED, Font.BOLD));
@@ -180,8 +179,11 @@ public final class CheckoutDialog extends JDialog {
         style(pay, Theme.ACCENT);
         pay.setText("Pay " + UiSupport.money(booking.getTotalPriceText()));
         pay.addActionListener(e -> pay());
-        bar.add(release);
-        bar.add(pay);
+        JPanel buttons = new JPanel(new GridLayout(1, 2, 12, 0));
+        buttons.setOpaque(false);
+        buttons.add(release);
+        buttons.add(pay);
+        bar.add(buttons);
         return bar;
     }
 

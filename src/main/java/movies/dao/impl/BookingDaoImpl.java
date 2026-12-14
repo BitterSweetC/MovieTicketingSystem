@@ -279,7 +279,8 @@ public class BookingDaoImpl implements BookingDao {
                     row.createdAt = getDateTime(rs, "created_at");
                     row.expiresAt = getDateTime(rs, "expires_at");
                     row.paidAt = getDateTime(rs, "paid_at");
-                    row.purchaseMemberLevel = rs.getObject("purchase_member_level", Integer.class);
+                    int memberLevel = rs.getInt("purchase_member_level");
+                    row.purchaseMemberLevel = rs.wasNull() ? null : memberLevel;
                     row.cancelledAt = getDateTime(rs, "cancelled_at");
                     row.paymentReference = rs.getString("payment_reference");
                     row.refundReference = rs.getString("refund_reference");
