@@ -1,5 +1,6 @@
 package movies.entity.po.booking;
 
+import java.util.Collections;
 import movies.entity.Money;
 import movies.entity.po.Show;
 import movies.entity.po.Ticket;
@@ -41,7 +42,7 @@ public class AdmissionBooking extends Booking {
     @Override
     public List<String> getLocationLabels() {
         String people = admissionCount == 1 ? "1 person" : admissionCount + " people";
-        return List.of(people);
+        return Collections.singletonList(people);
     }
 
     // Every ticket is a general admission: no seat and no space.

@@ -22,7 +22,7 @@ public class ParkingSpace {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ParkingSpace other && spaceId.equals(other.spaceId);
+        return o instanceof ParkingSpace && spaceId.equals(((ParkingSpace) o).spaceId);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package movies.entity.vo;
 
+import movies.util.Copies;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,7 +16,7 @@ public final class AccountProfile {
         this.email = email;
         this.username = username;
         this.joinedAt = joinedAt;
-        this.history = List.copyOf(history);
+        this.history = Copies.list(history);
     }
 
     public CustomerVO customer() {

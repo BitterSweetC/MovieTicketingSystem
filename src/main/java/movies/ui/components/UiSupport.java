@@ -56,7 +56,7 @@ public final class UiSupport {
 
     // Shows the message of a failed call.
     public static void showError(Component parent, RuntimeException e) {
-        String message = e.getMessage() == null || e.getMessage().isBlank() ? "Something went wrong: " + e.getClass().getSimpleName() : e.getMessage();
+        String message = e.getMessage() == null || e.getMessage().trim().isEmpty() ? "Something went wrong: " + e.getClass().getSimpleName() : e.getMessage();
         JOptionPane.showMessageDialog(parent, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
@@ -208,7 +208,7 @@ public final class UiSupport {
         fixSize(poster, width, height);
         poster.setAlignmentX(Component.LEFT_ALIGNMENT);
         // getResource only finds the file; PosterIcon reads it the first time the label is painted.
-        URL url = file == null || file.isBlank() ? null : UiSupport.class.getResource("/posters/" + file);
+        URL url = file == null || file.trim().isEmpty() ? null : UiSupport.class.getResource("/posters/" + file);
         if (url != null) {
             poster.setIcon(new PosterIcon(url, width, height));
             poster.setText("");

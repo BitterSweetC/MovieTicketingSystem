@@ -1,5 +1,9 @@
 package movies.dao.impl;
 
+import movies.util.Copies;
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.PreparedStatement;
 import movies.entity.vo.FoodOrderHistoryVO;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -13,50 +17,47 @@ import movies.entity.vo.MenuItemVO;
 public final class FoodProviderDaoImpl implements FoodProviderDao {
     @Override
     public List<FoodProviderVO> findByTheater(Connection connection, String theaterId) throws SQLException {
-        String sql = """
-                SELECT p.provider_id, p.display_name, p.fulfillment_type, p.location
-                FROM dbo.food_provider p
-                JOIN dbo.theater_food_provider link ON link.provider_id = p.provider_id
-                JOIN dbo.theater theater ON theater.theater_id = link.theater_id
-                WHERE link.theater_id = ?
-                  AND (theater.venue_type <> 'OUTDOOR' OR p.fulfillment_type = 'DELIVERY')
-                ORDER BY p.display_name
-                """;
+        String sql =
+                "SELECT p.provider_id, p.display_name, p.fulfillment_type, p.location\n"
+                + "FROM dbo.food_provider p\n"
+                + "JOIN dbo.theater_food_provider link ON link.provider_id = p.provider_id\n"
+                + "JOIN dbo.theater theater ON theater.theater_id = link.theater_id\n"
+                + "WHERE link.theater_id = ?\n"
+                + "  AND (theater.venue_type <> 'OUTDOOR' OR p.fulfillment_type = 'DELIVERY')\n"
+                + "ORDER BY p.display_name\n";
         List<FoodProviderVO> providers = new ArrayList<>();
-        try (var statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, theaterId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     providers.add(new FoodProviderVO(rows.getString(1), rows.getString(2), rows.getString(3), rows.getString(4)));
                 }
             }
         }
-        return List.copyOf(providers);
+        return Copies.list(providers);
     }
 
     @Override
     public List<MenuItemVO> findMenu(Connection connection, String providerId) throws SQLException {
         List<MenuItemVO> menu = new ArrayList<>();
-        try (var statement = connection.prepareStatement("""
-                SELECT item_name, price FROM dbo.menu_item
-                WHERE provider_id = ? ORDER BY item_name
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT item_name, price FROM dbo.menu_item\n"
+                + "WHERE provider_id = ? ORDER BY item_name\n")) {
             statement.setString(1, providerId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     menu.add(new MenuItemVO(rows.getString(1), Money.of(rows.getBigDecimal(2))));
                 }
             }
         }
-        return List.copyOf(menu);
+        return Copies.list(menu);
     }
 
     @Override
     public void insertOrder(Connection connection, String bookingId, FoodOrderHistoryVO order) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                INSERT INTO dbo.food_order_history (booking_id, items, total_amount, fulfillment, payment_reference, preferred_discount)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "INSERT INTO dbo.food_order_history (booking_id, items, total_amount, fulfillment, payment_reference, preferred_discount)\n"
+                + "VALUES (?, ?, ?, ?, ?, ?)\n")) {
             statement.setString(1, bookingId);
             statement.setString(2, order.items());
             statement.setBigDecimal(3, order.total().getAmount());
@@ -71,17 +72,16 @@ public final class FoodProviderDaoImpl implements FoodProviderDao {
     public List<FoodOrderHistoryVO> findOrders(Connection connection, String customerId, String bookingId)
             throws SQLException {
         List<FoodOrderHistoryVO> orders = new java.util.ArrayList<>();
-        try (var statement = connection.prepareStatement("""
-                SELECT f.items, f.total_amount, f.fulfillment, f.payment_reference, f.preferred_discount, f.refund_reference
-                FROM dbo.food_order_history f JOIN dbo.booking b ON b.booking_id = f.booking_id
-                WHERE b.customer_id = ? AND b.booking_id = ?
-                ORDER BY f.food_order_id DESC
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT f.items, f.total_amount, f.fulfillment, f.payment_reference, f.preferred_discount, f.refund_reference\n"
+                + "FROM dbo.food_order_history f JOIN dbo.booking b ON b.booking_id = f.booking_id\n"
+                + "WHERE b.customer_id = ? AND b.booking_id = ?\n"
+                + "ORDER BY f.food_order_id DESC\n")) {
             statement.setString(1, customerId);
             statement.setString(2, bookingId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
-                    var discount = rows.getBigDecimal(5);
+                    BigDecimal discount = rows.getBigDecimal(5);
                     orders.add(new FoodOrderHistoryVO(rows.getString(1), Money.of(rows.getBigDecimal(2)),
                             rows.getString(3), rows.getString(4), discount == null ? null : Money.of(discount),
                             rows.getString(6)));
@@ -94,28 +94,26 @@ public final class FoodProviderDaoImpl implements FoodProviderDao {
     @Override
     public List<UnrefundedOrder> lockUnrefundedOrders(Connection connection, String bookingId) throws SQLException {
         List<UnrefundedOrder> orders = new ArrayList<>();
-        try (var statement = connection.prepareStatement("""
-                SELECT food_order_id, total_amount, payment_reference
-                FROM dbo.food_order_history WITH (UPDLOCK, ROWLOCK)
-                WHERE booking_id = ? AND refund_reference IS NULL
-                ORDER BY food_order_id
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT food_order_id, total_amount, payment_reference\n"
+                + "FROM dbo.food_order_history WITH (UPDLOCK, ROWLOCK)\n"
+                + "WHERE booking_id = ? AND refund_reference IS NULL\n"
+                + "ORDER BY food_order_id\n")) {
             statement.setString(1, bookingId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     orders.add(new UnrefundedOrder(rows.getLong(1), Money.of(rows.getBigDecimal(2)), rows.getString(3)));
                 }
             }
         }
-        return List.copyOf(orders);
+        return Copies.list(orders);
     }
 
     @Override
     public void markRefunded(Connection connection, long foodOrderId, String refundReference) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                UPDATE dbo.food_order_history SET refund_reference = ?
-                WHERE food_order_id = ? AND refund_reference IS NULL
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE dbo.food_order_history SET refund_reference = ?\n"
+                + "WHERE food_order_id = ? AND refund_reference IS NULL\n")) {
             statement.setString(1, refundReference);
             statement.setLong(2, foodOrderId);
             statement.executeUpdate();

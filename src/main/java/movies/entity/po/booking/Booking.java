@@ -1,5 +1,6 @@
 package movies.entity.po.booking;
 
+import movies.util.Copies;
 import movies.entity.Money;
 import movies.entity.enums.BookingStatus;
 import movies.entity.po.Show;
@@ -56,7 +57,7 @@ public abstract class Booking {
         if (shows == null || shows.isEmpty() || shows.size() > 2) {
             throw new IllegalArgumentException("A booking has 1 show, or 2 for a double feature");
         }
-        this.shows = List.copyOf(shows);
+        this.shows = Copies.list(shows);
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
         this.expiresAt = Objects.requireNonNull(expiresAt, "expiresAt");
         if (!expiresAt.isAfter(createdAt)) {
@@ -108,7 +109,7 @@ public abstract class Booking {
         if (status != BookingStatus.RESERVED || isHoldOver(now)) {
             throw new IllegalStateException("Only a booking that is still on hold can be paid");
         }
-        if (reference == null || reference.isBlank()) {
+        if (reference == null || reference.trim().isEmpty()) {
             throw new IllegalArgumentException("A payment needs a reference");
         }
         status = BookingStatus.CONFIRMED;
@@ -144,7 +145,7 @@ public abstract class Booking {
         if (status != BookingStatus.CONFIRMED) {
             throw new IllegalStateException("Only a paid booking can be refunded");
         }
-        if (refundReference == null || refundReference.isBlank()) {
+        if (refundReference == null || refundReference.trim().isEmpty()) {
             throw new IllegalArgumentException("A refund needs a reference");
         }
         status = BookingStatus.CANCELLED;
@@ -217,11 +218,11 @@ public abstract class Booking {
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public String getPaymentReference() { return paymentReference; }
     public String getRefundReference() { return refundReference; }
-    public List<Ticket> getTickets() { return List.copyOf(tickets); }
+    public List<Ticket> getTickets() { return Copies.list(tickets); }
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Booking other && bookingId.equals(other.bookingId);
+        return o instanceof Booking && bookingId.equals(((Booking) o).bookingId);
     }
 
     @Override

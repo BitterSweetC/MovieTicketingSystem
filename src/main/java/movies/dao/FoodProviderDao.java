@@ -10,7 +10,20 @@ import movies.entity.vo.MenuItemVO;
 
 public interface FoodProviderDao {
     // A paid food order that has not been refunded yet.
-    record UnrefundedOrder(long foodOrderId, Money total, String paymentReference) {
+    final class UnrefundedOrder {
+        private final long foodOrderId;
+        private final Money total;
+        private final String paymentReference;
+
+        public UnrefundedOrder(long foodOrderId, Money total, String paymentReference) {
+            this.foodOrderId = foodOrderId;
+            this.total = total;
+            this.paymentReference = paymentReference;
+        }
+
+        public long foodOrderId() { return foodOrderId; }
+        public Money total() { return total; }
+        public String paymentReference() { return paymentReference; }
     }
 
     List<FoodProviderVO> findByTheater(Connection connection, String theaterId) throws SQLException;

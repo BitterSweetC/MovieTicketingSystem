@@ -13,10 +13,11 @@ interface TheaterFamilyFactory {
     ScreeningArea createArea(ResultSet row) throws SQLException;
 
     static TheaterFamilyFactory forType(VenueType type) {
-        return switch (type) {
-            case INDOOR -> new IndoorFamilyFactory();
-            case OUTDOOR -> new OutdoorFamilyFactory();
-            case DRIVE_IN -> new DriveInFamilyFactory();
-        };
+        switch (type) {
+            case INDOOR: return new IndoorFamilyFactory();
+            case OUTDOOR: return new OutdoorFamilyFactory();
+            case DRIVE_IN: return new DriveInFamilyFactory();
+            default: throw new IllegalArgumentException("Unknown value: " + type);
+        }
     }
 }

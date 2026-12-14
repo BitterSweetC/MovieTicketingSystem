@@ -1,5 +1,6 @@
 package movies.entity.po.theater;
 
+import movies.util.Copies;
 import movies.entity.enums.VenueType;
 import movies.entity.po.area.ScreeningArea;
 
@@ -54,7 +55,12 @@ public abstract class Theater {
     }
 
     public Optional<ScreeningArea> findScreeningArea(String areaId) {
-        return screeningAreas.stream().filter(a -> a.getAreaId().equals(areaId)).findFirst();
+        for (ScreeningArea area : screeningAreas) {
+            if (area.getAreaId().equals(areaId)) {
+                return Optional.of(area);
+            }
+        }
+        return Optional.empty();
     }
 
     public int getNumberOfAreas() {
@@ -62,7 +68,7 @@ public abstract class Theater {
     }
 
     public List<ScreeningArea> getScreeningAreas() {
-        return List.copyOf(screeningAreas);
+        return Copies.list(screeningAreas);
     }
 
     public String getTheaterId() { return theaterId; }
@@ -72,7 +78,7 @@ public abstract class Theater {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Theater other && theaterId.equals(other.theaterId);
+        return o instanceof Theater && theaterId.equals(((Theater) o).theaterId);
     }
 
     @Override

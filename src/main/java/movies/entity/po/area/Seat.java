@@ -52,7 +52,7 @@ public class Seat {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Seat other && seatId.equals(other.seatId);
+        return o instanceof Seat && seatId.equals(((Seat) o).seatId);
     }
 
     @Override

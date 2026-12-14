@@ -1,5 +1,6 @@
 package movies.entity.po.booking;
 
+import java.util.Collections;
 import movies.entity.Money;
 import movies.entity.po.Show;
 import movies.entity.po.Ticket;
@@ -22,7 +23,7 @@ public class SeatBooking extends Booking {
     private final Map<Seat, Money> seatPrices;
 
     public SeatBooking(String bookingId, String confirmationCode, String customerId, Show show, Map<Seat, Money> seatPrices, LocalDateTime createdAt, LocalDateTime expiresAt) {
-        super(bookingId, confirmationCode, customerId, List.of(show), createdAt, expiresAt);
+        super(bookingId, confirmationCode, customerId, Collections.singletonList(show), createdAt, expiresAt);
         if (seatPrices == null || seatPrices.isEmpty()) {
             throw new IllegalArgumentException("A seat booking needs at least one seat");
         }

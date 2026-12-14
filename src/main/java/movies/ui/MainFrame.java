@@ -203,18 +203,18 @@ public class MainFrame extends JFrame implements Navigator {
     @Override
     public void showSelection(ShowtimeVO showtime) {
         switch (showtime.getVenueType()) {
-            case DRIVE_IN -> {
+            case DRIVE_IN:
                 parkingPanel.show(showtime);
                 cards.show(content, PARKING);
-            }
-            case OUTDOOR -> {
+                break;
+            case OUTDOOR:
                 admissionPanel.show(showtime);
                 cards.show(content, ADMISSION);
-            }
-            case INDOOR -> {
+                break;
+            case INDOOR:
                 seatPanel.show(showtime);
                 cards.show(content, SEATS);
-            }
+                break;
         }
     }
 

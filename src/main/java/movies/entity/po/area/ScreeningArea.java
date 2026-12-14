@@ -24,7 +24,7 @@ public abstract class ScreeningArea {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ScreeningArea other && areaId.equals(other.areaId);
+        return o instanceof ScreeningArea && areaId.equals(((ScreeningArea) o).areaId);
     }
 
     @Override

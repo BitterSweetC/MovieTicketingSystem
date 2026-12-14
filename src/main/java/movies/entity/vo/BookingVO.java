@@ -104,15 +104,18 @@ public class BookingVO {
     // One line per seat or space, or one line for all the people of an outdoor booking.
     private static List<String> priceLines(Booking booking) {
         List<String> lines = new ArrayList<>();
-        if (booking instanceof SeatBooking seats) {
+        if (booking instanceof SeatBooking) {
+            SeatBooking seats = (SeatBooking) booking;
             for (Seat seat : seats.getSeats()) {
                 lines.add("Seat " + seat.getLabel() + " (" + seat.getCategory().getDisplayName() + ")  " + dollars(seats.getPriceOf(seat)));
             }
-        } else if (booking instanceof ParkingBooking parking) {
+        } else if (booking instanceof ParkingBooking) {
+            ParkingBooking parking = (ParkingBooking) booking;
             for (ParkingSpace space : parking.getParkingSpaces()) {
                 lines.add("Parking space " + space.getLabel() + "  " + dollars(parking.getPriceOf(space)));
             }
-        } else if (booking instanceof AdmissionBooking admission) {
+        } else if (booking instanceof AdmissionBooking) {
+            AdmissionBooking admission = (AdmissionBooking) booking;
             lines.add(admission.getLocationLabels().get(0) + " x " + dollars(admission.getPricePerPerson()) + "  " + dollars(admission.calculateTotal()));
         }
         if (booking.isDoubleFeature()) {

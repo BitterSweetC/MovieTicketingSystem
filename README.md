@@ -1,6 +1,6 @@
 # Movie Ticketing System
 
-A desktop app for buying movie tickets, written in Java 17 with a Swing GUI and a SQL Server
+A desktop app for buying movie tickets, written in Java 8 with a Swing GUI and a SQL Server
 database (plain JDBC). Customers pick a city and a night, find a movie, choose seats, parking
 spaces or admission tickets, pay (simulated), and manage their bookings. It is our CS611 final project.
 
@@ -42,7 +42,7 @@ spaces or admission tickets, pay (simulated), and manage their bookings. It is o
 
 ## What you need
 
-- **JDK 17 or newer**
+- **JDK 8**
 - **SQL Server**, for example SQL Server Developer/Express on Windows, or the Docker image on a Mac
 - The SQL Server JDBC driver, already included in `lib/`
 
@@ -73,21 +73,26 @@ sample data from `sql/`. Later launches keep everything: accounts, bookings and 
 
 ## Run
 
-**IntelliJ IDEA:** open the project folder and run the **Movie Ticketing** run configuration (main class
+**IntelliJ IDEA:** select JDK 8 as the Project SDK and run the **Movie Ticketing** run configuration (main class
 `movies.Main`). It already uses the project folder as the working directory, so the `sql/` files are found.
 
-**Command line**, from the project folder:
+**macOS and Linux:** run `./run-java8.sh` from the project folder. Use
+`./run-java8.sh --build-only` to compile without connecting to SQL Server.
+On macOS the script selects JDK 8 automatically. On Linux set `JAVA_HOME` to JDK 8.
+
+**Manual build** with JDK 8 on your PATH:
 
 ```bash
-javac -d out -cp "lib/*" $(find src/main/java -name "*.java")
+javac -encoding UTF-8 -d out -cp "lib/*" $(find src/main/java -name "*.java")
 java -cp "out:src/main/resources:lib/*" movies.Main
 ```
 
 On Windows (Command Prompt):
 
 ```bat
+if not exist out mkdir out
 dir /s /b src\main\java\*.java > sources.txt
-javac -d out -cp "lib/*" @sources.txt
+javac -encoding UTF-8 -d out -cp "lib/*" @sources.txt
 java -cp "out;src/main/resources;lib/*" movies.Main
 ```
 

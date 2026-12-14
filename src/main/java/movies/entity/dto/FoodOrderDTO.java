@@ -1,5 +1,6 @@
 package movies.entity.dto;
 
+import movies.util.Copies;
 import java.util.Map;
 
 public final class FoodOrderDTO {
@@ -14,7 +15,7 @@ public final class FoodOrderDTO {
         this.customerId = customerId;
         this.ticketId = ticketId;
         this.providerId = providerId;
-        this.quantities = Map.copyOf(quantities);
+        this.quantities = Copies.map(quantities);
         this.seatDelivery = seatDelivery;
         this.paymentMethod = paymentMethod;
     }

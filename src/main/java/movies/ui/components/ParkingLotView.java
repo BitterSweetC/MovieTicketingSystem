@@ -1,5 +1,8 @@
 package movies.ui.components;
 
+import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Collections;
 import movies.entity.vo.ParkingSpaceVO;
 
 import javax.swing.BorderFactory;
@@ -14,7 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * a drive-in lot: the screen at the top and the rows of parking spaces facing it.
@@ -26,7 +28,7 @@ public class ParkingLotView extends JPanel {
     private static final Color TAKEN = new Color(48, 50, 56);
     private static final Color YOURS = new Color(247, 248, 250);
 
-    private List<ParkingSpaceVO> spaces = List.of();
+    private List<ParkingSpaceVO> spaces = Collections.emptyList();
     private String message = "Loading the parking area…";
     private int cars = 1;
 
@@ -39,7 +41,7 @@ public class ParkingLotView extends JPanel {
 
     /** show a new lot; pass null when the lot could not be loaded */
     public void setSpaces(List<ParkingSpaceVO> spaces, int cars) {
-        this.spaces = spaces == null ? List.of() : spaces;
+        this.spaces = spaces == null ? Collections.emptyList() : spaces;
         message = spaces == null ? "Could not load the parking area." : null;
         setCars(cars);
     }
@@ -51,15 +53,23 @@ public class ParkingLotView extends JPanel {
     }
 
     public void showLoading() {
-        spaces = List.of();
+        spaces = Collections.emptyList();
         message = "Loading the parking area…";
         rebuild();
     }
 
     private void rebuild() {
         removeAll();
-        Map<String, List<ParkingSpaceVO>> rows = spaces.stream().collect(Collectors.groupingBy(space -> rowOf(space.getLabel()), LinkedHashMap::new, Collectors.toList()));
-        int longest = Math.max(10, rows.values().stream().mapToInt(List::size).max().orElse(0));
+        Map<String, List<ParkingSpaceVO>> rows = new LinkedHashMap<>();
+        int longest = 10;
+        for (ParkingSpaceVO space : spaces) {
+            String row = rowOf(space.getLabel());
+            if (!rows.containsKey(row)) {
+                rows.put(row, new ArrayList<>());
+            }
+            rows.get(row).add(space);
+            longest = Math.max(longest, rows.get(row).size());
+        }
         // the screen is a bar across the lot, as wide as the longest row
         JLabel screen = UiSupport.label("SCREEN", 11, Theme.MUTED, Font.BOLD);
         screen.setHorizontalAlignment(JLabel.CENTER);
@@ -71,10 +81,26 @@ public class ParkingLotView extends JPanel {
         if (message != null) {
             add(UiSupport.label(message, 14, Theme.MUTED, Font.PLAIN));
         } else {
-            Set<String> yours = spaces.stream().filter(ParkingSpaceVO::isFree).limit(cars).map(ParkingSpaceVO::getSpaceId).collect(Collectors.toSet());
+            Set<String> yours = new HashSet<>();
+            int remaining = cars;
+            for (ParkingSpaceVO space : spaces) {
+                if (remaining == 0) {
+                    break;
+                }
+                if (space.isFree()) {
+                    yours.add(space.getSpaceId());
+                    remaining--;
+                }
+            }
             // each space shows its own label (A01), so a row needs no letter of its own
             for (List<ParkingSpaceVO> row : rows.values()) {
-                add(UiSupport.row(12, row.stream().map(space -> space(space.getLabel(), space.isFree(), yours.contains(space.getSpaceId()), 72, 44)).toArray(Component[]::new)));
+                Component[] cells = new Component[row.size()];
+                for (int i = 0; i < row.size(); i++) {
+                    ParkingSpaceVO spot = row.get(i);
+                    boolean selected = yours.contains(spot.getSpaceId());
+                    cells[i] = space(spot.getLabel(), spot.isFree(), selected, 72, 44);
+                }
+                add(UiSupport.row(12, cells));
                 add(Box.createVerticalStrut(12));
             }
             add(Box.createVerticalStrut(4));

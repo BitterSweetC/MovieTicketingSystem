@@ -34,7 +34,8 @@ final class PasswordHasher {
     }
 
     boolean matches(char[] password, String salt, String storedHash) {
-        if (salt.isBlank() || storedHash.isBlank()) {
+        if (salt == null || salt.trim().isEmpty()
+                || storedHash == null || storedHash.trim().isEmpty()) {
             return false;
         }
         // Unprefixed hashes come from the existing SQL seed file.

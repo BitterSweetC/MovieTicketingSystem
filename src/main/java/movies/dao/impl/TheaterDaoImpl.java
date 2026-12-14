@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static movies.dao.impl.JdbcSupport.isBlank;
 
 /**
  * build the Java theater subclass from theater.venue_type, and each area's subclass from its
@@ -41,19 +40,21 @@ public class TheaterDaoImpl implements TheaterDao {
 
     @Override
     public Optional<Theater> findById(String theaterId) {
-        return load("SELECT " + COLUMNS + " FROM dbo.theater WHERE theater_id = ?", theaterId).stream().findFirst();
+        List<Theater> theaters = load("SELECT " + COLUMNS + " FROM dbo.theater WHERE theater_id = ?", theaterId);
+        return theaters.isEmpty() ? Optional.empty() : Optional.of(theaters.get(0));
     }
 
     @Override
     public Optional<Theater> findByAreaId(String areaId) {
         String sql = "SELECT " + COLUMNS + " FROM dbo.theater WHERE theater_id ="
                 + " (SELECT theater_id FROM dbo.screening_area WHERE area_id = ?)";
-        return load(sql, areaId).stream().findFirst();
+        List<Theater> theaters = load(sql, areaId);
+        return theaters.isEmpty() ? Optional.empty() : Optional.of(theaters.get(0));
     }
 
     @Override
     public List<Theater> findByCity(String city) {
-        if (isBlank(city)) {
+        if (city == null || city.trim().isEmpty()) {
             return load("SELECT " + COLUMNS + " FROM dbo.theater ORDER BY display_name");
         }
         return load("SELECT " + COLUMNS + " FROM dbo.theater WHERE city = ? ORDER BY display_name", city.trim());
@@ -87,7 +88,8 @@ public class TheaterDaoImpl implements TheaterDao {
             }
             for (Theater t : theaters) {
                 loadAreas(conn, t);
-                if (t instanceof IndoorTheater indoor) {
+                if (t instanceof IndoorTheater) {
+                    IndoorTheater indoor = (IndoorTheater) t;
                     loadSurcharges(conn, indoor);
                 }
             }
@@ -126,9 +128,11 @@ public class TheaterDaoImpl implements TheaterDao {
             }
         }
         for (ScreeningArea area : areas) {
-            if (area instanceof IndoorAuditorium room) {
+            if (area instanceof IndoorAuditorium) {
+                IndoorAuditorium room = (IndoorAuditorium) area;
                 loadSeats(conn, room);
-            } else if (area instanceof DriveInScreeningArea lot) {
+            } else if (area instanceof DriveInScreeningArea) {
+                DriveInScreeningArea lot = (DriveInScreeningArea) area;
                 loadParkingSpaces(conn, lot);
             }
             theater.addScreeningArea(area);

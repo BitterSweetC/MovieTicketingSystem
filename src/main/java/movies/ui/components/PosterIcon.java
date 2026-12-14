@@ -39,7 +39,12 @@ public class PosterIcon implements Icon {
     @Override
     public void paintIcon(Component c, Graphics g, int x, int y) {
         if (real == null) {
-            real = CACHE.computeIfAbsent(url + "@" + width + "x" + height, key -> load());
+            String key = url + "@" + width + "x" + height;
+            real = CACHE.get(key);
+            if (real == null) {
+                real = load();
+                CACHE.put(key, real);
+            }
         }
         real.paintIcon(c, g, x, y);
     }

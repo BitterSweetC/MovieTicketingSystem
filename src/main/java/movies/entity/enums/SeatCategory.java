@@ -1,12 +1,14 @@
 package movies.entity.enums;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 // seat level in an indoor auditorium. The extra price is set by each theater, not here
 public enum SeatCategory {
-    BASIC("Basic", List.of("Standard seat")),
-    ENHANCED("Enhanced", List.of("Recliner", "Extra legroom")),
-    LUXURY("Luxury", List.of("Lounge recliner", "More space", "First class service"));
+    BASIC("Basic", Collections.unmodifiableList(Arrays.asList("Standard seat"))),
+    ENHANCED("Enhanced", Collections.unmodifiableList(Arrays.asList("Recliner", "Extra legroom"))),
+    LUXURY("Luxury", Collections.unmodifiableList(Arrays.asList("Lounge recliner", "More space", "First class service")));
 
     private final String displayName;
     private final List<String> facilities;

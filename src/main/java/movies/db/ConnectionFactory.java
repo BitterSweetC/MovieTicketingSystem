@@ -1,5 +1,6 @@
 package movies.db;
 
+import java.nio.file.Paths;
 import movies.exception.DataAccessException;
 
 import java.io.IOException;
@@ -21,7 +22,7 @@ import java.util.Properties;
 public class ConnectionFactory {
 
     public static final String RESOURCE = "db.properties";
-    private static final Path FALLBACK = Path.of("src", "main", "resources", RESOURCE);
+    private static final Path FALLBACK = Paths.get("src", "main", "resources", RESOURCE);
 
     private final String url;
     private final String user;
@@ -42,7 +43,7 @@ public class ConnectionFactory {
     // true if db.properties can be found
     public static boolean isConfigured() {
         try {
-            return !loadProperties().getProperty("db.url", "").isBlank();
+            return !loadProperties().getProperty("db.url", "").trim().isEmpty();
         } catch (DataAccessException e) {
             return false;
         }
@@ -71,7 +72,7 @@ public class ConnectionFactory {
 
     // a new connection; the caller closes it
     public Connection getConnection() {
-        if (url.isBlank()) {
+        if (url == null || url.trim().isEmpty()) {
             throw new DataAccessException("db.url is empty in " + RESOURCE);
         }
         try {
@@ -83,7 +84,7 @@ public class ConnectionFactory {
 
     /** open the server's master database so first-time setup can create the application database */
     public Connection getServerConnection() {
-        if (url.isBlank()) {
+        if (url == null || url.trim().isEmpty()) {
             throw new DataAccessException("db.url is empty in " + RESOURCE);
         }
         String serverUrl = url.replaceAll("(?i)(;databaseName=)[^;]*", "$1master");

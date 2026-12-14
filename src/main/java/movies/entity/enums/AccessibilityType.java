@@ -1,5 +1,6 @@
 package movies.entity.enums;
 
+
 // accessibility of a seat. NONE is stored as an empty string in seat.accessibility_type
 public enum AccessibilityType {
     NONE("", ""),
@@ -23,7 +24,7 @@ public enum AccessibilityType {
     }
 
     public static AccessibilityType fromDb(String value) {
-        if (value == null || value.isBlank()) {
+        if (value == null || value.trim().isEmpty()) {
             return NONE;
         }
         return valueOf(value.trim());

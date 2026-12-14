@@ -1,5 +1,7 @@
 package movies.service.impl;
 
+import movies.util.Copies;
+import java.util.Collections;
 import movies.dao.BookingDao;
 import movies.dao.MovieDao;
 import movies.dao.ShowDao;
@@ -89,13 +91,17 @@ public class MovieCatalog {
             }
             Offer offer = offerFor(show, lookup);
             if (isSellable(offer)) {
-                moviesByTheater.computeIfAbsent(offer.theater.getTheaterId(), id -> new LinkedHashMap<>()).put(movie.getMovieId(), MovieVO.from(movie));
+                String theaterId = offer.theater.getTheaterId();
+                if (!moviesByTheater.containsKey(theaterId)) {
+                    moviesByTheater.put(theaterId, new LinkedHashMap<>());
+                }
+                moviesByTheater.get(theaterId).put(movie.getMovieId(), MovieVO.from(movie));
             }
         }
         List<TheaterMoviesVO> result = new ArrayList<>();
         for (Theater theater : theaters) {
-            Map<String, MovieVO> movies = moviesByTheater.getOrDefault(theater.getTheaterId(), Map.of());
-            result.add(new TheaterMoviesVO(theater.getTheaterId(), theater.getName(), theater.getAddress(), theater.getVenueLabel(), List.copyOf(movies.values())));
+            Map<String, MovieVO> movies = moviesByTheater.getOrDefault(theater.getTheaterId(), Collections.emptyMap());
+            result.add(new TheaterMoviesVO(theater.getTheaterId(), theater.getName(), theater.getAddress(), theater.getVenueLabel(), Copies.list(movies.values())));
         }
         return result;
     }
@@ -113,12 +119,35 @@ public class MovieCatalog {
             Offer offer = offerFor(show, lookup);
             if (!movie.isAvailableOnDate(day) || !isSellable(offer)) continue;
             String id = offer.theater.getTheaterId();
-            titles.computeIfAbsent(id, k -> new LinkedHashMap<>()).computeIfAbsent(movie.getMovieId(), k -> MovieVO.from(movie));
-            List<LocalDate> days = dates.computeIfAbsent(id, k -> new HashMap<>()).computeIfAbsent(movie.getMovieId(), k -> new ArrayList<>());
-            if (!days.contains(day)) days.add(day);
+            if (!titles.containsKey(id)) {
+                titles.put(id, new LinkedHashMap<>());
+                dates.put(id, new HashMap<>());
+            }
+            String movieId = movie.getMovieId();
+            Map<String, MovieVO> movies = titles.get(id);
+            Map<String, List<LocalDate>> movieDates = dates.get(id);
+            if (!movies.containsKey(movieId)) {
+                movies.put(movieId, MovieVO.from(movie));
+                movieDates.put(movieId, new ArrayList<>());
+            }
+            List<LocalDate> days = movieDates.get(movieId);
+            if (!days.contains(day)) {
+                days.add(day);
+            }
         }
-        List<CinemaProgram.Venue> venues = theaters.stream().map(t -> new CinemaProgram.Venue(t.getTheaterId(), t.getName(), List.copyOf(titles.getOrDefault(t.getTheaterId(), Map.of()).values()), dates.getOrDefault(t.getTheaterId(), Map.of()))).toList();
-        List<MovieVO> upcoming = movieDao.findAll().stream().filter(m -> m.getReleaseDate().isAfter(today)).map(MovieVO::from).toList();
+        List<CinemaProgram.Venue> venues = new ArrayList<>();
+        for (Theater theater : theaters) {
+            String id = theater.getTheaterId();
+            Map<String, MovieVO> movies = titles.getOrDefault(id, Collections.emptyMap());
+            Map<String, List<LocalDate>> movieDates = dates.getOrDefault(id, Collections.emptyMap());
+            venues.add(new CinemaProgram.Venue(id, theater.getName(), Copies.list(movies.values()), movieDates));
+        }
+        List<MovieVO> upcoming = new ArrayList<>();
+        for (Movie movie : movieDao.findAll()) {
+            if (movie.getReleaseDate().isAfter(today)) {
+                upcoming.add(MovieVO.from(movie));
+            }
+        }
         return new CinemaProgram(venues, upcoming, today);
     }
 
@@ -170,7 +199,8 @@ public class MovieCatalog {
         if (!movieDao.incrementViewCount(movieId)) {
             throw new BookingException("Movie not found.");
         }
-        return movieDao.findById(movieId).map(MovieVO::from).orElseThrow(() -> new BookingException("Movie not found."));
+        Movie movie = movieDao.findById(movieId).orElseThrow(() -> new BookingException("Movie not found."));
+        return MovieVO.from(movie);
     }
 
     // showtimes
@@ -195,13 +225,22 @@ public class MovieCatalog {
             if (!now.isBefore(offer.first().getStartTime()) || !seen.add(offer.first().getShowId())) {
                 continue;
             }
-            byTheater.computeIfAbsent(offer.theater, t -> new ArrayList<>()).add(toShowtimeVO(offer, now));
+            if (!byTheater.containsKey(offer.theater)) {
+                byTheater.put(offer.theater, new ArrayList<>());
+            }
+            byTheater.get(offer.theater).add(toShowtimeVO(offer, now));
         }
-        return byTheater.entrySet().stream().sorted(Comparator.comparing((Map.Entry<Theater, List<ShowtimeVO>> e) -> e.getKey().getCity(), String.CASE_INSENSITIVE_ORDER).thenComparing(e -> e.getKey().getName(), String.CASE_INSENSITIVE_ORDER)).map(e -> {
-            Theater t = e.getKey();
-            List<ShowtimeVO> times = e.getValue().stream().sorted(Comparator.comparing(ShowtimeVO::getStartTime)).toList();
-            return TheaterShowtimesVO.from(t, times);
-        }).toList();
+        List<Theater> theaters = new ArrayList<>(byTheater.keySet());
+        theaters.sort(Comparator.comparing(Theater::getCity, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(Theater::getName, String.CASE_INSENSITIVE_ORDER));
+
+        List<TheaterShowtimesVO> result = new ArrayList<>();
+        for (Theater theater : theaters) {
+            List<ShowtimeVO> times = byTheater.get(theater);
+            times.sort(Comparator.comparing(ShowtimeVO::getStartTime));
+            result.add(TheaterShowtimesVO.from(theater, times));
+        }
+        return result;
     }
 
     // one show (or the pair it belongs to), for the header of the selection screens
@@ -216,9 +255,11 @@ public class MovieCatalog {
     public SeatMapVO getSeatMap(String showId) {
         Show show = findShow(showId);
         Theater theater = new Lookup().theater(show.getScreeningArea());
-        if (!(show.getScreeningArea() instanceof IndoorAuditorium room) || !(theater instanceof IndoorTheater indoor)) {
+        if (!(show.getScreeningArea() instanceof IndoorAuditorium) || !(theater instanceof IndoorTheater)) {
             throw new BookingException("This show has no seat map: it is not in an indoor auditorium.");
         }
+        IndoorAuditorium room = (IndoorAuditorium) show.getScreeningArea();
+        IndoorTheater indoor = (IndoorTheater) theater;
         Set<String> taken = withConnection(c -> bookingDao.findTakenSeatIds(c, show.getShowId()));
         List<SeatVO> seats = new ArrayList<>();
         int free = 0;
@@ -237,7 +278,7 @@ public class MovieCatalog {
         map.setFormatLabel(room.getFormat().getDisplayName());
         map.setStartTime(show.getStartTime());
         map.setEndTime(show.getEndTime());
-        map.setRows(List.copyOf(room.getRows().keySet()));
+        map.setRows(Copies.list(room.getRows().keySet()));
         map.setMaxSeatNumber(room.getMaxSeatNumber());
         map.setSeats(seats);
         map.setFreeSeats(free);
@@ -247,9 +288,10 @@ public class MovieCatalog {
     // parking spaces of a drive-in double feature: a space is free only if it is free in both shows
     public List<ParkingSpaceVO> getParkingMap(String showId) {
         Show show = findShow(showId);
-        if (!(show.getScreeningArea() instanceof DriveInScreeningArea lot)) {
+        if (!(show.getScreeningArea() instanceof DriveInScreeningArea)) {
             throw new BookingException("This show has no parking spaces: it is not at a drive-in.");
         }
+        DriveInScreeningArea lot = (DriveInScreeningArea) show.getScreeningArea();
         Offer offer = requireValid(offerFor(show, new Lookup()));
         Set<String> taken = withConnection(c -> {
             Set<String> ids = new HashSet<>();
@@ -269,9 +311,10 @@ public class MovieCatalog {
     // admissions left for an outdoor double feature: the smaller of the two shows' remaining capacity
     public int getRemainingCapacity(String showId) {
         Show show = findShow(showId);
-        if (!(show.getScreeningArea() instanceof OutdoorScreeningArea area)) {
+        if (!(show.getScreeningArea() instanceof OutdoorScreeningArea)) {
             throw new BookingException("This show has no general admission: it is not at an outdoor theater.");
         }
+        OutdoorScreeningArea area = (OutdoorScreeningArea) show.getScreeningArea();
         Offer offer = requireValid(offerFor(show, new Lookup()));
         return withConnection(c -> {
             int remaining = area.getAdmissionCapacity();
@@ -317,13 +360,23 @@ public class MovieCatalog {
             }
             for (Show show : shows) {
                 if (show.isDoubleFeature()) {
-                    pairs.computeIfAbsent(show.getPairId(), id -> new ArrayList<>()).add(show);
+                    String pairId = show.getPairId();
+                    if (!pairs.containsKey(pairId)) {
+                        pairs.put(pairId, new ArrayList<>());
+                    }
+                    pairs.get(pairId).add(show);
                 }
             }
         }
 
         Theater theater(ScreeningArea area) {
-            return theaters.computeIfAbsent(area.getAreaId(), id -> theaterDao.findByAreaId(id).orElseThrow(() -> new DataAccessException("No theater owns area " + id)));
+            String id = area.getAreaId();
+            if (!theaters.containsKey(id)) {
+                Theater theater = theaterDao.findByAreaId(id)
+                        .orElseThrow(() -> new DataAccessException("No theater owns area " + id));
+                theaters.put(id, theater);
+            }
+            return theaters.get(id);
         }
 
         List<Show> pair(String pairId) {
@@ -334,14 +387,14 @@ public class MovieCatalog {
     private Offer offerFor(Show show, Lookup lookup) {
         Theater theater = lookup.theater(show.getScreeningArea());
         if (theater.getShowsPerBooking() == 1) {
-            return new Offer(theater, List.of(show), !show.isDoubleFeature());
+            return new Offer(theater, Collections.singletonList(show), !show.isDoubleFeature());
         }
         if (!show.isDoubleFeature()) {
-            return new Offer(theater, List.of(show), false);
+            return new Offer(theater, Collections.singletonList(show), false);
         }
         List<Show> pair = lookup.pair(show.getPairId());
         boolean valid = pair.size() == 2 && pair.get(0).isValidPartner(pair.get(1)) && pair.contains(show);
-        return valid ? new Offer(theater, pair, true) : new Offer(theater, List.of(show), false);
+        return valid ? new Offer(theater, pair, true) : new Offer(theater, Collections.singletonList(show), false);
     }
 
     // sellable = a valid show or pair whose first show has not started (sales cutoff)
@@ -360,7 +413,7 @@ public class MovieCatalog {
         Show first = offer.first();
         Show second = offer.shows.size() > 1 ? offer.shows.get(1) : null;
         ScreeningArea area = first.getScreeningArea();
-        String format = area instanceof IndoorAuditorium room ? room.getFormat().getDisplayName() : "";
+        String format = area instanceof IndoorAuditorium ? ((IndoorAuditorium) area).getFormat().getDisplayName() : "";
         ShowtimeVO vo = new ShowtimeVO();
         vo.setShowId(first.getShowId());
         vo.setVenueType(offer.theater.getVenueType());

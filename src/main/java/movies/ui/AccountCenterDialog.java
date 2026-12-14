@@ -119,7 +119,9 @@ final class AccountCenterDialog extends JDialog {
         if (profile.history().isEmpty()) {
             history.addElement("No account changes yet.");
         } else {
-            profile.history().forEach(history::addElement);
+            for (String entry : profile.history()) {
+                history.addElement(entry);
+            }
         }
     }
 

@@ -1,5 +1,6 @@
 package movies.dao.impl;
 
+import java.util.Collections;
 import movies.dao.MovieDao;
 import movies.db.ConnectionFactory;
 import movies.entity.po.Movie;
@@ -18,7 +19,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import static movies.dao.impl.JdbcSupport.getDate;
-import static movies.dao.impl.JdbcSupport.isBlank;
 import static movies.dao.impl.JdbcSupport.placeholders;
 import static movies.dao.impl.JdbcSupport.toTimestamp;
 
@@ -74,19 +74,20 @@ public class MovieDaoImpl implements MovieDao {
     @Override
     public Optional<Movie> findById(String movieId) {
         List<Movie> found = query("SELECT " + COLUMNS + " FROM dbo.movie m WHERE m.movie_id = ?", movieId);
-        return found.stream().findFirst();
+        return found.isEmpty() ? Optional.empty() : Optional.of(found.get(0));
     }
 
     @Override
     public List<Movie> findPlaying(String city, LocalDate date) {
+        boolean allCities = city == null || city.trim().isEmpty();
         String sql = "SELECT DISTINCT " + COLUMNS + " FROM dbo.movie m"
                 + " JOIN dbo.movie_show s ON s.movie_id = m.movie_id"
                 + " JOIN dbo.screening_area a ON a.area_id = s.area_id"
                 + " JOIN dbo.theater t ON t.theater_id = a.theater_id"
                 + " WHERE s.start_time >= ? AND s.start_time < ?"
-                + (isBlank(city) ? "" : " AND t.city = ?")
+                + (allCities ? "" : " AND t.city = ?")
                 + " ORDER BY m.movie_id";
-        Object[] params = isBlank(city) ? new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())}
+        Object[] params = allCities ? new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay())}
                 : new Object[]{toTimestamp(date.atStartOfDay()), toTimestamp(date.plusDays(1).atStartOfDay()), city.trim()};
         return query(sql, params);
     }
@@ -139,7 +140,7 @@ public class MovieDaoImpl implements MovieDao {
             Map<String, List<String>> genres = loadGenres(conn, new ArrayList<>(rows.keySet()));
             List<Movie> movies = new ArrayList<>();
             for (MovieRow row : rows.values()) {
-                movies.add(new Movie(row.getId(), row.getTitle(), row.getDescription(), genres.getOrDefault(row.getId(), List.of()), row.getLanguage(), row.getAgeRating(), row.getReleaseDate(), row.getEndDate(), row.getDurationMinutes(), row.getViewCount(), row.getPosterFile()));
+                movies.add(new Movie(row.getId(), row.getTitle(), row.getDescription(), genres.getOrDefault(row.getId(), Collections.emptyList()), row.getLanguage(), row.getAgeRating(), row.getReleaseDate(), row.getEndDate(), row.getDurationMinutes(), row.getViewCount(), row.getPosterFile()));
             }
             return movies;
         } catch (SQLException e) {
@@ -160,7 +161,11 @@ public class MovieDaoImpl implements MovieDao {
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    genres.computeIfAbsent(rs.getString("movie_id"), k -> new ArrayList<>()).add(rs.getString("genre"));
+                    String movieId = rs.getString("movie_id");
+                    if (!genres.containsKey(movieId)) {
+                        genres.put(movieId, new ArrayList<>());
+                    }
+                    genres.get(movieId).add(rs.getString("genre"));
                 }
             }
         }

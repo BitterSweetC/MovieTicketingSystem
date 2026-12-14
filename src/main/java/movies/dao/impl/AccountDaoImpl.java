@@ -1,5 +1,7 @@
 package movies.dao.impl;
 
+import java.sql.ResultSet;
+import java.sql.PreparedStatement;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -30,14 +32,12 @@ public class AccountDaoImpl implements AccountDao {
     @Override
     public Optional<Credentials> findByLogin(Connection connection, String login) throws SQLException {
         String column = login.contains("@") ? "c.email" : "a.user_name";
-        String sql = """
-                SELECT c.customer_id, c.full_name, c.member_level, a.password_hash, a.password_salt
-                FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id
-                WHERE LOWER(%s) = ?
-                """.formatted(column);
-        try (var statement = connection.prepareStatement(sql)) {
+        String sql = "SELECT c.customer_id, c.full_name, c.member_level, a.password_hash, a.password_salt "
+                + "FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id "
+                + "WHERE LOWER(" + column + ") = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, login);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     return Optional.empty();
                 }
@@ -49,13 +49,12 @@ public class AccountDaoImpl implements AccountDao {
 
     @Override
     public Optional<Credentials> findCredentials(Connection connection, String customerId) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                SELECT c.customer_id, c.full_name, c.member_level, a.password_hash, a.password_salt
-                FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id
-                WHERE c.customer_id = ?
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT c.customer_id, c.full_name, c.member_level, a.password_hash, a.password_salt\n"
+                + "FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id\n"
+                + "WHERE c.customer_id = ?\n")) {
             statement.setString(1, customerId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     return Optional.empty();
                 }
@@ -67,12 +66,11 @@ public class AccountDaoImpl implements AccountDao {
 
     @Override
     public void insert(Connection connection, String accountId, String customerId, String username, String hash, String salt) throws SQLException {
-        String sql = """
-                INSERT INTO dbo.account
-                    (account_id, customer_id, user_name, password_hash, password_salt, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """;
-        try (var statement = connection.prepareStatement(sql)) {
+        String sql =
+                "INSERT INTO dbo.account\n"
+                + "    (account_id, customer_id, user_name, password_hash, password_salt, created_at)\n"
+                + "VALUES (?, ?, ?, ?, ?, ?)\n";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, accountId);
             statement.setString(2, customerId);
             statement.setString(3, username);
@@ -85,10 +83,9 @@ public class AccountDaoImpl implements AccountDao {
 
     @Override
     public void updatePassword(Connection connection, String customerId, String hash, String salt) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                UPDATE dbo.account SET password_hash = ?, password_salt = ?
-                WHERE customer_id = ?
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE dbo.account SET password_hash = ?, password_salt = ?\n"
+                + "WHERE customer_id = ?\n")) {
             statement.setString(1, hash);
             statement.setString(2, salt);
             statement.setString(3, customerId);
@@ -102,13 +99,12 @@ public class AccountDaoImpl implements AccountDao {
         String email;
         String username;
         LocalDateTime joinedAt;
-        try (var statement = connection.prepareStatement("""
-                SELECT c.full_name, c.email, c.member_level, a.user_name, a.created_at
-                FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id
-                WHERE c.customer_id = ?
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT c.full_name, c.email, c.member_level, a.user_name, a.created_at\n"
+                + "FROM dbo.account a JOIN dbo.customer c ON c.customer_id = a.customer_id\n"
+                + "WHERE c.customer_id = ?\n")) {
             statement.setString(1, customerId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     throw new IllegalArgumentException("Account not found.");
                 }
@@ -123,12 +119,11 @@ public class AccountDaoImpl implements AccountDao {
 
     private List<String> findHistory(Connection connection, String customerId) throws SQLException {
         List<String> history = new ArrayList<>();
-        try (var statement = connection.prepareStatement("""
-                SELECT changed_at, action_description FROM dbo.account_history
-                WHERE customer_id = ? ORDER BY history_id DESC
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT changed_at, action_description FROM dbo.account_history\n"
+                + "WHERE customer_id = ? ORDER BY history_id DESC\n")) {
             statement.setString(1, customerId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     history.add(rows.getTimestamp(1).toLocalDateTime().format(HISTORY_TIME) + "  |  " + rows.getString(2));
                 }
@@ -139,18 +134,17 @@ public class AccountDaoImpl implements AccountDao {
 
     @Override
     public void updateProfile(Connection connection, String customerId, String name, String email) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                UPDATE c SET full_name = ?, email = ?
-                OUTPUT deleted.full_name, deleted.email
-                FROM dbo.customer c JOIN dbo.account a ON a.customer_id = c.customer_id
-                WHERE c.customer_id = ?
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE c SET full_name = ?, email = ?\n"
+                + "OUTPUT deleted.full_name, deleted.email\n"
+                + "FROM dbo.customer c JOIN dbo.account a ON a.customer_id = c.customer_id\n"
+                + "WHERE c.customer_id = ?\n")) {
             statement.setString(1, name);
             statement.setString(2, email);
             statement.setString(3, customerId);
             String previousName;
             String previousEmail;
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     throw new IllegalArgumentException("Account not found.");
                 }
@@ -168,11 +162,10 @@ public class AccountDaoImpl implements AccountDao {
 
     @Override
     public boolean cancelMembership(Connection connection, String customerId) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                UPDATE c SET member_level = 0, upgraded_at = NULL, upgrade_payment_reference = ''
-                FROM dbo.customer c JOIN dbo.account a ON a.customer_id = c.customer_id
-                WHERE c.customer_id = ? AND c.member_level = 1
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE c SET member_level = 0, upgraded_at = NULL, upgrade_payment_reference = ''\n"
+                + "FROM dbo.customer c JOIN dbo.account a ON a.customer_id = c.customer_id\n"
+                + "WHERE c.customer_id = ? AND c.member_level = 1\n")) {
             statement.setString(1, customerId);
             return statement.executeUpdate() == 1;
         }
@@ -180,9 +173,8 @@ public class AccountDaoImpl implements AccountDao {
 
     @Override
     public void addHistory(Connection connection, String customerId, String description) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                INSERT INTO dbo.account_history (customer_id, action_description, changed_at) VALUES (?, ?, ?)
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "INSERT INTO dbo.account_history (customer_id, action_description, changed_at) VALUES (?, ?, ?)\n")) {
             statement.setString(1, customerId);
             statement.setString(2, description);
             statement.setTimestamp(3, Timestamp.valueOf(LocalDateTime.now(clock)));

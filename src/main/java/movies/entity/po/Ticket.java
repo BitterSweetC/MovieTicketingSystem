@@ -51,7 +51,7 @@ public class Ticket {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Ticket other && ticketId.equals(other.ticketId);
+        return o instanceof Ticket && ticketId.equals(((Ticket) o).ticketId);
     }
 
     @Override

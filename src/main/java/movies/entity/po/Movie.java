@@ -1,5 +1,7 @@
 package movies.entity.po;
 
+import movies.util.Copies;
+import java.util.Collections;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +26,7 @@ public class Movie {
         this.movieId = Objects.requireNonNull(movieId, "movieId");
         this.title = Objects.requireNonNull(title, "title");
         this.description = description == null ? "" : description;
-        this.genres = genres == null ? List.of() : List.copyOf(genres);
+        this.genres = genres == null ? Collections.emptyList() : Copies.list(genres);
         this.language = language == null ? "" : language;
         this.ageRating = ageRating == null ? "" : ageRating;
         this.releaseDate = Objects.requireNonNull(releaseDate, "releaseDate");
@@ -49,15 +51,22 @@ public class Movie {
      * the release date keeps movies released on or after that date.
      */
     public boolean matches(String titleFilter, String genreFilter, LocalDate releasedOnOrAfter) {
-        if (titleFilter != null && !titleFilter.isBlank()) {
+        if (titleFilter != null && !titleFilter.trim().isEmpty()) {
             String needle = titleFilter.trim().toLowerCase(Locale.ROOT);
             if (!title.toLowerCase(Locale.ROOT).contains(needle)) {
                 return false;
             }
         }
-        if (genreFilter != null && !genreFilter.isBlank()) {
+        if (genreFilter != null && !genreFilter.trim().isEmpty()) {
             String wanted = genreFilter.trim();
-            if (genres.stream().noneMatch(g -> g.equalsIgnoreCase(wanted))) {
+            boolean found = false;
+            for (String genre : genres) {
+                if (genre.equalsIgnoreCase(wanted)) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
                 return false;
             }
         }
@@ -88,7 +97,7 @@ public class Movie {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Movie other && movieId.equals(other.movieId);
+        return o instanceof Movie && movieId.equals(((Movie) o).movieId);
     }
 
     @Override

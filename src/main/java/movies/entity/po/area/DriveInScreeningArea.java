@@ -1,5 +1,6 @@
 package movies.entity.po.area;
 
+import movies.util.Copies;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -25,11 +26,16 @@ public class DriveInScreeningArea extends ScreeningArea {
     }
 
     public List<ParkingSpace> getParkingSpaces() {
-        return List.copyOf(parkingSpaces);
+        return Copies.list(parkingSpaces);
     }
 
     public Optional<ParkingSpace> findParkingSpace(String spaceId) {
-        return parkingSpaces.stream().filter(p -> p.getSpaceId().equals(spaceId)).findFirst();
+        for (ParkingSpace space : parkingSpaces) {
+            if (space.getSpaceId().equals(spaceId)) {
+                return Optional.of(space);
+            }
+        }
+        return Optional.empty();
     }
 
     @Override

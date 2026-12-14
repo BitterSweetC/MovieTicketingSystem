@@ -20,7 +20,7 @@ public class MockPaymentServiceImpl implements PaymentService {
     @Override
     public String pay(Money amount, String paymentMethod) {
         checkAmount(amount);
-        if (paymentMethod == null || paymentMethod.isBlank()) {
+        if (paymentMethod == null || paymentMethod.trim().isEmpty()) {
             throw new PaymentException("Please choose a payment method.");
         }
         if (paymentMethod.trim().equalsIgnoreCase(DECLINE)) {
@@ -32,7 +32,7 @@ public class MockPaymentServiceImpl implements PaymentService {
     @Override
     public String refund(String paymentReference, Money amount) {
         checkAmount(amount);
-        if (paymentReference == null || paymentReference.isBlank()) {
+        if (paymentReference == null || paymentReference.trim().isEmpty()) {
             throw new PaymentException("There is no payment to refund.");
         }
         return "RF-" + randomCode();

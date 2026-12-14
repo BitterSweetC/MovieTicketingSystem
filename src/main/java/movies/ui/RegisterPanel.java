@@ -55,9 +55,9 @@ public class RegisterPanel extends JPanel {
             showLogin.run();
         });
         submit.addActionListener(event -> {
-            String fullName = name.getText().strip();
-            String emailAddress = email.getText().strip();
-            String userName = username.getText().strip();
+            String fullName = name.getText().trim();
+            String emailAddress = email.getText().trim();
+            String userName = username.getText().trim();
             char[] secret = password.getPassword();
             password.setText("");
             if (fullName.isEmpty() || emailAddress.isEmpty() || userName.isEmpty() || secret.length == 0) {

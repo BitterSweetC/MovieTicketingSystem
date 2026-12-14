@@ -360,7 +360,17 @@ public final class MyBookingsPanel extends JPanel {
     }
 
     // The customer and the food still to refund, read together before a paid booking is cancelled.
-    private record CancelInfo(CustomerVO customer, Money food) {
+    private static final class CancelInfo {
+        private final CustomerVO customer;
+        private final Money food;
+
+        public CancelInfo(CustomerVO customer, Money food) {
+            this.customer = customer;
+            this.food = food;
+        }
+
+        public CustomerVO customer() { return customer; }
+        public Money food() { return food; }
     }
 
     // Cancels the chosen booking: a hold at once, a paid booking with a refund (full for Preferred, half for Basic).

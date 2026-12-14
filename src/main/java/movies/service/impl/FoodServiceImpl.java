@@ -1,5 +1,8 @@
 package movies.service.impl;
 
+import java.util.Objects;
+import java.util.HashMap;
+import java.util.StringJoiner;
 import movies.entity.vo.FoodOrderHistoryVO;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -7,7 +10,6 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import movies.dao.FoodProviderDao;
 import movies.entity.Money;
 import movies.entity.dto.FoodOrderDTO;
@@ -50,13 +52,19 @@ public final class FoodServiceImpl implements FoodService {
             FoodProviderVO provider = requireProvider(connection, ticket.theaterId(), request.providerId());
             String destination = destination(ticket, provider, request.seatDelivery());
 
-            Map<String, Money> prices = providers.findMenu(connection, provider.providerId()).stream().collect(Collectors.toMap(MenuItemVO::name, MenuItemVO::price));
+            Map<String, Money> prices = new HashMap<>();
+            for (MenuItemVO item : providers.findMenu(connection, provider.providerId())) {
+                if (prices.containsKey(item.name())) {
+                    throw new IllegalStateException("Duplicate menu item: " + item.name());
+                }
+                prices.put(item.name(), Objects.requireNonNull(item.price()));
+            }
             if (request.quantities().isEmpty()) {
                 throw new BookingException("Select at least one menu item.");
             }
             Money subtotal = Money.ZERO;
-            var items = new java.util.StringJoiner("\n");
-            for (var item : request.quantities().entrySet()) {
+            StringJoiner items = new StringJoiner("\n");
+            for (Map.Entry<String, Integer> item : request.quantities().entrySet()) {
                 Money price = prices.get(item.getKey());
                 int quantity = item.getValue();
                 if (price == null || quantity < 1 || quantity > 99) {
@@ -81,7 +89,12 @@ public final class FoodServiceImpl implements FoodService {
     }
 
     private FoodProviderVO requireProvider(Connection connection, String theaterId, String providerId) throws SQLException {
-        return providers.findByTheater(connection, theaterId).stream().filter(provider -> provider.providerId().equals(providerId)).findFirst().orElseThrow(() -> new BookingException("That food provider does not serve this theater."));
+        for (FoodProviderVO provider : providers.findByTheater(connection, theaterId)) {
+            if (provider.providerId().equals(providerId)) {
+                return provider;
+            }
+        }
+        throw new BookingException("That food provider does not serve this theater.");
     }
 
     // Seat Delivery is a seat service, so it has the same window as the others: from the start of the show up to, not including, start + 15 minutes.
@@ -102,12 +115,12 @@ public final class FoodServiceImpl implements FoodService {
             return "Delivery to " + ticket.location();
         }
         if (concession) {
-            return "Pickup at " + (provider.location().isBlank() ? provider.name() : provider.location());
+            return "Pickup at " + (provider.location() == null || provider.location().trim().isEmpty() ? provider.name() : provider.location());
         }
         if ("DRIVE_IN".equals(ticket.venueType())) {
             return "Delivery to " + ticket.location();
         }
-        if (!ticket.pickupPoint().isBlank()) {
+        if (ticket.pickupPoint() != null && !ticket.pickupPoint().trim().isEmpty()) {
             return "Delivery to " + ticket.pickupPoint();
         }
         throw new BookingException("This screening area has no food pickup point.");

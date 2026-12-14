@@ -168,12 +168,12 @@ public class SeatSelectionPanel extends JPanel {
         String day = UiSupport.day(showtime.getStartTime().toLocalDate());
         String time = UiSupport.time(showtime.getStartTime());
         String summary = showtime.getAreaName() + "  ·  " + day + "  ·  " + time;
-        if (showtime.getFormatLabel() != null && !showtime.getFormatLabel().isBlank()) summary += "  ·  " + showtime.getFormatLabel();
+        if (showtime.getFormatLabel() != null && !showtime.getFormatLabel().trim().isEmpty()) summary += "  ·  " + showtime.getFormatLabel();
         theaterTitle.setText(showtime.getTheaterName());
         showSummary.setText(summary);
 
         movieInfo.removeAll();
-        if (showtime.getPosterFile() != null && !showtime.getPosterFile().isBlank()) {
+        if (showtime.getPosterFile() != null && !showtime.getPosterFile().trim().isEmpty()) {
             movieInfo.add(UiSupport.poster(showtime.getPosterFile(), 175, 245));
             movieInfo.add(Box.createVerticalStrut(16));
         }
@@ -360,7 +360,13 @@ public class SeatSelectionPanel extends JPanel {
     }
 
     private List<SeatVO> selectedSeats() {
-        return buttons.stream().filter(SeatButton::isSelected).map(SeatButton::getSeat).toList();
+        List<SeatVO> seats = new ArrayList<>();
+        for (SeatButton button : buttons) {
+            if (button.isSelected()) {
+                seats.add(button.getSeat());
+            }
+        }
+        return seats;
     }
 
     // show the picked seats and their total. The button only works for a show that is still on sale
@@ -396,7 +402,11 @@ public class SeatSelectionPanel extends JPanel {
         SeatReservationDTO request = new SeatReservationDTO();
         request.setCustomerId(navigator.getCurrentCustomerId());
         request.setShowId(showtime.getShowId());
-        request.setSeatIds(selectedSeats().stream().map(SeatVO::getSeatId).toList());
+        List<String> seatIds = new ArrayList<>();
+        for (SeatVO seat : selectedSeats()) {
+            seatIds.add(seat.getSeatId());
+        }
+        request.setSeatIds(seatIds);
         setReserveButton("Continuing…", false);
         MovieUiWork.run(this, () -> bookingSystem.reserveSeats(request), booking -> {
             if (booking != null) navigator.showCheckout(booking);

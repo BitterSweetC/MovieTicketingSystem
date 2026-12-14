@@ -20,6 +20,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 /** drive-in tickets are sold per car; a free parking space is assigned to each car on reservation */
@@ -125,8 +126,21 @@ public class ParkingSelectionPanel extends JPanel {
         int request = ++mapRequest;
         MovieUiWork.run(this, () -> bookingSystem.getParkingMap(showId), spaces -> {
             if (request != mapRequest) return; // a newer request is on its way
-            available = spaces == null ? 0 : (int) spaces.stream().filter(ParkingSpaceVO::isFree).count();
-            availability.setText(spaces == null ? "Could not load parking availability." : available == 0 ? "Sold out for this double feature." : available + " car space" + (available == 1 ? "" : "s") + " left");
+            available = 0;
+            if (spaces != null) {
+                for (ParkingSpaceVO space : spaces) {
+                    if (space.isFree()) {
+                        available++;
+                    }
+                }
+                if (available == 0) {
+                    availability.setText("Sold out for this double feature.");
+                } else {
+                    availability.setText(available + (available == 1 ? " car space left" : " car spaces left"));
+                }
+            } else {
+                availability.setText("Could not load parking availability.");
+            }
             availability.setForeground(available == 0 ? new Color(239, 143, 134) : Theme.MUTED);
             lot.setSpaces(spaces, cars);
             updateControls();
@@ -154,7 +168,15 @@ public class ParkingSelectionPanel extends JPanel {
         String customerId = navigator.getCurrentCustomerId();
         MovieUiWork.run(this, () -> {
             // refresh at the moment of booking; the booking service must also recheck in its transaction
-            List<String> freeIds = bookingSystem.getParkingMap(showId).stream().filter(ParkingSpaceVO::isFree).limit(requestedCars).map(ParkingSpaceVO::getSpaceId).toList();
+            List<String> freeIds = new ArrayList<>();
+            for (ParkingSpaceVO space : bookingSystem.getParkingMap(showId)) {
+                if (freeIds.size() == requestedCars) {
+                    break;
+                }
+                if (space.isFree()) {
+                    freeIds.add(space.getSpaceId());
+                }
+            }
             if (freeIds.size() < requestedCars) {
                 throw new BookingException("Not enough parking spaces remain. Please choose fewer cars.");
             }

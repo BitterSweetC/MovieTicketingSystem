@@ -94,10 +94,14 @@ public final class FoodOrderDialog extends JDialog {
                 return;
             }
             // Install the whole model before firing a selection event.
-            providers.setModel(new javax.swing.DefaultComboBoxModel<>(result.toArray(FoodProviderVO[]::new)));
+            providers.setModel(new javax.swing.DefaultComboBoxModel<>(result.toArray(new FoodProviderVO[0])));
             if (seatDeliveryRequested) {
-                result.stream().filter(provider -> "CONCESSION".equals(provider.fulfillmentType()))
-                        .findFirst().ifPresent(providers::setSelectedItem);
+                for (FoodProviderVO provider : result) {
+                    if ("CONCESSION".equals(provider.fulfillmentType())) {
+                        providers.setSelectedItem(provider);
+                        break;
+                    }
+                }
             }
             providers.addActionListener(event -> loadMenu());
             loadMenu();
@@ -163,7 +167,7 @@ public final class FoodOrderDialog extends JDialog {
         if (isSeatDeliverySelected()) {
             fulfillment.setText("Delivery to " + ticket.location() + " · " + SEAT_DELIVERY_DEADLINE);
         } else if ("CONCESSION".equals(provider.fulfillmentType())) {
-            fulfillment.setText("Pickup at " + (provider.location().isBlank() ? provider.name() : provider.location()));
+            fulfillment.setText("Pickup at " + (provider.location() == null || provider.location().trim().isEmpty() ? provider.name() : provider.location()));
         } else if ("DRIVE_IN".equals(ticket.venueType())) {
             fulfillment.setText("Delivery to " + ticket.location());
         } else {
@@ -173,12 +177,17 @@ public final class FoodOrderDialog extends JDialog {
 
     private void updateTotal() {
         Money subtotal = Money.ZERO;
-        for (var entry : quantities.entrySet()) {
-            subtotal = subtotal.plus(entry.getKey().price().times((Integer) entry.getValue().getValue()));
+        boolean hasItems = false;
+        for (Map.Entry<MenuItemVO, JSpinner> entry : quantities.entrySet()) {
+            int quantity = (Integer) entry.getValue().getValue();
+            if (quantity > 0) {
+                hasItems = true;
+            }
+            subtotal = subtotal.plus(entry.getKey().price().times(quantity));
         }
         total.setText("Total: $" + FoodServiceImpl.applyDiscount(subtotal, preferred)
                 + (preferred ? " (5% member discount)" : ""));
-        confirm.setEnabled(quantities.values().stream().anyMatch(spinner -> (Integer) spinner.getValue() > 0));
+        confirm.setEnabled(hasItems);
     }
 
     private void order() {
@@ -187,12 +196,12 @@ public final class FoodOrderDialog extends JDialog {
             return;
         }
         Map<String, Integer> selected = new LinkedHashMap<>();
-        quantities.forEach((item, spinner) -> {
-            int quantity = (Integer) spinner.getValue();
+        for (Map.Entry<MenuItemVO, JSpinner> entry : quantities.entrySet()) {
+            int quantity = (Integer) entry.getValue().getValue();
             if (quantity > 0) {
-                selected.put(item.name(), quantity);
+                selected.put(entry.getKey().name(), quantity);
             }
-        });
+        }
         if (selected.isEmpty()) {
             return;
         }
@@ -202,7 +211,9 @@ public final class FoodOrderDialog extends JDialog {
         close.setEnabled(false);
         providers.setEnabled(false);
         fulfillmentOptions.setEnabled(false);
-        quantities.values().forEach(spinner -> spinner.setEnabled(false));
+        for (JSpinner spinner : quantities.values()) {
+            spinner.setEnabled(false);
+        }
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         MovieUiWork.run(menu, () -> system.orderFood(request), confirmation -> {
             if (confirmation != null) {
@@ -218,7 +229,9 @@ public final class FoodOrderDialog extends JDialog {
             close.setEnabled(true);
             providers.setEnabled(true);
             fulfillmentOptions.setEnabled(fulfillmentOptions.getItemCount() > 1);
-            quantities.values().forEach(spinner -> spinner.setEnabled(true));
+            for (JSpinner spinner : quantities.values()) {
+                spinner.setEnabled(true);
+            }
             setDefaultCloseOperation(DISPOSE_ON_CLOSE);
             updateTotal();
         });

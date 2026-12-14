@@ -52,7 +52,7 @@ public class LoginPanel extends JPanel {
             showRegister.run();
         });
         submit.addActionListener(event -> {
-            String identifier = login.getText().strip();
+            String identifier = login.getText().trim();
             char[] secret = password.getPassword();
             password.setText("");
             if (identifier.isEmpty() || secret.length == 0) {

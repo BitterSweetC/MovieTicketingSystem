@@ -1,5 +1,6 @@
 package movies.entity.po.theater;
 
+import movies.util.Copies;
 import movies.entity.Money;
 import movies.entity.enums.SeatCategory;
 import movies.entity.enums.VenueType;
@@ -51,7 +52,7 @@ public class IndoorTheater extends Theater {
     }
 
     public Map<SeatCategory, Money> getSeatSurcharges() {
-        return Map.copyOf(seatSurcharges);
+        return Copies.map(seatSurcharges);
     }
 
     // show.basePrice + this theater's surcharge for the seat's category

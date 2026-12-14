@@ -45,11 +45,12 @@ public class SeatButton extends JToggleButton {
     public SeatVO getSeat() { return seat; }
 
     public static Color categoryColor(SeatCategory category) {
-        return switch (category) {
-            case BASIC -> new Color(60, 141, 216);
-            case ENHANCED -> new Color(43, 154, 148);
-            case LUXURY -> new Color(157, 112, 195);
-        };
+        switch (category) {
+            case BASIC: return new Color(60, 141, 216);
+            case ENHANCED: return new Color(43, 154, 148);
+            case LUXURY: return new Color(157, 112, 195);
+            default: throw new IllegalArgumentException("Unknown value: " + category);
+        }
     }
 
     @Override
@@ -57,11 +58,12 @@ public class SeatButton extends JToggleButton {
         // start with how a free seat looks, then let "selected" and "taken" change it. Taken wins
         Color fill = categoryColor(seat.getCategory());
         Color textColor = Color.WHITE;
-        String text = switch (seat.getAccessibilityType()) {
-            case WHEELCHAIR -> "W";
-            case COMPANION -> "C";
-            case NONE -> Integer.toString(seat.getNumber());
-        };
+        String text;
+        switch (seat.getAccessibilityType()) {
+            case WHEELCHAIR: text = "W"; break;
+            case COMPANION: text = "C"; break;
+            default: text = Integer.toString(seat.getNumber());
+        }
         if (isSelected()) {
             fill = SELECTED;
             textColor = Theme.ON_ACCENT;

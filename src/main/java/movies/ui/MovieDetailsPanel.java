@@ -1,5 +1,8 @@
 package movies.ui;
 
+import movies.util.Copies;
+import java.util.ArrayList;
+import java.util.Collections;
 import movies.entity.vo.MovieVO;
 import movies.entity.vo.ShowtimeVO;
 import movies.entity.vo.TheaterShowtimesVO;
@@ -22,7 +25,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * a film's information and, for the chosen night, every cinema showing it with its showtimes:
@@ -37,7 +39,7 @@ public class MovieDetailsPanel extends JPanel {
     private final JPanel results = new JPanel();
     private MovieVO movie;
     private String city; // null: every city
-    private List<LocalDate> dates = List.of();
+    private List<LocalDate> dates = Collections.emptyList();
     private LocalDate selectedDate;
     private int showtimeRequest; // only the newest request may fill the list
 
@@ -60,7 +62,7 @@ public class MovieDetailsPanel extends JPanel {
     public void show(MovieVO movie, String city, List<LocalDate> dates, LocalDate initialDate) {
         this.movie = movie;
         this.city = city;
-        this.dates = List.copyOf(dates);
+        this.dates = Copies.list(dates);
         selectedDate = initialDate != null && dates.contains(initialDate) ? initialDate : dates.isEmpty() ? null : dates.get(0);
         page.removeAll();
         page.add(hero(movie));
@@ -160,7 +162,12 @@ public class MovieDetailsPanel extends JPanel {
     }
 
     private static JLabel cityHeader(String name, List<TheaterShowtimesVO> theaters) {
-        long count = theaters.stream().filter(t -> t.getCity().equals(name)).count();
+        int count = 0;
+        for (TheaterShowtimesVO theater : theaters) {
+            if (theater.getCity().equals(name)) {
+                count++;
+            }
+        }
         JLabel header = UiSupport.label(name + "   ·   " + count + (count == 1 ? " cinema" : " cinemas"), 19, Theme.TEXT, Font.BOLD);
         header.setBorder(new EmptyBorder(14, 2, 10, 0));
         return header;
@@ -172,7 +179,20 @@ public class MovieDetailsPanel extends JPanel {
         card.add(Box.createVerticalStrut(5));
         card.add(UiSupport.label(theater.getVenueLabel() + "  ·  " + theater.getAddress(), 13, Theme.MUTED, Font.PLAIN));
         // one row per area and its format (B11), with the times in order
-        Map<String, List<ShowtimeVO>> byArea = theater.getShowtimes().stream().sorted(Comparator.comparing(ShowtimeVO::getStartTime)).collect(Collectors.groupingBy(show -> show.getAreaName() + (show.getFormatLabel().isBlank() ? "" : "  ·  " + show.getFormatLabel()), LinkedHashMap::new, Collectors.toList()));
+        List<ShowtimeVO> shows = new ArrayList<>(theater.getShowtimes());
+        shows.sort(Comparator.comparing(ShowtimeVO::getStartTime));
+        Map<String, List<ShowtimeVO>> byArea = new LinkedHashMap<>();
+        for (ShowtimeVO show : shows) {
+            String area = show.getAreaName();
+            String format = show.getFormatLabel();
+            if (format != null && !format.trim().isEmpty()) {
+                area += "  ·  " + format;
+            }
+            if (!byArea.containsKey(area)) {
+                byArea.put(area, new ArrayList<>());
+            }
+            byArea.get(area).add(show);
+        }
         for (Map.Entry<String, List<ShowtimeVO>> area : byArea.entrySet()) {
             card.add(Box.createVerticalStrut(20));
             card.add(UiSupport.label(area.getKey(), 15, Theme.TEXT, Font.BOLD));
@@ -180,15 +200,19 @@ public class MovieDetailsPanel extends JPanel {
             JPanel times = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
             times.setOpaque(false);
             times.setAlignmentX(LEFT_ALIGNMENT);
+            ShowtimeVO pair = null;
             for (ShowtimeVO show : area.getValue()) {
+                if (pair == null && show.isDoubleFeature()) {
+                    pair = show;
+                }
                 JButton time = UiSupport.button(UiSupport.time(show.getStartTime()) + "  ·  " + UiSupport.money(show.getPriceText()), new Color(50, 52, 58));
                 time.setEnabled(show.isSellable());
-                time.setToolTipText(show.getNote() == null || show.getNote().isBlank() ? null : show.getNote());
+                time.setToolTipText(show.getNote() == null || show.getNote().trim().isEmpty() ? null : show.getNote());
                 time.addActionListener(e -> navigator.showSelectionFromMovieDetails(show));
                 times.add(time);
             }
             card.add(times);
-            ShowtimeVO pair = area.getValue().stream().filter(ShowtimeVO::isDoubleFeature).findFirst().orElse(null);
+
             if (pair != null) {
                 card.add(Box.createVerticalStrut(10));
                 card.add(UiSupport.label("Double feature: " + pair.getMovieTitle() + " + " + pair.getSecondMovieTitle() + "  ·  one ticket covers both films", 13, Theme.MUTED, Font.PLAIN));

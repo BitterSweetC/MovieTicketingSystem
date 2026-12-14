@@ -1,5 +1,6 @@
 package movies.service.impl;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Locale;
@@ -37,8 +38,8 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public CustomerVO login(LoginDTO request) {
-        String login = request.usernameOrEmail().strip().toLowerCase(Locale.ENGLISH);
-        try (var connection = connections.getConnection()) {
+        String login = request.usernameOrEmail().trim().toLowerCase(Locale.ENGLISH);
+        try (Connection connection = connections.getConnection()) {
             AccountDao.Credentials account = accounts.findByLogin(connection, login).orElse(null);
             if (account == null || !hasher.matches(request.password(), account.salt(), account.hash())) {
                 throw new IllegalArgumentException("Invalid email, username, or password.");
@@ -51,9 +52,9 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public CustomerVO register(CustomerRegistrationDTO request) {
-        String name = request.name().strip();
-        String email = request.email().strip().toLowerCase(Locale.ENGLISH);
-        String username = request.username().strip();
+        String name = request.name().trim();
+        String email = request.email().trim().toLowerCase(Locale.ENGLISH);
+        String username = request.username().trim();
         validateNameAndEmail(name, email);
         if (username.length() < MIN_USERNAME_LENGTH || username.length() > MAX_USERNAME_LENGTH
                 || !username.matches("[A-Za-z0-9_]+")) {
@@ -68,7 +69,7 @@ public class AccountServiceImpl implements AccountService {
         String customerId = UUID.randomUUID().toString();
         String salt = hasher.newSalt();
         String hash = hasher.hash(request.password(), salt);
-        try (var connection = connections.getConnection()) {
+        try (Connection connection = connections.getConnection()) {
             connection.setAutoCommit(false);
             try {
                 customers.insert(connection, customerId, name, email);
@@ -93,7 +94,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public AccountProfile getProfile(String customerId) {
-        try (var connection = connections.getConnection()) {
+        try (Connection connection = connections.getConnection()) {
             return accounts.findProfile(connection, customerId);
         } catch (SQLException error) {
             throw new DataAccessException("Could not load the account profile.", error);
@@ -102,8 +103,8 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public AccountProfile updateProfile(String customerId, String name, String email) {
-        String cleanedName = name.strip();
-        String cleanedEmail = email.strip().toLowerCase(Locale.ENGLISH);
+        String cleanedName = name.trim();
+        String cleanedEmail = email.trim().toLowerCase(Locale.ENGLISH);
         validateNameAndEmail(cleanedName, cleanedEmail);
         return transactions.inTransaction(connection -> {
             try {

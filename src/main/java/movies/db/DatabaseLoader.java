@@ -1,5 +1,6 @@
 package movies.db;
 
+import java.nio.file.Paths;
 import movies.exception.DataAccessException;
 
 import java.io.IOException;
@@ -10,9 +11,10 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.ResultSet;
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
+import java.nio.file.DirectoryStream;
 
 /**
  * initialize a new database from the SQL files. An explicit reload drops all tables and data.
@@ -20,7 +22,7 @@ import java.util.stream.Stream;
  */
 public final class DatabaseLoader {
 
-    public static final Path DEFAULT_DIR = Path.of("sql");
+    public static final Path DEFAULT_DIR = Paths.get("sql");
     private static final String FOOD_HISTORY_FILE = "02_food_order_history.sql";
     private static final String SCHEMA_FILE = "01_schema.sql";
     private static final String DATA_DIR = "data";
@@ -42,11 +44,18 @@ public final class DatabaseLoader {
         }
         List<Path> files = new ArrayList<>();
         files.add(schema);
-        try (Stream<Path> list = Files.list(data)) {
-            list.filter(p -> p.getFileName().toString().endsWith(".sql")).sorted().forEach(files::add);
+        List<Path> dataFiles = new ArrayList<>();
+        try (DirectoryStream<Path> entries = Files.newDirectoryStream(data)) {
+            for (Path file : entries) {
+                if (file.getFileName().toString().endsWith(".sql")) {
+                    dataFiles.add(file);
+                }
+            }
         } catch (IOException e) {
             throw new DataAccessException("Could not list " + data, e);
         }
+        Collections.sort(dataFiles);
+        files.addAll(dataFiles);
         return files;
     }
 
@@ -114,7 +123,7 @@ public final class DatabaseLoader {
     }
 
     private static void addIfNotBlank(List<String> batches, StringBuilder sql) {
-        if (!sql.toString().isBlank()) {
+        if (!sql.toString().trim().isEmpty()) {
             batches.add(sql.toString());
         }
     }
@@ -134,7 +143,7 @@ public final class DatabaseLoader {
 
     private static String read(Path file) {
         try {
-            return Files.readString(file, StandardCharsets.UTF_8);
+            return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new DataAccessException("Could not read " + file, e);
         }

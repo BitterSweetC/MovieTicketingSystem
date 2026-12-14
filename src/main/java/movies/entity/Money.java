@@ -56,7 +56,7 @@ public final class Money implements Comparable<Money> {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Money other && amount.equals(other.amount);
+        return o instanceof Money && amount.equals(((Money) o).amount);
     }
 
     @Override

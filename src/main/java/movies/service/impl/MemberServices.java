@@ -1,5 +1,6 @@
 package movies.service.impl;
 
+import java.util.Collections;
 import java.sql.SQLException;
 import java.sql.Connection;
 import java.time.Clock;
@@ -69,10 +70,14 @@ public final class MemberServices {
     }
 
     BookingExtraVO requireTicket(Connection connection, String customerId, String ticketId) throws SQLException {
-        if (ticketId == null || ticketId.isBlank()) {
+        if (ticketId == null || ticketId.trim().isEmpty()) {
             throw new BookingException("Select a confirmed ticket.");
         }
-        return services.findTickets(connection, customerId, ticketId).stream().findFirst().orElseThrow(() -> new BookingException("Select a confirmed ticket from your own account."));
+        List<BookingExtraVO> tickets = services.findTickets(connection, customerId, ticketId);
+        if (tickets.isEmpty()) {
+            throw new BookingException("Select a confirmed ticket from your own account.");
+        }
+        return tickets.get(0);
     }
 
     LocalDateTime currentTime() {
@@ -89,12 +94,12 @@ public final class MemberServices {
     public List<ServiceVO> getAvailableServices(String customerId, String ticketId) {
         return read(connection -> {
             if (ticketId == null) {
-                return getCustomer(connection, customerId).level() == 1 ? services.findMembershipServices(connection) : List.of();
+                return getCustomer(connection, customerId).level() == 1 ? services.findMembershipServices(connection) : Collections.emptyList();
             }
             BookingExtraVO ticket = requireTicket(connection, customerId, ticketId);
             LocalDateTime now = LocalDateTime.now(clock);
             if (!"LUXURY".equals(ticket.seatCategory()) || now.isBefore(ticket.startTime()) || !now.isBefore(ticket.startTime().plusMinutes(15))) {
-                return List.of();
+                return Collections.emptyList();
             }
             return services.findSeatServices(connection, ticket.seatCategory(), ticketId);
         });
@@ -108,7 +113,13 @@ public final class MemberServices {
             if ("SV002".equals(serviceId)) {
                 throw new BookingException("Use Order food and select seat delivery.");
             }
-            boolean eligible = services.findSeatServices(connection, ticket.seatCategory(), ticketId).stream().anyMatch(service -> service.serviceId().equals(serviceId));
+            boolean eligible = false;
+            for (ServiceVO service : services.findSeatServices(connection, ticket.seatCategory(), ticketId)) {
+                if (service.serviceId().equals(serviceId)) {
+                    eligible = true;
+                    break;
+                }
+            }
             if (!eligible) {
                 throw new BookingException("That service is unavailable or has already been requested.");
             }
@@ -144,7 +155,10 @@ public final class MemberServices {
         return inTransaction(connection -> {
             int level = getCustomer(connection, customerId).level();
             lockConfirmedBooking(connection, customerId, bookingId);
-            BookingDao.RefundDetails details = bookings.findRefundDetails(connection, bookingId).filter(refund -> LocalDateTime.now(clock).isBefore(refund.firstShowTime)).orElseThrow(() -> new BookingException("A paid booking can only be cancelled before the first show."));
+            BookingDao.RefundDetails details = bookings.findRefundDetails(connection, bookingId).orElse(null);
+            if (details == null || !LocalDateTime.now(clock).isBefore(details.firstShowTime)) {
+                throw new BookingException("A paid booking can only be cancelled before the first show.");
+            }
             String reference = payments.refund(details.paymentReference, Booking.refundFor(details.totalPrice, level));
             bookings.markRefunded(connection, bookingId, LocalDateTime.now(clock), reference);
             return BookingStatus.CANCELLED;
@@ -157,7 +171,7 @@ public final class MemberServices {
     }
 
     <T> T read(SqlWork<T> work) {
-        try (var connection = connections.getConnection()) {
+        try (Connection connection = connections.getConnection()) {
             return work.run(connection);
         } catch (SQLException error) {
             throw new DataAccessException("Could not load membership or booking information.", error);
@@ -169,7 +183,7 @@ public final class MemberServices {
     }
 
     private <T> T inTransaction(SqlWork<T> work, String errorMessage) {
-        try (var connection = connections.getConnection()) {
+        try (Connection connection = connections.getConnection()) {
             connection.setAutoCommit(false);
             try {
                 T result = work.run(connection);

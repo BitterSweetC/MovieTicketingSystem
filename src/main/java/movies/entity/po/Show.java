@@ -85,7 +85,7 @@ public class Show {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Show other && showId.equals(other.showId);
+        return o instanceof Show && showId.equals(((Show) o).showId);
     }
 
     @Override

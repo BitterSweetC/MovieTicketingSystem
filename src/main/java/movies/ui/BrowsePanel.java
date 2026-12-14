@@ -1,5 +1,7 @@
 package movies.ui;
 
+import java.util.Arrays;
+import java.util.Collections;
 import movies.entity.dto.MovieSearchDTO;
 import movies.entity.enums.SortBy;
 import movies.entity.vo.CinemaProgram;
@@ -26,7 +28,7 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.TreeSet;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -34,7 +36,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 /**
  * the movies playing in every city (or one city) on any night (or one night), and upcoming
@@ -71,10 +72,10 @@ public class BrowsePanel extends JPanel {
     private final JButton sortButton = flatButton(MOST_POPULAR + "  ▾", "Sort");
     private final JPanel shelves = new JPanel();
     // "All cities" followed by every city with a theater; empty until the first load
-    private List<String> cities = List.of();
-    private List<String> genres = List.of();
+    private List<String> cities = Collections.emptyList();
+    private List<String> genres = Collections.emptyList();
     private String selectedCity; // null: every city
-    private List<LocalDate> nights = List.of();
+    private List<LocalDate> nights = Collections.emptyList();
     private LocalDate selectedNight; // null: any night from today on
     private String selectedGenre = ALL_GENRES;
     private LocalDate selectedReleased; // released on or after; null: any time
@@ -89,7 +90,17 @@ public class BrowsePanel extends JPanel {
     private boolean opening;
 
     // the city and genre lists, loaded together off the Swing thread
-    private record Filters(List<String> cities, List<String> genres) {
+    private static final class Filters {
+        private final List<String> cities;
+        private final List<String> genres;
+
+        public Filters(List<String> cities, List<String> genres) {
+            this.cities = cities;
+            this.genres = genres;
+        }
+
+        public List<String> cities() { return cities; }
+        public List<String> genres() { return genres; }
     }
 
     public BrowsePanel(BookingSystem service, Navigator navigator) {
@@ -148,7 +159,7 @@ public class BrowsePanel extends JPanel {
         nightButton.addActionListener(e -> {
             if (program == null) return;
             Set<LocalDate> showNights = new HashSet<>(nights);
-            new CalendarPopup(selectedNight, showNights::contains, Set.of(), ANY_NIGHT, night -> {
+            new CalendarPopup(selectedNight, showNights::contains, Collections.emptySet(), ANY_NIGHT, night -> {
                 selectNight(night);
                 search();
             }).showBelow(nightButton);
@@ -166,7 +177,7 @@ public class BrowsePanel extends JPanel {
                 search();
             }).showBelow(releasedButton);
         });
-        sortButton.addActionListener(e -> showMenu(sortButton, List.of(MOST_POPULAR, NEWEST), selectedSort, sort -> {
+        sortButton.addActionListener(e -> showMenu(sortButton, Arrays.asList(MOST_POPULAR, NEWEST), selectedSort, sort -> {
             selectedSort = sort;
             sortButton.setText(sort + "  ▾");
             search();
@@ -193,9 +204,9 @@ public class BrowsePanel extends JPanel {
                 message(data == null ? "Could not load cinemas." : "No cinemas available.");
                 return;
             }
-            genres = new ArrayList<>(List.of(ALL_GENRES));
+            genres = new ArrayList<>(Collections.singletonList(ALL_GENRES));
             genres.addAll(data.genres());
-            cities = new ArrayList<>(List.of(ALL_CITIES));
+            cities = new ArrayList<>(Collections.singletonList(ALL_CITIES));
             cities.addAll(data.cities());
             selectedCity = null;
             cityButton.setText(ALL_CITIES + "  ▾");
@@ -244,7 +255,13 @@ public class BrowsePanel extends JPanel {
                 return;
             }
             program = data;
-            nights = data.getTheaters().stream().map(CinemaProgram.Venue::getDates).flatMap(dates -> dates.values().stream()).flatMap(Collection::stream).distinct().sorted().toList();
+            Set<LocalDate> showDates = new TreeSet<>();
+            for (CinemaProgram.Venue venue : data.getTheaters()) {
+                for (List<LocalDate> dates : venue.getDates().values()) {
+                    showDates.addAll(dates);
+                }
+            }
+            nights = new ArrayList<>(showDates);
             render();
         });
         search();
@@ -267,8 +284,14 @@ public class BrowsePanel extends JPanel {
     // release dates of the movies this screen can show, marked on the RELEASED calendar
     private Set<LocalDate> releaseDays() {
         Set<LocalDate> days = new HashSet<>();
-        program.getTheaters().forEach(venue -> venue.getMovies().forEach(m -> days.add(m.getReleaseDate())));
-        program.getUpcoming().forEach(m -> days.add(m.getReleaseDate()));
+        for (CinemaProgram.Venue venue : program.getTheaters()) {
+            for (MovieVO movie : venue.getMovies()) {
+                days.add(movie.getReleaseDate());
+            }
+        }
+        for (MovieVO movie : program.getUpcoming()) {
+            days.add(movie.getReleaseDate());
+        }
         return days;
     }
 
@@ -278,13 +301,13 @@ public class BrowsePanel extends JPanel {
         MovieSearchDTO filters = new MovieSearchDTO();
         filters.setCity(selectedCity);
         filters.setViewingDate(selectedNight);
-        filters.setTitle(query.getText().strip());
+        filters.setTitle(query.getText().trim());
         filters.setGenre(ALL_GENRES.equals(selectedGenre) ? null : selectedGenre);
         filters.setReleaseDate(selectedReleased);
         filters.setSortBy(MOST_POPULAR.equals(selectedSort) ? SortBy.POPULARITY : SortBy.RELEASE_DATE);
         MovieUiWork.run(this, () -> service.searchMovies(filters), movies -> {
             if (request != searchRequest) return;
-            found = movies == null ? List.of() : movies;
+            found = movies == null ? Collections.emptyList() : movies;
             render();
         });
     }
@@ -303,15 +326,25 @@ public class BrowsePanel extends JPanel {
 
     // title, genre and release date are search filters; city and night only say where and when
     private boolean filtering() {
-        return !query.getText().isBlank() || !ALL_GENRES.equals(selectedGenre) || selectedReleased != null;
+        return !query.getText().trim().isEmpty() || !ALL_GENRES.equals(selectedGenre) || selectedReleased != null;
     }
 
     // browsing: the most popular movie, then what is playing and what opens later
     private void showShelves() {
         // with any night, a movie that opens later has only advance showtimes; it is listed under Coming Soon
-        List<MovieVO> playing = selectedNight != null ? found : found.stream().filter(m -> !opensLater(m)).toList();
-        if (!playing.isEmpty()) {
-            shelves.add(hero(playing.stream().max(Comparator.comparingInt(MovieVO::getViewCount)).orElseThrow()));
+        List<MovieVO> playing = new ArrayList<>();
+        MovieVO mostViewed = null;
+        for (MovieVO movie : found) {
+            if (selectedNight == null && opensLater(movie)) {
+                continue;
+            }
+            playing.add(movie);
+            if (mostViewed == null || movie.getViewCount() > mostViewed.getViewCount()) {
+                mostViewed = movie;
+            }
+        }
+        if (mostViewed != null) {
+            shelves.add(hero(mostViewed));
         }
         String where = selectedCity == null ? "" : " in " + selectedCity;
         String heading = selectedNight == null ? "Now Playing" + where : "Playing" + where + "  ·  " + nightLabel(selectedNight);
@@ -328,8 +361,15 @@ public class BrowsePanel extends JPanel {
         List<MovieVO> results = new ArrayList<>(found);
         if (selectedNight == null) {
             // a movie that opens later without showtimes yet still matches a title, genre or release date
-            Set<String> listed = found.stream().map(MovieVO::getMovieId).collect(Collectors.toSet());
-            upcoming().stream().filter(m -> !listed.contains(m.getMovieId())).forEach(results::add);
+            Set<String> listed = new HashSet<>();
+            for (MovieVO movie : found) {
+                listed.add(movie.getMovieId());
+            }
+            for (MovieVO movie : upcoming()) {
+                if (!listed.contains(movie.getMovieId())) {
+                    results.add(movie);
+                }
+            }
         }
         results.sort(order());
         String count = results.size() == 1 ? "1 movie" : results.size() + " movies";
@@ -339,7 +379,7 @@ public class BrowsePanel extends JPanel {
     // for example "released on or after Dec 7, 2026  ·  every city  ·  any night"
     private String filterSummary() {
         List<String> parts = new ArrayList<>();
-        String title = query.getText().strip();
+        String title = query.getText().trim();
         if (!title.isEmpty()) parts.add("title contains “" + title + "”");
         if (!ALL_GENRES.equals(selectedGenre)) parts.add(selectedGenre);
         if (selectedReleased != null) parts.add("released on or after " + UiSupport.DATE.format(selectedReleased));
@@ -360,8 +400,22 @@ public class BrowsePanel extends JPanel {
 
     // coming-soon movies may have no shows yet, so searchMovies cannot find them; they are filtered here
     private List<MovieVO> upcoming() {
-        String title = query.getText().strip().toLowerCase(Locale.ROOT);
-        return program.getUpcoming().stream().filter(m -> m.getTitle().toLowerCase(Locale.ROOT).contains(title)).filter(m -> ALL_GENRES.equals(selectedGenre) || m.getGenres().contains(selectedGenre)).filter(m -> selectedReleased == null || !m.getReleaseDate().isBefore(selectedReleased)).sorted(order()).toList();
+        String title = query.getText().trim().toLowerCase(Locale.ROOT);
+        List<MovieVO> matches = new ArrayList<>();
+        for (MovieVO movie : program.getUpcoming()) {
+            if (!movie.getTitle().toLowerCase(Locale.ROOT).contains(title)) {
+                continue;
+            }
+            if (!ALL_GENRES.equals(selectedGenre) && !movie.getGenres().contains(selectedGenre)) {
+                continue;
+            }
+            if (selectedReleased != null && movie.getReleaseDate().isBefore(selectedReleased)) {
+                continue;
+            }
+            matches.add(movie);
+        }
+        matches.sort(order());
+        return matches;
     }
 
     // a heading over a row of movie cards that scrolls sideways; subheading may be null
@@ -379,7 +433,9 @@ public class BrowsePanel extends JPanel {
         }
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
         row.setBackground(Theme.BACKGROUND);
-        movies.forEach(movie -> row.add(card(movie)));
+        for (MovieVO movie : movies) {
+            row.add(card(movie));
+        }
         shelves.add(UiSupport.strip(row));
     }
 
@@ -413,7 +469,14 @@ public class BrowsePanel extends JPanel {
         String selected = selectedCity;
         CinemaProgram shown = program;
         LocalDate night = selectedNight;
-        List<LocalDate> dates = shown.getTheaters().stream().flatMap(venue -> venue.getDates().getOrDefault(movie.getMovieId(), List.of()).stream()).distinct().sorted().toList();
+        Set<LocalDate> showDates = new TreeSet<>();
+        for (CinemaProgram.Venue venue : shown.getTheaters()) {
+            List<LocalDate> movieDates = venue.getDates().get(movie.getMovieId());
+            if (movieDates != null) {
+                showDates.addAll(movieDates);
+            }
+        }
+        List<LocalDate> dates = new ArrayList<>(showDates);
         MovieUiWork.run(this, () -> service.viewMovieDetails(movie.getMovieId()), result -> {
             opening = false;
             // a program reload keeps the city, so only a city change in the meantime cancels the visit

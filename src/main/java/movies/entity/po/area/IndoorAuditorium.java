@@ -1,5 +1,6 @@
 package movies.entity.po.area;
 
+import movies.util.Copies;
 import movies.entity.enums.ScreenFormat;
 
 import java.util.ArrayList;
@@ -38,25 +39,38 @@ public class IndoorAuditorium extends ScreeningArea {
 
     // all seats, front row first, then by number
     public List<Seat> getSeats() {
-        return List.copyOf(seats);
+        return Copies.list(seats);
     }
 
     public Optional<Seat> findSeat(String seatId) {
-        return seats.stream().filter(s -> s.getSeatId().equals(seatId)).findFirst();
+        for (Seat seat : seats) {
+            if (seat.getSeatId().equals(seatId)) {
+                return Optional.of(seat);
+            }
+        }
+        return Optional.empty();
     }
 
     // the seats grouped by row, in screen order (front row first). Rows may have different lengths
     public Map<String, List<Seat>> getRows() {
         Map<String, List<Seat>> rows = new LinkedHashMap<>();
         for (Seat s : seats) {
-            rows.computeIfAbsent(s.getRow(), r -> new ArrayList<>()).add(s);
+            String row = s.getRow();
+            if (!rows.containsKey(row)) {
+                rows.put(row, new ArrayList<>());
+            }
+            rows.get(row).add(s);
         }
         return rows;
     }
 
     // the highest seat number in any row: the width of the seat grid
     public int getMaxSeatNumber() {
-        return seats.stream().mapToInt(Seat::getNumber).max().orElse(0);
+        int max = 0;
+        for (Seat seat : seats) {
+            max = Math.max(max, seat.getNumber());
+        }
+        return max;
     }
 
     public ScreenFormat getFormat() {

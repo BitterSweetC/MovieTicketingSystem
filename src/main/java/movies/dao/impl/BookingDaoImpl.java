@@ -139,7 +139,8 @@ public class BookingDaoImpl implements BookingDao {
                 + " admission_count, total_price, created_at, expires_at, paid_at, cancelled_at,"
                 + " payment_reference, refund_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         int admissions = 0;
-        if (booking instanceof AdmissionBooking admission) {
+        if (booking instanceof AdmissionBooking) {
+            AdmissionBooking admission = (AdmissionBooking) booking;
             admissions = admission.getAdmissionCount();
         }
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -162,11 +163,13 @@ public class BookingDaoImpl implements BookingDao {
         for (Show show : booking.getShows()) {
             update(conn, "INSERT INTO dbo.booking_show (booking_id, show_id) VALUES (?, ?)", booking.getBookingId(), show.getShowId());
         }
-        if (booking instanceof SeatBooking seats) {
+        if (booking instanceof SeatBooking) {
+            SeatBooking seats = (SeatBooking) booking;
             for (Seat seat : seats.getSeats()) {
                 update(conn, "INSERT INTO dbo.booking_seat (booking_id, seat_id, unit_price) VALUES (?, ?, ?)", booking.getBookingId(), seat.getSeatId(), seats.getPriceOf(seat).getAmount());
             }
-        } else if (booking instanceof ParkingBooking parking) {
+        } else if (booking instanceof ParkingBooking) {
+            ParkingBooking parking = (ParkingBooking) booking;
             for (ParkingSpace space : parking.getParkingSpaces()) {
                 update(conn, "INSERT INTO dbo.booking_parking (booking_id, space_id, unit_price) VALUES (?, ?, ?)", booking.getBookingId(), space.getSpaceId(), parking.getPriceOf(space).getAmount());
             }
@@ -307,9 +310,11 @@ public class BookingDaoImpl implements BookingDao {
 
         Booking booking;
         ScreeningArea area = shows.get(0).getScreeningArea();
-        if (area instanceof IndoorAuditorium room) {
+        if (area instanceof IndoorAuditorium) {
+            IndoorAuditorium room = (IndoorAuditorium) area;
             booking = new SeatBooking(row.bookingId, row.confirmationCode, row.customerId, shows.get(0), seatPrices(conn, row.bookingId, room), row.createdAt, row.expiresAt);
-        } else if (area instanceof DriveInScreeningArea lot) {
+        } else if (area instanceof DriveInScreeningArea) {
+            DriveInScreeningArea lot = (DriveInScreeningArea) area;
             booking = new ParkingBooking(row.bookingId, row.confirmationCode, row.customerId, shows, spacePrices(conn, row.bookingId, lot), row.createdAt, row.expiresAt);
         } else {
             if (row.admissionCount <= 0) {
@@ -366,10 +371,12 @@ public class BookingDaoImpl implements BookingDao {
                     ParkingSpace space = null;
                     String seatId = rs.getString("seat_id");
                     String spaceId = rs.getString("space_id");
-                    if (seatId != null && area instanceof IndoorAuditorium room) {
+                    if (seatId != null && area instanceof IndoorAuditorium) {
+                        IndoorAuditorium room = (IndoorAuditorium) area;
                         seat = room.findSeat(seatId).orElse(null);
                     }
-                    if (spaceId != null && area instanceof DriveInScreeningArea lot) {
+                    if (spaceId != null && area instanceof DriveInScreeningArea) {
+                        DriveInScreeningArea lot = (DriveInScreeningArea) area;
                         space = lot.findParkingSpace(spaceId).orElse(null);
                     }
                     tickets.add(new Ticket(rs.getString("ticket_id"), seat, space, getDateTime(rs, "issued_at")));
@@ -384,10 +391,12 @@ public class BookingDaoImpl implements BookingDao {
 
     // Where a ticket's seat or space is in the area (front row first), so tickets come in seat order.
     private static int position(Ticket ticket, ScreeningArea area) {
-        if (ticket.getSeat() != null && area instanceof IndoorAuditorium room) {
+        if (ticket.getSeat() != null && area instanceof IndoorAuditorium) {
+            IndoorAuditorium room = (IndoorAuditorium) area;
             return room.getSeats().indexOf(ticket.getSeat());
         }
-        if (ticket.getParkingSpace() != null && area instanceof DriveInScreeningArea lot) {
+        if (ticket.getParkingSpace() != null && area instanceof DriveInScreeningArea) {
+            DriveInScreeningArea lot = (DriveInScreeningArea) area;
             return lot.getParkingSpaces().indexOf(ticket.getParkingSpace());
         }
         return 0;
@@ -453,13 +462,12 @@ public class BookingDaoImpl implements BookingDao {
 
     @Override
     public boolean lockConfirmedBooking(Connection connection, String customerId, String bookingId) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                SELECT booking_id FROM dbo.booking WITH (UPDLOCK, ROWLOCK)
-                WHERE booking_id = ? AND customer_id = ? AND current_status = 'CONFIRMED'
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT booking_id FROM dbo.booking WITH (UPDLOCK, ROWLOCK)\n"
+                + "WHERE booking_id = ? AND customer_id = ? AND current_status = 'CONFIRMED'\n")) {
             statement.setString(1, bookingId);
             statement.setString(2, customerId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 return rows.next();
             }
         }
@@ -467,15 +475,14 @@ public class BookingDaoImpl implements BookingDao {
 
     @Override
     public Optional<RefundDetails> findRefundDetails(Connection connection, String bookingId) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                SELECT b.payment_reference, b.total_price, MIN(ms.start_time)
-                FROM dbo.booking b JOIN dbo.booking_show bs ON bs.booking_id = b.booking_id
-                JOIN dbo.movie_show ms ON ms.show_id = bs.show_id
-                WHERE b.booking_id = ?
-                GROUP BY b.payment_reference, b.total_price
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT b.payment_reference, b.total_price, MIN(ms.start_time)\n"
+                + "FROM dbo.booking b JOIN dbo.booking_show bs ON bs.booking_id = b.booking_id\n"
+                + "JOIN dbo.movie_show ms ON ms.show_id = bs.show_id\n"
+                + "WHERE b.booking_id = ?\n"
+                + "GROUP BY b.payment_reference, b.total_price\n")) {
             statement.setString(1, bookingId);
-            try (var rows = statement.executeQuery()) {
+            try (ResultSet rows = statement.executeQuery()) {
                 return rows.next() ? Optional.of(new RefundDetails(rows.getString(1), Money.of(rows.getBigDecimal(2)), rows.getTimestamp(3).toLocalDateTime())) : Optional.empty();
             }
         }
@@ -483,11 +490,10 @@ public class BookingDaoImpl implements BookingDao {
 
     @Override
     public void markRefunded(Connection connection, String bookingId, LocalDateTime cancelledAt, String refundReference) throws SQLException {
-        try (var statement = connection.prepareStatement("""
-                UPDATE dbo.booking SET current_status = 'CANCELLED',
-                    cancelled_at = ?, refund_reference = ?
-                WHERE booking_id = ?
-                """)) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE dbo.booking SET current_status = 'CANCELLED',\n"
+                + "    cancelled_at = ?, refund_reference = ?\n"
+                + "WHERE booking_id = ?\n")) {
             statement.setTimestamp(1, Timestamp.valueOf(cancelledAt));
             statement.setString(2, refundReference);
             statement.setString(3, bookingId);

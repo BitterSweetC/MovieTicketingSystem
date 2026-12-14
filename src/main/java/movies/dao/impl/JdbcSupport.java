@@ -14,10 +14,6 @@ final class JdbcSupport {
     private JdbcSupport() {
     }
 
-    static boolean isBlank(String s) {
-        return s == null || s.isBlank();
-    }
-
     static Timestamp toTimestamp(LocalDateTime t) {
         return t == null ? null : Timestamp.valueOf(t);
     }
