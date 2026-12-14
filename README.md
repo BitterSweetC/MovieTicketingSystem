@@ -76,13 +76,10 @@ sample data from `sql/`. Later launches keep everything: accounts, bookings and 
 **IntelliJ IDEA:** select JDK 8 as the Project SDK and run the **Movie Ticketing** run configuration (main class
 `movies.Main`). It already uses the project folder as the working directory, so the `sql/` files are found.
 
-**macOS and Linux:** run `./run-java8.sh` from the project folder. Use
-`./run-java8.sh --build-only` to compile without connecting to SQL Server.
-On macOS the script selects JDK 8 automatically. On Linux set `JAVA_HOME` to JDK 8.
-
-**Manual build** with JDK 8 on your PATH:
+**Command line** (macOS and Linux), from the project folder with JDK 8 on your PATH:
 
 ```bash
+mkdir -p out
 javac -encoding UTF-8 -d out -cp "lib/*" $(find src/main/java -name "*.java")
 java -cp "out:src/main/resources:lib/*" movies.Main
 ```
