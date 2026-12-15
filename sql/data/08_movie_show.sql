@@ -1028,6 +1028,3 @@ SET sales_open_at = DATEADD(DAY, -7, start_time);
 
 COMMIT TRANSACTION;
 GO
-
-COMMIT TRANSACTION;
-GO
